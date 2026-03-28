@@ -16,10 +16,10 @@ const formatMAD = (value: number) =>
 
 function StatsCards({ stats }: { stats: DashboardStats }) {
   const cards = [
-    { title: 'Total Revenue', value: formatMAD(stats.totalRevenue), icon: DollarSign },
-    { title: 'Total Orders', value: stats.totalOrders.toLocaleString(), icon: ShoppingCart },
-    { title: 'Total Customers', value: stats.totalCustomers.toLocaleString(), icon: Users },
-    { title: 'Total Products', value: stats.totalProducts.toLocaleString(), icon: Package },
+    { title: 'Total Revenue', value: formatMAD(stats.total_revenue), icon: DollarSign },
+    { title: 'Total Orders', value: stats.total_orders.toLocaleString(), icon: ShoppingCart },
+    { title: 'Total Customers', value: stats.total_customers.toLocaleString(), icon: Users },
+    { title: 'Total Products', value: stats.total_products.toLocaleString(), icon: Package },
   ];
 
   return (
@@ -131,9 +131,9 @@ function DashboardPage() {
       <PageHeader title="Dashboard" description="Overview of your store performance" />
       <StatsCards stats={stats} />
       <div className="grid gap-6 lg:grid-cols-1">
-        <RevenueChart data={stats.revenueByDay} />
+        <RevenueChart data={stats.revenue_by_day} />
       </div>
-      <RecentOrdersTable orders={stats.recentOrders} />
+      <RecentOrdersTable orders={stats.recent_orders} />
     </div>
   );
 }

@@ -130,12 +130,12 @@ export class AdminRepository {
     const [ordersResult, revenueResult, customersResult, productsResult, recentOrdersResult] =
       await Promise.all([
         this.pool.query('SELECT COUNT(*) FROM orders'),
-        this.pool.query("SELECT COALESCE(SUM(total_amount), 0) AS revenue FROM orders WHERE status != 'cancelled'"),
+        this.pool.query("SELECT COALESCE(SUM(subtotal), 0) AS revenue FROM orders WHERE status != 'cancelled'"),
         this.pool.query('SELECT COUNT(*) FROM customers'),
         this.pool.query('SELECT COUNT(*) FROM products'),
         this.pool.query<DashboardRecentOrder>(
           `SELECT o.id, o.order_number, c.email AS customer_email,
-                  o.total_amount, o.status, o.created_at
+                  o.subtotal, o.status, o.created_at
            FROM orders o
            LEFT JOIN customers c ON o.customer_id = c.id
            ORDER BY o.created_at DESC

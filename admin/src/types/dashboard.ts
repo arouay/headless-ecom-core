@@ -1,10 +1,10 @@
 export interface DashboardStats {
-  totalRevenue: number;
-  totalOrders: number;
-  totalCustomers: number;
-  totalProducts: number;
-  recentOrders: DashboardOrder[];
-  revenueByDay: RevenueDataPoint[];
+  total_revenue: number;
+  total_orders: number;
+  total_customers: number;
+  total_products: number;
+  recent_orders: DashboardOrder[];
+  revenue_by_day: RevenueDataPoint[];
 }
 
 export interface DashboardOrder {
