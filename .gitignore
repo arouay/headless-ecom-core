@@ -1,0 +1,8 @@
+node_modules/
+admin/node_moules/
+dist/
+.env
+*.log
+coverage/
+.DS_Store
+Thumbs.db

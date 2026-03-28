@@ -1,0 +1,2449 @@
+{
+  "info": {
+    "name": "Headless E-Commerce Core API",
+    "description": "Complete API collection for the Headless E-Commerce Core backend.\n\n**Base URL**: `http://localhost:3000`\n**Currency**: MAD (Moroccan Dirham)\n\n## Authentication\n- Customer endpoints require `Bearer {{customer_token}}`\n- Admin endpoints require `Bearer {{admin_token}}`\n\n## Quick Start\n1. Register a customer or login as admin\n2. Copy the `accessToken` from the response\n3. Set the `customer_token` or `admin_token` environment variable",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000" },
+    { "key": "customer_token", "value": "" },
+    { "key": "admin_token", "value": "" },
+    { "key": "customer_id", "value": "" },
+    { "key": "product_id", "value": "" },
+    { "key": "product_slug", "value": "" },
+    { "key": "variant_id", "value": "" },
+    { "key": "category_id", "value": "" },
+    { "key": "category_slug", "value": "" },
+    { "key": "brand_id", "value": "" },
+    { "key": "brand_slug", "value": "" },
+    { "key": "cart_id", "value": "" },
+    { "key": "cart_item_id", "value": "" },
+    { "key": "order_id", "value": "" },
+    { "key": "address_id", "value": "" },
+    { "key": "wishlist_id", "value": "" },
+    { "key": "wishlist_item_id", "value": "" },
+    { "key": "review_id", "value": "" },
+    { "key": "shipping_rate_id", "value": "" },
+    { "key": "pricebook_id", "value": "" },
+    { "key": "pricebook_entry_id", "value": "" },
+    { "key": "location_id", "value": "" },
+    { "key": "inventory_item_id", "value": "" },
+    { "key": "promotion_id", "value": "" },
+    { "key": "coupon_id", "value": "" },
+    { "key": "campaign_id", "value": "" },
+    { "key": "campaign_slug", "value": "" },
+    { "key": "webhook_id", "value": "" },
+    { "key": "template_id", "value": "" },
+    { "key": "admin_user_id", "value": "" },
+    { "key": "shipment_id", "value": "" },
+    { "key": "zone_id", "value": "" },
+    { "key": "rate_id", "value": "" },
+    { "key": "tracking_number", "value": "" },
+    { "key": "payment_id", "value": "" },
+    { "key": "rule_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{base_url}}/health", "host": ["{{base_url}}"], "path": ["health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Storefront",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "Register Customer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.tokens) {",
+                      "  pm.collectionVariables.set('customer_token', res.data.tokens.accessToken);",
+                      "  pm.collectionVariables.set('customer_id', res.data.customer.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"SecurePass@123\",\n  \"first_name\": \"Ahmed\",\n  \"last_name\": \"Bennani\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/auth/register", "host": ["{{base_url}}"], "path": ["api", "storefront", "auth", "register"] }
+              }
+            },
+            {
+              "name": "Login Customer",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.tokens) {",
+                      "  pm.collectionVariables.set('customer_token', res.data.tokens.accessToken);",
+                      "  pm.collectionVariables.set('customer_id', res.data.customer.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"customer@example.com\",\n  \"password\": \"SecurePass@123\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/auth/login", "host": ["{{base_url}}"], "path": ["api", "storefront", "auth", "login"] }
+              }
+            },
+            {
+              "name": "Refresh Token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.tokens) {",
+                      "  pm.collectionVariables.set('customer_token', res.data.tokens.accessToken);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"<paste_refresh_token_here>\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/auth/refresh", "host": ["{{base_url}}"], "path": ["api", "storefront", "auth", "refresh"] }
+              }
+            },
+            {
+              "name": "Logout",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"<paste_refresh_token_here>\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/auth/logout", "host": ["{{base_url}}"], "path": ["api", "storefront", "auth", "logout"] }
+              }
+            },
+            {
+              "name": "Forgot Password",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"customer@example.com\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/auth/forgot-password", "host": ["{{base_url}}"], "path": ["api", "storefront", "auth", "forgot-password"] }
+              }
+            },
+            {
+              "name": "Reset Password",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"<reset_token>\",\n  \"password\": \"NewSecurePass@456\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/auth/reset-password", "host": ["{{base_url}}"], "path": ["api", "storefront", "auth", "reset-password"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "Search Products",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/storefront/products?page=1&limit=20&q=&category=&brand=&min_price=&max_price=&sort=newest",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "storefront", "products"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" },
+                    { "key": "q", "value": "", "description": "Full-text search query" },
+                    { "key": "category", "value": "", "description": "Category slug filter" },
+                    { "key": "brand", "value": "", "description": "Brand slug filter" },
+                    { "key": "min_price", "value": "", "description": "Minimum price (MAD)" },
+                    { "key": "max_price", "value": "", "description": "Maximum price (MAD)" },
+                    { "key": "sort", "value": "newest", "description": "Sort: newest, price_asc, price_desc, name_asc, name_desc" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Product by Slug",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/products/{{product_slug}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "products", "{{product_slug}}"] }
+              }
+            },
+            {
+              "name": "Get Product Variants",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/products/{{product_slug}}/variants", "host": ["{{base_url}}"], "path": ["api", "storefront", "products", "{{product_slug}}", "variants"] }
+              }
+            },
+            {
+              "name": "Get Product Reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/products/{{product_slug}}/reviews", "host": ["{{base_url}}"], "path": ["api", "storefront", "products", "{{product_slug}}", "reviews"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categories",
+          "item": [
+            {
+              "name": "List Categories",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/categories", "host": ["{{base_url}}"], "path": ["api", "storefront", "categories"] }
+              }
+            },
+            {
+              "name": "Get Category Tree",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/categories/tree", "host": ["{{base_url}}"], "path": ["api", "storefront", "categories", "tree"] }
+              }
+            },
+            {
+              "name": "Get Category by Slug",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/categories/{{category_slug}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "categories", "{{category_slug}}"] }
+              }
+            },
+            {
+              "name": "Get Products by Category",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/storefront/categories/{{category_slug}}/products?page=1&limit=20",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "storefront", "categories", "{{category_slug}}", "products"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Brands",
+          "item": [
+            {
+              "name": "List Brands",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/brands", "host": ["{{base_url}}"], "path": ["api", "storefront", "brands"] }
+              }
+            },
+            {
+              "name": "Get Brand by Slug",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/brands/{{brand_slug}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "brands", "{{brand_slug}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cart",
+          "item": [
+            {
+              "name": "Create / Get Cart",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('cart_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/cart", "host": ["{{base_url}}"], "path": ["api", "storefront", "cart"] }
+              }
+            },
+            {
+              "name": "Get Current Cart",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/cart", "host": ["{{base_url}}"], "path": ["api", "storefront", "cart"] }
+              }
+            },
+            {
+              "name": "Add Item to Cart",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.items && res.data.items.length > 0) {",
+                      "  pm.collectionVariables.set('cart_item_id', res.data.items[res.data.items.length - 1].id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"variant_id\": \"{{variant_id}}\",\n  \"quantity\": 2\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/cart/items", "host": ["{{base_url}}"], "path": ["api", "storefront", "cart", "items"] }
+              }
+            },
+            {
+              "name": "Update Item Quantity",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"quantity\": 3\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/cart/items/{{cart_item_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "cart", "items", "{{cart_item_id}}"] }
+              }
+            },
+            {
+              "name": "Remove Item from Cart",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/cart/items/{{cart_item_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "cart", "items", "{{cart_item_id}}"] }
+              }
+            },
+            {
+              "name": "Apply Coupon",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"coupon_code\": \"SAVE10\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/cart/coupon", "host": ["{{base_url}}"], "path": ["api", "storefront", "cart", "coupon"] }
+              }
+            },
+            {
+              "name": "Remove Coupon",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/cart/coupon", "host": ["{{base_url}}"], "path": ["api", "storefront", "cart", "coupon"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Checkout",
+          "item": [
+            {
+              "name": "Calculate Shipping Rates",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"country_code\": \"MA\",\n  \"weight_grams\": 1000\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/checkout/shipping-rates", "host": ["{{base_url}}"], "path": ["api", "storefront", "checkout", "shipping-rates"] }
+              }
+            },
+            {
+              "name": "Place Order (Checkout)",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.orderId) {",
+                      "  pm.collectionVariables.set('order_id', res.data.orderId);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"cart_id\": \"{{cart_id}}\",\n  \"shipping_address_id\": \"{{address_id}}\",\n  \"billing_address_id\": \"{{address_id}}\",\n  \"shipping_rate_id\": \"{{shipping_rate_id}}\",\n  \"payment_provider\": \"stripe\",\n  \"customer_email\": \"customer@example.com\",\n  \"customer_phone\": \"+212600000000\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/checkout", "host": ["{{base_url}}"], "path": ["api", "storefront", "checkout"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orders",
+          "item": [
+            {
+              "name": "List My Orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/storefront/orders?page=1&limit=20",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "storefront", "orders"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Order by ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/orders/{{order_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "orders", "{{order_id}}"] }
+              }
+            },
+            {
+              "name": "Cancel Order",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/orders/{{order_id}}/cancel", "host": ["{{base_url}}"], "path": ["api", "storefront", "orders", "{{order_id}}", "cancel"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payments",
+          "item": [
+            {
+              "name": "Create Payment Intent",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/payments/{{order_id}}/intent", "host": ["{{base_url}}"], "path": ["api", "storefront", "payments", "{{order_id}}", "intent"] }
+              }
+            },
+            {
+              "name": "Stripe Webhook",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Stripe-Signature", "value": "<stripe_signature>" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/payments/stripe/webhook", "host": ["{{base_url}}"], "path": ["api", "storefront", "payments", "stripe", "webhook"] }
+              }
+            },
+            {
+              "name": "PayPal Webhook",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/payments/paypal/webhook", "host": ["{{base_url}}"], "path": ["api", "storefront", "payments", "paypal", "webhook"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shipping",
+          "item": [
+            {
+              "name": "Get Shipping Rates",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/storefront/shipping/rates?country_code=MA&weight_grams=1000",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "storefront", "shipping", "rates"],
+                  "query": [
+                    { "key": "country_code", "value": "MA" },
+                    { "key": "weight_grams", "value": "1000" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Track Shipment",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/shipping/track/{{tracking_number}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "shipping", "track", "{{tracking_number}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Profile",
+          "item": [
+            {
+              "name": "Get My Profile",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/me", "host": ["{{base_url}}"], "path": ["api", "storefront", "me"] }
+              }
+            },
+            {
+              "name": "Update My Profile",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"first_name\": \"Ahmed\",\n  \"last_name\": \"Bennani\",\n  \"phone\": \"+212600000000\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/me", "host": ["{{base_url}}"], "path": ["api", "storefront", "me"] }
+              }
+            },
+            {
+              "name": "Change Password",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"current_password\": \"SecurePass@123\",\n  \"new_password\": \"NewSecurePass@456\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/me/password", "host": ["{{base_url}}"], "path": ["api", "storefront", "me", "password"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Addresses",
+          "item": [
+            {
+              "name": "List Addresses",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/addresses", "host": ["{{base_url}}"], "path": ["api", "storefront", "addresses"] }
+              }
+            },
+            {
+              "name": "Create Address",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('address_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"type\": \"shipping\",\n  \"first_name\": \"Ahmed\",\n  \"last_name\": \"Bennani\",\n  \"address_line1\": \"123 Rue Mohammed V\",\n  \"address_line2\": \"Apt 4B\",\n  \"city\": \"Casablanca\",\n  \"province\": \"Casablanca-Settat\",\n  \"postal_code\": \"20000\",\n  \"country_code\": \"MA\",\n  \"phone\": \"+212600000000\",\n  \"is_default\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/addresses", "host": ["{{base_url}}"], "path": ["api", "storefront", "addresses"] }
+              }
+            },
+            {
+              "name": "Update Address",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"address_line1\": \"456 Boulevard Zerktouni\",\n  \"city\": \"Rabat\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/addresses/{{address_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "addresses", "{{address_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Address",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/addresses/{{address_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "addresses", "{{address_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Wishlists",
+          "item": [
+            {
+              "name": "List Wishlists",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/wishlists", "host": ["{{base_url}}"], "path": ["api", "storefront", "wishlists"] }
+              }
+            },
+            {
+              "name": "Create Wishlist",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('wishlist_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"My Favorites\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/wishlists", "host": ["{{base_url}}"], "path": ["api", "storefront", "wishlists"] }
+              }
+            },
+            {
+              "name": "Get Wishlist",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/wishlists/{{wishlist_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "wishlists", "{{wishlist_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Wishlist",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/wishlists/{{wishlist_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "wishlists", "{{wishlist_id}}"] }
+              }
+            },
+            {
+              "name": "Add Item to Wishlist",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('wishlist_item_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_id\": \"{{product_id}}\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/wishlists/{{wishlist_id}}/items", "host": ["{{base_url}}"], "path": ["api", "storefront", "wishlists", "{{wishlist_id}}", "items"] }
+              }
+            },
+            {
+              "name": "Remove Item from Wishlist",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/wishlists/{{wishlist_id}}/items/{{wishlist_item_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "wishlists", "{{wishlist_id}}", "items", "{{wishlist_item_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reviews",
+          "item": [
+            {
+              "name": "Get Product Reviews",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/api/storefront/reviews/products/{{product_id}}?page=1&limit=20",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "storefront", "reviews", "products", "{{product_id}}"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Review Summary",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/reviews/products/{{product_id}}/summary", "host": ["{{base_url}}"], "path": ["api", "storefront", "reviews", "products", "{{product_id}}", "summary"] }
+              }
+            },
+            {
+              "name": "Create Review",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('review_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_id\": \"{{product_id}}\",\n  \"rating\": 5,\n  \"title\": \"Excellent product!\",\n  \"comment\": \"Great quality, fast delivery. Highly recommended.\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/reviews", "host": ["{{base_url}}"], "path": ["api", "storefront", "reviews"] }
+              }
+            },
+            {
+              "name": "Update Review",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rating\": 4,\n  \"comment\": \"Updated: Still a great product, minor issue with packaging.\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/reviews/{{review_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "reviews", "{{review_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Review",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/storefront/reviews/{{review_id}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "reviews", "{{review_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Campaigns",
+          "item": [
+            {
+              "name": "List Active Campaigns",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/campaigns", "host": ["{{base_url}}"], "path": ["api", "storefront", "campaigns"] }
+              }
+            },
+            {
+              "name": "Get Campaign by Slug",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/campaigns/{{campaign_slug}}", "host": ["{{base_url}}"], "path": ["api", "storefront", "campaigns", "{{campaign_slug}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Promotions",
+          "item": [
+            {
+              "name": "List Active Promotions",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": { "raw": "{{base_url}}/api/storefront/promotions", "host": ["{{base_url}}"], "path": ["api", "storefront", "promotions"] }
+              }
+            },
+            {
+              "name": "Validate Coupon Code",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"coupon_code\": \"SAVE10\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/storefront/promotions/validate", "host": ["{{base_url}}"], "path": ["api", "storefront", "promotions", "validate"] }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Auth",
+          "item": [
+            {
+              "name": "Admin Login",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.tokens) {",
+                      "  pm.collectionVariables.set('admin_token', res.data.tokens.accessToken);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"Admin@12345\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/auth/login", "host": ["{{base_url}}"], "path": ["api", "admin", "auth", "login"] }
+              }
+            },
+            {
+              "name": "Admin Refresh Token",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.tokens) {",
+                      "  pm.collectionVariables.set('admin_token', res.data.tokens.accessToken);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"<paste_admin_refresh_token_here>\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/auth/refresh", "host": ["{{base_url}}"], "path": ["api", "admin", "auth", "refresh"] }
+              }
+            },
+            {
+              "name": "Admin Logout",
+              "request": {
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"refresh_token\": \"<paste_admin_refresh_token_here>\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/auth/logout", "host": ["{{base_url}}"], "path": ["api", "admin", "auth", "logout"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Dashboard",
+          "item": [
+            {
+              "name": "Get Dashboard Stats",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/dashboard", "host": ["{{base_url}}"], "path": ["api", "admin", "dashboard"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Admin Users",
+          "item": [
+            {
+              "name": "List Admin Users",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/users", "host": ["{{base_url}}"], "path": ["api", "admin", "users"] }
+              }
+            },
+            {
+              "name": "Get Admin User",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/users/{{admin_user_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "users", "{{admin_user_id}}"] }
+              }
+            },
+            {
+              "name": "Create Admin User",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('admin_user_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"editor@example.com\",\n  \"password\": \"Editor@12345\",\n  \"first_name\": \"Karim\",\n  \"last_name\": \"Editor\",\n  \"role\": \"editor\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/users", "host": ["{{base_url}}"], "path": ["api", "admin", "users"] }
+              }
+            },
+            {
+              "name": "Update Admin User",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"role\": \"admin\",\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/users/{{admin_user_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "users", "{{admin_user_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Admin User",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/users/{{admin_user_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "users", "{{admin_user_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Products",
+          "item": [
+            {
+              "name": "List Products",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/products?page=1&limit=20",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "products"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Product by ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/products/{{product_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "products", "{{product_id}}"] }
+              }
+            },
+            {
+              "name": "Create Product",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('product_id', res.data.id);",
+                      "  pm.collectionVariables.set('product_slug', res.data.slug);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Moroccan Argan Oil\",\n  \"sku\": \"ARG-001\",\n  \"description\": \"Pure organic Argan oil from Essaouira region\",\n  \"short_description\": \"Premium Argan oil\",\n  \"brand_id\": null,\n  \"status\": \"active\",\n  \"is_featured\": true,\n  \"meta_title\": \"Moroccan Argan Oil - Premium Quality\",\n  \"meta_description\": \"Buy authentic Moroccan Argan oil\",\n  \"category_ids\": []\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/products", "host": ["{{base_url}}"], "path": ["api", "admin", "products"] }
+              }
+            },
+            {
+              "name": "Update Product",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Premium Moroccan Argan Oil\",\n  \"is_featured\": true,\n  \"status\": \"active\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/products/{{product_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "products", "{{product_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Product",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/products/{{product_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "products", "{{product_id}}"] }
+              }
+            },
+            {
+              "name": "Add Variant",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('variant_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"100ml Bottle\",\n  \"sku\": \"ARG-001-100ML\",\n  \"price\": 150.00,\n  \"compare_at_price\": 200.00,\n  \"cost_price\": 60.00,\n  \"weight_grams\": 250,\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/products/{{product_id}}/variants", "host": ["{{base_url}}"], "path": ["api", "admin", "products", "{{product_id}}", "variants"] }
+              }
+            },
+            {
+              "name": "Update Variant",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 175.00,\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/products/{{product_id}}/variants/{{variant_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "products", "{{product_id}}", "variants", "{{variant_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Variant",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/products/{{product_id}}/variants/{{variant_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "products", "{{product_id}}", "variants", "{{variant_id}}"] }
+              }
+            },
+            {
+              "name": "Add Image",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"url\": \"https://cdn.example.com/products/argan-oil-1.jpg\",\n  \"alt_text\": \"Argan oil bottle front view\",\n  \"sort_order\": 1\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/products/{{product_id}}/images", "host": ["{{base_url}}"], "path": ["api", "admin", "products", "{{product_id}}", "images"] }
+              }
+            },
+            {
+              "name": "Delete Image",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/products/{{product_id}}/images/{{image_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "products", "{{product_id}}", "images", "{{image_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Categories",
+          "item": [
+            {
+              "name": "List Categories",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/categories", "host": ["{{base_url}}"], "path": ["api", "admin", "categories"] }
+              }
+            },
+            {
+              "name": "Create Category",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('category_id', res.data.id);",
+                      "  pm.collectionVariables.set('category_slug', res.data.slug);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Beauty & Skincare\",\n  \"description\": \"Natural beauty and skincare products\",\n  \"parent_id\": null,\n  \"is_active\": true,\n  \"meta_title\": \"Beauty & Skincare Products\",\n  \"meta_description\": \"Shop natural beauty products from Morocco\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/categories", "host": ["{{base_url}}"], "path": ["api", "admin", "categories"] }
+              }
+            },
+            {
+              "name": "Update Category",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Beauty, Skincare & Wellness\",\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/categories/{{category_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "categories", "{{category_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Category",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/categories/{{category_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "categories", "{{category_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Brands",
+          "item": [
+            {
+              "name": "List Brands",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/brands", "host": ["{{base_url}}"], "path": ["api", "admin", "brands"] }
+              }
+            },
+            {
+              "name": "Create Brand",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('brand_id', res.data.id);",
+                      "  pm.collectionVariables.set('brand_slug', res.data.slug);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Moroccan Natural\",\n  \"description\": \"Premium Moroccan natural products\",\n  \"logo_url\": \"https://cdn.example.com/brands/moroccan-natural.png\",\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/brands", "host": ["{{base_url}}"], "path": ["api", "admin", "brands"] }
+              }
+            },
+            {
+              "name": "Update Brand",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"description\": \"Updated description for the brand\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/brands/{{brand_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "brands", "{{brand_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Brand",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/brands/{{brand_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "brands", "{{brand_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Pricebooks",
+          "item": [
+            {
+              "name": "List Pricebooks",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/pricebooks", "host": ["{{base_url}}"], "path": ["api", "admin", "pricebooks"] }
+              }
+            },
+            {
+              "name": "Create Pricebook",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('pricebook_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"VIP Customer Prices\",\n  \"description\": \"Special pricing for VIP customers\",\n  \"currency\": \"MAD\",\n  \"priority\": 10,\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/pricebooks", "host": ["{{base_url}}"], "path": ["api", "admin", "pricebooks"] }
+              }
+            },
+            {
+              "name": "Update Pricebook",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"VIP Gold Prices\",\n  \"priority\": 20\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/pricebooks/{{pricebook_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "pricebooks", "{{pricebook_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Pricebook",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/pricebooks/{{pricebook_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "pricebooks", "{{pricebook_id}}"] }
+              }
+            },
+            {
+              "name": "List Pricebook Entries",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/pricebooks/{{pricebook_id}}/entries", "host": ["{{base_url}}"], "path": ["api", "admin", "pricebooks", "{{pricebook_id}}", "entries"] }
+              }
+            },
+            {
+              "name": "Create Pricebook Entry",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('pricebook_entry_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"variant_id\": \"{{variant_id}}\",\n  \"price\": 120.00,\n  \"min_quantity\": 1,\n  \"starts_at\": \"2026-01-01T00:00:00Z\",\n  \"ends_at\": \"2026-12-31T23:59:59Z\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/pricebooks/{{pricebook_id}}/entries", "host": ["{{base_url}}"], "path": ["api", "admin", "pricebooks", "{{pricebook_id}}", "entries"] }
+              }
+            },
+            {
+              "name": "Update Pricebook Entry",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 110.00\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/pricebooks/{{pricebook_id}}/entries/{{pricebook_entry_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "pricebooks", "{{pricebook_id}}", "entries", "{{pricebook_entry_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Pricebook Entry",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/pricebooks/{{pricebook_id}}/entries/{{pricebook_entry_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "pricebooks", "{{pricebook_id}}", "entries", "{{pricebook_entry_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Inventory",
+          "item": [
+            {
+              "name": "List Locations",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/inventory/locations", "host": ["{{base_url}}"], "path": ["api", "admin", "inventory", "locations"] }
+              }
+            },
+            {
+              "name": "Create Location",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('location_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Casablanca Warehouse\",\n  \"address\": \"Zone Industrielle, Ain Sebaa, Casablanca\",\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/inventory/locations", "host": ["{{base_url}}"], "path": ["api", "admin", "inventory", "locations"] }
+              }
+            },
+            {
+              "name": "Update Location",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Casablanca Main Warehouse\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/inventory/locations/{{location_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "inventory", "locations", "{{location_id}}"] }
+              }
+            },
+            {
+              "name": "List Inventory Items",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/inventory/items?page=1&limit=20&low_stock=false",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "inventory", "items"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" },
+                    { "key": "low_stock", "value": "false", "description": "Filter low stock items only" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Update Inventory Item",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"low_stock_threshold\": 10\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/inventory/items/{{inventory_item_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "inventory", "items", "{{inventory_item_id}}"] }
+              }
+            },
+            {
+              "name": "Adjust Stock",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"adjustment\": 50,\n  \"reason\": \"Restock from supplier\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/inventory/items/{{inventory_item_id}}/adjust", "host": ["{{base_url}}"], "path": ["api", "admin", "inventory", "items", "{{inventory_item_id}}", "adjust"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Orders",
+          "item": [
+            {
+              "name": "List All Orders",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/orders?page=1&limit=20&status=",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "orders"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" },
+                    { "key": "status", "value": "", "description": "Filter: pending, confirmed, processing, shipped, delivered, cancelled, refunded" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Order by ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/orders/{{order_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "orders", "{{order_id}}"] }
+              }
+            },
+            {
+              "name": "Update Order Status",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"confirmed\",\n  \"note\": \"Payment verified\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/orders/{{order_id}}/status", "host": ["{{base_url}}"], "path": ["api", "admin", "orders", "{{order_id}}", "status"] }
+              }
+            },
+            {
+              "name": "Refund Order",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"amount\": 150.00,\n  \"reason\": \"Customer requested refund\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/orders/{{order_id}}/refund", "host": ["{{base_url}}"], "path": ["api", "admin", "orders", "{{order_id}}", "refund"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Payments",
+          "item": [
+            {
+              "name": "List Payments",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/payments?page=1&limit=20",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "payments"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Payment by ID",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/payments/{{payment_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "payments", "{{payment_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shipping",
+          "item": [
+            {
+              "name": "List Shipments",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/shipping", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping"] }
+              }
+            },
+            {
+              "name": "Create Shipment",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('shipment_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"order_id\": \"{{order_id}}\",\n  \"carrier\": \"barid_al_maghrib\",\n  \"tracking_number\": \"BAM123456789\",\n  \"status\": \"pending\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/shipping", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping"] }
+              }
+            },
+            {
+              "name": "Update Shipment",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"shipped\",\n  \"tracking_number\": \"BAM123456789\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/shipping/{{shipment_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping", "{{shipment_id}}"] }
+              }
+            },
+            {
+              "name": "List Shipping Zones",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/shipping/zones", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping", "zones"] }
+              }
+            },
+            {
+              "name": "Create Shipping Zone",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('zone_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Morocco Domestic\",\n  \"countries\": [\"MA\"],\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/shipping/zones", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping", "zones"] }
+              }
+            },
+            {
+              "name": "Update Shipping Zone",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Morocco & Maghreb\",\n  \"countries\": [\"MA\", \"DZ\", \"TN\"]\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/shipping/zones/{{zone_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping", "zones", "{{zone_id}}"] }
+              }
+            },
+            {
+              "name": "List Zone Rates",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/shipping/zones/{{zone_id}}/rates", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping", "zones", "{{zone_id}}", "rates"] }
+              }
+            },
+            {
+              "name": "Create Shipping Rate",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('rate_id', res.data.id);",
+                      "  pm.collectionVariables.set('shipping_rate_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Standard Domestic\",\n  \"carrier\": \"barid_al_maghrib\",\n  \"min_weight_grams\": 0,\n  \"max_weight_grams\": 10000,\n  \"price\": 25.00,\n  \"estimated_days_min\": 2,\n  \"estimated_days_max\": 4,\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/shipping/zones/{{zone_id}}/rates", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping", "zones", "{{zone_id}}", "rates"] }
+              }
+            },
+            {
+              "name": "Update Shipping Rate",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"price\": 30.00,\n  \"estimated_days_min\": 1,\n  \"estimated_days_max\": 3\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/shipping/rates/{{rate_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping", "rates", "{{rate_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Shipping Rate",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/shipping/rates/{{rate_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "shipping", "rates", "{{rate_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Promotions & Coupons",
+          "item": [
+            {
+              "name": "List Promotions",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/promotions", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions"] }
+              }
+            },
+            {
+              "name": "Create Promotion",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('promotion_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Ramadan Sale\",\n  \"description\": \"Special Ramadan discount\",\n  \"discount_type\": \"percentage\",\n  \"discount_value\": 15,\n  \"max_discount_amount\": 200,\n  \"is_active\": true,\n  \"starts_at\": \"2026-03-01T00:00:00Z\",\n  \"ends_at\": \"2026-04-01T23:59:59Z\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/promotions", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions"] }
+              }
+            },
+            {
+              "name": "Get Promotion",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/promotions/{{promotion_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "{{promotion_id}}"] }
+              }
+            },
+            {
+              "name": "Update Promotion",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"discount_value\": 20,\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/promotions/{{promotion_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "{{promotion_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Promotion",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/promotions/{{promotion_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "{{promotion_id}}"] }
+              }
+            },
+            {
+              "name": "Get Promotion Rules",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/promotions/{{promotion_id}}/rules", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "{{promotion_id}}", "rules"] }
+              }
+            },
+            {
+              "name": "Create Promotion Rule",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('rule_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"rule_type\": \"min_order_amount\",\n  \"value\": \"500\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/promotions/{{promotion_id}}/rules", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "{{promotion_id}}", "rules"] }
+              }
+            },
+            {
+              "name": "Delete Promotion Rule",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/promotions/{{promotion_id}}/rules/{{rule_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "{{promotion_id}}", "rules", "{{rule_id}}"] }
+              }
+            },
+            {
+              "name": "List Coupons",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/promotions/coupons", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "coupons"] }
+              }
+            },
+            {
+              "name": "Create Coupon",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('coupon_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"promotion_id\": \"{{promotion_id}}\",\n  \"code\": \"SAVE10\",\n  \"max_uses\": 100\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/promotions/coupons", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "coupons"] }
+              }
+            },
+            {
+              "name": "Update Coupon",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"max_uses\": 200\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/promotions/coupons/{{coupon_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "coupons", "{{coupon_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Coupon",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/promotions/coupons/{{coupon_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "promotions", "coupons", "{{coupon_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Campaigns",
+          "item": [
+            {
+              "name": "List Campaigns",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/campaigns", "host": ["{{base_url}}"], "path": ["api", "admin", "campaigns"] }
+              }
+            },
+            {
+              "name": "Create Campaign",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('campaign_id', res.data.id);",
+                      "  pm.collectionVariables.set('campaign_slug', res.data.slug);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Summer Collection 2026\",\n  \"description\": \"Best products for summer\",\n  \"banner_url\": \"https://cdn.example.com/campaigns/summer-2026.jpg\",\n  \"starts_at\": \"2026-06-01T00:00:00Z\",\n  \"ends_at\": \"2026-08-31T23:59:59Z\",\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/campaigns", "host": ["{{base_url}}"], "path": ["api", "admin", "campaigns"] }
+              }
+            },
+            {
+              "name": "Update Campaign",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"Summer Collection 2026 - Extended\",\n  \"ends_at\": \"2026-09-15T23:59:59Z\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/campaigns/{{campaign_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "campaigns", "{{campaign_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Campaign",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/campaigns/{{campaign_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "campaigns", "{{campaign_id}}"] }
+              }
+            },
+            {
+              "name": "Add Product to Campaign",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"product_id\": \"{{product_id}}\",\n  \"sort_order\": 1\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/campaigns/{{campaign_id}}/products", "host": ["{{base_url}}"], "path": ["api", "admin", "campaigns", "{{campaign_id}}", "products"] }
+              }
+            },
+            {
+              "name": "Remove Product from Campaign",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/campaigns/{{campaign_id}}/products/{{product_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "campaigns", "{{campaign_id}}", "products", "{{product_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Customers",
+          "item": [
+            {
+              "name": "List Customers",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/customers?page=1&limit=20&q=",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "customers"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" },
+                    { "key": "q", "value": "", "description": "Search by name or email" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Get Customer",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "customers", "{{customer_id}}"] }
+              }
+            },
+            {
+              "name": "Update Customer",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"is_active\": true,\n  \"email_verified\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/customers/{{customer_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "customers", "{{customer_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reviews",
+          "item": [
+            {
+              "name": "List All Reviews",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/reviews?page=1&limit=20&status=",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "reviews"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" },
+                    { "key": "status", "value": "", "description": "Filter: pending, approved, rejected" }
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Moderate Review",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"approved\"\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/reviews/{{review_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "reviews", "{{review_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Review",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/reviews/{{review_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "reviews", "{{review_id}}"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Webhooks",
+          "item": [
+            {
+              "name": "List Webhook Endpoints",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/webhooks", "host": ["{{base_url}}"], "path": ["api", "admin", "webhooks"] }
+              }
+            },
+            {
+              "name": "Create Webhook Endpoint",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('webhook_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"url\": \"https://webhook.site/your-unique-id\",\n  \"events\": [\"order.placed\", \"order.status_changed\"],\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/webhooks", "host": ["{{base_url}}"], "path": ["api", "admin", "webhooks"] }
+              }
+            },
+            {
+              "name": "Update Webhook Endpoint",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"events\": [\"order.placed\", \"order.status_changed\", \"payment.completed\"],\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/webhooks/{{webhook_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "webhooks", "{{webhook_id}}"] }
+              }
+            },
+            {
+              "name": "Delete Webhook Endpoint",
+              "request": {
+                "method": "DELETE",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/webhooks/{{webhook_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "webhooks", "{{webhook_id}}"] }
+              }
+            },
+            {
+              "name": "List Webhook Events",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/webhooks/{{webhook_id}}/events", "host": ["{{base_url}}"], "path": ["api", "admin", "webhooks", "{{webhook_id}}", "events"] }
+              }
+            },
+            {
+              "name": "Test Webhook",
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/webhooks/{{webhook_id}}/test", "host": ["{{base_url}}"], "path": ["api", "admin", "webhooks", "{{webhook_id}}", "test"] }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Notifications",
+          "item": [
+            {
+              "name": "List Templates",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": { "raw": "{{base_url}}/api/admin/notifications/templates", "host": ["{{base_url}}"], "path": ["api", "admin", "notifications", "templates"] }
+              }
+            },
+            {
+              "name": "Create Template",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "const res = pm.response.json();",
+                      "if (res.data && res.data.id) {",
+                      "  pm.collectionVariables.set('template_id', res.data.id);",
+                      "}"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"order_confirmation\",\n  \"channel\": \"email\",\n  \"subject\": \"Order Confirmed - {{orderNumber}}\",\n  \"body\": \"Your order {{orderNumber}} has been confirmed. Total: {{grandTotal}} MAD\",\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/notifications/templates", "host": ["{{base_url}}"], "path": ["api", "admin", "notifications", "templates"] }
+              }
+            },
+            {
+              "name": "Update Template",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  { "key": "Content-Type", "value": "application/json" },
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"subject\": \"Order Confirmed! - {{orderNumber}}\",\n  \"is_active\": true\n}"
+                },
+                "url": { "raw": "{{base_url}}/api/admin/notifications/templates/{{template_id}}", "host": ["{{base_url}}"], "path": ["api", "admin", "notifications", "templates", "{{template_id}}"] }
+              }
+            },
+            {
+              "name": "List Notifications",
+              "request": {
+                "method": "GET",
+                "header": [
+                  { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+                ],
+                "url": {
+                  "raw": "{{base_url}}/api/admin/notifications?page=1&limit=20",
+                  "host": ["{{base_url}}"],
+                  "path": ["api", "admin", "notifications"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "20" }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

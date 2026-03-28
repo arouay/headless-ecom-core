@@ -1,0 +1,15 @@
+export const CacheKeys = {
+  product: (slug: string) => `product:${slug}`,
+  productById: (id: string) => `product:id:${id}`,
+  productsList: (hash: string) => `products:list:${hash}`,
+  productsVersion: () => 'products:list:version',
+  category: (slug: string) => `category:${slug}`,
+  categoryTree: () => 'categories:tree',
+  brandsList: () => 'brands:list',
+  brand: (slug: string) => `brand:${slug}`,
+  shippingRates: (zoneId: string) => `shipping:rates:${zoneId}`,
+  activeCampaigns: () => 'campaigns:active',
+  campaign: (slug: string) => `campaign:${slug}`,
+  activePromotions: () => 'promotions:active',
+  reviewSummary: (productId: string) => `reviews:summary:${productId}`,
+};
