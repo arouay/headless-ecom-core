@@ -118,7 +118,7 @@ export class CustomerRepository {
 
   async getTotalSpent(customerId: UUID): Promise<number> {
     const { rows } = await this.pool.query(
-      `SELECT COALESCE(SUM(total_amount), 0) AS total
+      `SELECT COALESCE(SUM(subtotal), 0) AS total
        FROM orders
        WHERE customer_id = $1 AND status NOT IN ('cancelled', 'refunded')`,
       [customerId]

@@ -35,7 +35,7 @@ export interface DashboardRecentOrder {
   id: UUID;
   order_number: string;
   customer_email: string;
-  total_amount: number;
+  subtotal: number;
   status: string;
   created_at: Date;
 }
