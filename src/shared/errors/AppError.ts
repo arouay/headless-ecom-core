@@ -4,13 +4,7 @@ export class AppError extends Error {
   public readonly isOperational: boolean;
   public readonly details?: unknown;
 
-  constructor(
-    message: string,
-    statusCode: number,
-    code: string,
-    details?: unknown,
-    isOperational = true
-  ) {
+  constructor(message: string, statusCode: number, code: string, details?: unknown, isOperational = true) {
     super(message);
     this.statusCode = statusCode;
     this.code = code;
@@ -22,9 +16,7 @@ export class AppError extends Error {
 
 export class NotFoundError extends AppError {
   constructor(resource: string, identifier?: string) {
-    const message = identifier
-      ? `${resource} '${identifier}' not found`
-      : `${resource} not found`;
+    const message = identifier ? `${resource} '${identifier}' not found` : `${resource} not found`;
     super(message, 404, 'NOT_FOUND');
     Object.setPrototypeOf(this, NotFoundError.prototype);
   }

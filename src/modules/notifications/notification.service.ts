@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
 import { NotificationRepository } from './notification.repository';
-import { UUID, PaginationParams } from '../../shared/types/common';
-import { NotificationTemplate, Notification } from './notification.model';
-import { CreateTemplateInput, UpdateTemplateInput } from './notification.validation';
+import type { UUID, PaginationParams } from '../../shared/types/common';
+import type { NotificationTemplate, Notification } from './notification.model';
+import type { CreateTemplateInput, UpdateTemplateInput } from './notification.validation';
 import { NotFoundError } from '../../shared/errors/AppError';
 
 @injectable()
@@ -67,7 +67,7 @@ export class NotificationService {
 
   async listNotifications(
     filters: { customerId?: string; status?: string; channel?: string },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<{ data: Notification[]; total: number }> {
     return this.repo.findAllNotifications(filters, pagination);
   }
@@ -88,10 +88,7 @@ export class NotificationService {
     await this.repo.updateNotificationStatus(id, 'failed');
   }
 
-  private replacePlaceholders(
-    text: string,
-    variables: Record<string, string>
-  ): string {
+  private replacePlaceholders(text: string, variables: Record<string, string>): string {
     return text.replace(/\{\{(\w+)\}\}/g, (match, key) => {
       return variables[key] !== undefined ? variables[key] : match;
     });

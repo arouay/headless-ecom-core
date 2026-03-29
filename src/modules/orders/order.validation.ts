@@ -29,15 +29,7 @@ export const updateStatusSchema = z.object({
     id: z.string().uuid(),
   }),
   body: z.object({
-    status: z.enum([
-      'pending',
-      'confirmed',
-      'processing',
-      'shipped',
-      'delivered',
-      'cancelled',
-      'refunded',
-    ]),
+    status: z.enum(['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded']),
     note: z.string().max(500).optional(),
   }),
 });

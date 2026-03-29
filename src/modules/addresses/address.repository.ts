@@ -1,9 +1,9 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { UUID } from '../../shared/types/common';
-import { Address } from './address.model';
-import { CreateAddressInput, UpdateAddressInput } from './address.validation';
+import type { UUID } from '../../shared/types/common';
+import type { Address } from './address.model';
+import type { CreateAddressInput, UpdateAddressInput } from './address.validation';
 
 @injectable()
 export class AddressRepository {
@@ -12,16 +12,13 @@ export class AddressRepository {
   async findByCustomerId(customerId: UUID): Promise<Address[]> {
     const { rows } = await this.pool.query(
       `SELECT * FROM addresses WHERE customer_id = $1 ORDER BY is_default DESC, created_at DESC`,
-      [customerId]
+      [customerId],
     );
     return rows;
   }
 
   async findById(id: UUID): Promise<Address | null> {
-    const { rows } = await this.pool.query(
-      `SELECT * FROM addresses WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query(`SELECT * FROM addresses WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
@@ -31,10 +28,10 @@ export class AddressRepository {
       await client.query('BEGIN');
 
       if (data.is_default) {
-        await client.query(
-          `UPDATE addresses SET is_default = false WHERE customer_id = $1 AND type = $2`,
-          [customerId, data.type]
-        );
+        await client.query(`UPDATE addresses SET is_default = false WHERE customer_id = $1 AND type = $2`, [
+          customerId,
+          data.type,
+        ]);
       }
 
       const { rows } = await client.query(
@@ -55,7 +52,7 @@ export class AddressRepository {
           data.country_code,
           data.phone || null,
           data.is_default,
-        ]
+        ],
       );
 
       await client.query('COMMIT');
@@ -77,14 +74,14 @@ export class AddressRepository {
         const type = data.type;
         // If type is being changed, unset defaults for new type; otherwise unset for current type
         if (type) {
-          await client.query(
-            `UPDATE addresses SET is_default = false WHERE customer_id = $1 AND type = $2`,
-            [customerId, type]
-          );
+          await client.query(`UPDATE addresses SET is_default = false WHERE customer_id = $1 AND type = $2`, [
+            customerId,
+            type,
+          ]);
         } else {
           await client.query(
             `UPDATE addresses SET is_default = false WHERE customer_id = $1 AND type = (SELECT type FROM addresses WHERE id = $2)`,
-            [customerId, id]
+            [customerId, id],
           );
         }
       }
@@ -94,9 +91,18 @@ export class AddressRepository {
       let paramIdx = 1;
 
       const updatableFields: (keyof UpdateAddressInput)[] = [
-        'type', 'first_name', 'last_name', 'company', 'address_line1',
-        'address_line2', 'city', 'province', 'postal_code', 'country_code',
-        'phone', 'is_default',
+        'type',
+        'first_name',
+        'last_name',
+        'company',
+        'address_line1',
+        'address_line2',
+        'city',
+        'province',
+        'postal_code',
+        'country_code',
+        'phone',
+        'is_default',
       ];
 
       for (const field of updatableFields) {
@@ -116,7 +122,7 @@ export class AddressRepository {
 
       const { rows } = await client.query(
         `UPDATE addresses SET ${fields.join(', ')} WHERE id = $${paramIdx} RETURNING *`,
-        params
+        params,
       );
 
       await client.query('COMMIT');
@@ -130,17 +136,14 @@ export class AddressRepository {
   }
 
   async delete(id: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      `DELETE FROM addresses WHERE id = $1`,
-      [id]
-    );
+    const result = await this.pool.query(`DELETE FROM addresses WHERE id = $1`, [id]);
     return (result.rowCount ?? 0) > 0;
   }
 
   async findDefault(customerId: UUID, type: 'shipping' | 'billing'): Promise<Address | null> {
     const { rows } = await this.pool.query(
       `SELECT * FROM addresses WHERE customer_id = $1 AND type = $2 AND is_default = true`,
-      [customerId, type]
+      [customerId, type],
     );
     return rows[0] || null;
   }

@@ -1,20 +1,14 @@
 import { injectable, inject } from 'tsyringe';
 import { verifyPassword, hashPassword } from '../../shared/utils/crypto';
 import { NotFoundError, BadRequestError } from '../../shared/errors/AppError';
-import { PaginationParams } from '../../shared/types/common';
+import type { PaginationParams } from '../../shared/types/common';
 import { CustomerRepository } from './customer.repository';
-import { CustomerProfile } from './customer.model';
-import {
-  UpdateProfileInput,
-  ChangePasswordInput,
-  AdminUpdateCustomerInput,
-} from './customer.validation';
+import type { CustomerProfile } from './customer.model';
+import type { UpdateProfileInput, ChangePasswordInput, AdminUpdateCustomerInput } from './customer.validation';
 
 @injectable()
 export class CustomerService {
-  constructor(
-    @inject(CustomerRepository) private repo: CustomerRepository
-  ) {}
+  constructor(@inject(CustomerRepository) private repo: CustomerRepository) {}
 
   // ========================
   // Customer storefront
@@ -75,10 +69,7 @@ export class CustomerService {
     const customer = await this.repo.findById(id);
     if (!customer) throw new NotFoundError('Customer', id);
 
-    const [orderCount, totalSpent] = await Promise.all([
-      this.repo.getOrderCount(id),
-      this.repo.getTotalSpent(id),
-    ]);
+    const [orderCount, totalSpent] = await Promise.all([this.repo.getOrderCount(id), this.repo.getTotalSpent(id)]);
 
     return {
       id: customer.id,

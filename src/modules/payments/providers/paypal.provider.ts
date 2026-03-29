@@ -1,7 +1,7 @@
 import { injectable } from 'tsyringe';
 import { config } from '../../../config';
-import { IPaymentProvider } from './paymentProvider.interface';
-import {
+import type { IPaymentProvider } from './paymentProvider.interface';
+import type {
   CreatePaymentIntentParams,
   PaymentIntentResult,
   CaptureResult,
@@ -45,10 +45,7 @@ export class PayPalProvider implements IPaymentProvider {
   private cachedToken: { token: string; expiresAt: number } | null = null;
 
   constructor() {
-    this.baseUrl =
-      config.paypal.mode === 'live'
-        ? 'https://api-m.paypal.com'
-        : 'https://api-m.sandbox.paypal.com';
+    this.baseUrl = config.paypal.mode === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
   }
 
   private async getAccessToken(): Promise<string> {
@@ -56,9 +53,7 @@ export class PayPalProvider implements IPaymentProvider {
       return this.cachedToken.token;
     }
 
-    const credentials = Buffer.from(
-      `${config.paypal.clientId}:${config.paypal.clientSecret}`
-    ).toString('base64');
+    const credentials = Buffer.from(`${config.paypal.clientId}:${config.paypal.clientSecret}`).toString('base64');
 
     const response = await fetch(`${this.baseUrl}/v1/oauth2/token`, {
       method: 'POST',
@@ -142,7 +137,7 @@ export class PayPalProvider implements IPaymentProvider {
     const capture = await this.request<PayPalCaptureResponse>(
       'POST',
       `/v2/checkout/orders/${providerPaymentId}/capture`,
-      {}
+      {},
     );
 
     const captureData = capture.purchase_units?.[0]?.payments?.captures?.[0];
@@ -157,10 +152,7 @@ export class PayPalProvider implements IPaymentProvider {
 
   async refundPayment(providerPaymentId: string, amountCentimes?: number): Promise<RefundResult> {
     // First retrieve the order to get the capture ID
-    const order = await this.request<PayPalCaptureResponse>(
-      'GET',
-      `/v2/checkout/orders/${providerPaymentId}`
-    );
+    const order = await this.request<PayPalCaptureResponse>('GET', `/v2/checkout/orders/${providerPaymentId}`);
 
     const captureId = order.purchase_units?.[0]?.payments?.captures?.[0]?.id;
     if (!captureId) {
@@ -179,7 +171,7 @@ export class PayPalProvider implements IPaymentProvider {
     const refund = await this.request<{ id: string; status: string; amount: { value: string } }>(
       'POST',
       `/v2/payments/captures/${captureId}/refund`,
-      refundBody
+      refundBody,
     );
 
     return {
@@ -232,8 +224,7 @@ export class PayPalProvider implements IPaymentProvider {
     }
 
     const orderId =
-      event.resource.purchase_units?.[0]?.reference_id ||
-      event.resource.supplementary_data?.related_ids?.order_id;
+      event.resource.purchase_units?.[0]?.reference_id || event.resource.supplementary_data?.related_ids?.order_id;
 
     return {
       type: mappedType,

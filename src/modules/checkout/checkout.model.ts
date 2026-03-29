@@ -1,4 +1,4 @@
-import { UUID } from '../../shared/types/common';
+import type { UUID } from '../../shared/types/common';
 
 export interface CheckoutParams {
   cartId: UUID;

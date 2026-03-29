@@ -1,12 +1,13 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
 import { OrderRepository } from './order.repository';
-import { EventBus } from '../../shared/events/eventBus';
+import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
-import { OrderWithItems, OrderStatus, OrderStatusHistory } from './order.model';
+import type { OrderWithItems, OrderStatusHistory } from './order.model';
+import { OrderStatus } from './order.model';
 import { NotFoundError, BadRequestError, ForbiddenError } from '../../shared/errors/AppError';
-import { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
+import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
 import { logger } from '../../config/logger';
 
 const VALID_TRANSITIONS: Record<string, OrderStatus[]> = {
@@ -21,7 +22,7 @@ export class OrderService {
   constructor(
     @inject(OrderRepository) private repo: OrderRepository,
     @inject(DI_TOKENS.Pool) private pool: Pool,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
   async getById(id: UUID, customerId?: UUID): Promise<OrderWithItems> {
@@ -45,10 +46,7 @@ export class OrderService {
     return order;
   }
 
-  async listByCustomer(
-    customerId: UUID,
-    pagination: PaginationParams
-  ): Promise<PaginatedResult<OrderWithItems>> {
+  async listByCustomer(customerId: UUID, pagination: PaginationParams): Promise<PaginatedResult<OrderWithItems>> {
     return this.repo.findByCustomerId(customerId, pagination);
   }
 
@@ -59,17 +57,12 @@ export class OrderService {
       dateFrom?: string;
       dateTo?: string;
     },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<PaginatedResult<OrderWithItems>> {
     return this.repo.findAll(filters, pagination);
   }
 
-  async updateStatus(
-    orderId: UUID,
-    newStatus: OrderStatus,
-    changedBy?: UUID,
-    note?: string
-  ): Promise<OrderWithItems> {
+  async updateStatus(orderId: UUID, newStatus: OrderStatus, changedBy?: UUID, note?: string): Promise<OrderWithItems> {
     const order = await this.repo.findById(orderId);
     if (!order) {
       throw new NotFoundError('Order', orderId);
@@ -79,19 +72,11 @@ export class OrderService {
     const allowed = VALID_TRANSITIONS[currentStatus];
 
     if (!allowed || !allowed.includes(newStatus)) {
-      throw new BadRequestError(
-        `Cannot transition order from '${currentStatus}' to '${newStatus}'`
-      );
+      throw new BadRequestError(`Cannot transition order from '${currentStatus}' to '${newStatus}'`);
     }
 
     await this.repo.updateStatus(orderId, newStatus);
-    await this.repo.addStatusHistory(
-      orderId,
-      currentStatus,
-      newStatus,
-      changedBy,
-      note
-    );
+    await this.repo.addStatusHistory(orderId, currentStatus, newStatus, changedBy, note);
 
     // Emit status-specific events
     const eventMap: Partial<Record<OrderStatus, string>> = {
@@ -112,10 +97,7 @@ export class OrderService {
       });
     }
 
-    logger.info(
-      { orderId, fromStatus: currentStatus, toStatus: newStatus },
-      'Order status updated'
-    );
+    logger.info({ orderId, fromStatus: currentStatus, toStatus: newStatus }, 'Order status updated');
 
     return this.getById(orderId);
   }
@@ -132,12 +114,9 @@ export class OrderService {
 
     const currentStatus = order.status as OrderStatus;
 
-    if (
-      currentStatus !== OrderStatus.PENDING &&
-      currentStatus !== OrderStatus.CONFIRMED
-    ) {
+    if (currentStatus !== OrderStatus.PENDING && currentStatus !== OrderStatus.CONFIRMED) {
       throw new BadRequestError(
-        `Cannot cancel order with status '${currentStatus}'. Only pending or confirmed orders can be cancelled.`
+        `Cannot cancel order with status '${currentStatus}'. Only pending or confirmed orders can be cancelled.`,
       );
     }
 
@@ -146,10 +125,7 @@ export class OrderService {
     try {
       await client.query('BEGIN');
 
-      await client.query(
-        `UPDATE orders SET status = 'cancelled', updated_at = NOW() WHERE id = $1`,
-        [orderId]
-      );
+      await client.query(`UPDATE orders SET status = 'cancelled', updated_at = NOW() WHERE id = $1`, [orderId]);
 
       // Release inventory for each item
       for (const item of order.items) {
@@ -157,7 +133,7 @@ export class OrderService {
           `UPDATE inventory_items
            SET reserved = GREATEST(reserved - $2, 0), updated_at = NOW()
            WHERE variant_id = $1`,
-          [item.variant_id, item.quantity]
+          [item.variant_id, item.quantity],
         );
       }
 
@@ -174,7 +150,7 @@ export class OrderService {
       currentStatus,
       OrderStatus.CANCELLED,
       customerId || undefined,
-      'Order cancelled'
+      'Order cancelled',
     );
 
     this.eventBus.emit(EventTypes.ORDER_CANCELLED, {
@@ -190,11 +166,7 @@ export class OrderService {
     return this.getById(orderId);
   }
 
-  async refund(
-    orderId: UUID,
-    amount?: number,
-    reason?: string
-  ): Promise<OrderWithItems> {
+  async refund(orderId: UUID, amount?: number, reason?: string): Promise<OrderWithItems> {
     const order = await this.repo.findById(orderId);
     if (!order) {
       throw new NotFoundError('Order', orderId);
@@ -203,9 +175,7 @@ export class OrderService {
     const refundAmount = amount || Number(order.grand_total);
 
     if (refundAmount <= 0 || refundAmount > Number(order.grand_total)) {
-      throw new BadRequestError(
-        `Refund amount must be between 0 and ${order.grand_total}`
-      );
+      throw new BadRequestError(`Refund amount must be between 0 and ${order.grand_total}`);
     }
 
     // Create refund payment record
@@ -215,7 +185,7 @@ export class OrderService {
        FROM payments
        WHERE order_id = $1
        LIMIT 1`,
-      [orderId, -refundAmount]
+      [orderId, -refundAmount],
     );
 
     // Update order status to refunded
@@ -226,7 +196,7 @@ export class OrderService {
       currentStatus,
       OrderStatus.REFUNDED,
       undefined,
-      reason || `Refund of ${refundAmount}`
+      reason || `Refund of ${refundAmount}`,
     );
 
     // Release inventory if not already shipped/delivered
@@ -240,7 +210,7 @@ export class OrderService {
           `UPDATE inventory_items
            SET reserved = GREATEST(reserved - $2, 0), updated_at = NOW()
            WHERE variant_id = $1`,
-          [item.variant_id, item.quantity]
+          [item.variant_id, item.quantity],
         );
       }
     }

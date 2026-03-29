@@ -1,5 +1,5 @@
-import { Response } from 'express';
-import { PaginatedResult } from '../types/common';
+import type { Response } from 'express';
+import type { PaginatedResult } from '../types/common';
 
 export function sendSuccess<T>(res: Response, data: T, statusCode = 200): void {
   res.status(statusCode).json({ data });

@@ -1,14 +1,14 @@
 import { injectable, inject } from 'tsyringe';
 import { DI_TOKENS } from '../../../container';
 import { CategoryRepository } from './category.repository';
-import { CacheManager } from '../../../shared/cache/cacheManager';
+import type { CacheManager } from '../../../shared/cache/cacheManager';
 import { CacheKeys } from '../../../shared/cache/keys';
 import { NotFoundError } from '../../../shared/errors/AppError';
-import { PaginationParams } from '../../../shared/types/common';
-import { EventBus } from '../../../shared/events/eventBus';
+import type { PaginationParams } from '../../../shared/types/common';
+import type { EventBus } from '../../../shared/events/eventBus';
 import { EventTypes } from '../../../shared/events/eventTypes';
-import { CreateCategoryInput, UpdateCategoryInput } from './category.validation';
-import { Category, CategoryTree } from './category.model';
+import type { CreateCategoryInput, UpdateCategoryInput } from './category.validation';
+import type { Category, CategoryTree } from './category.model';
 
 const CACHE_TTL = 3600; // 1 hour
 
@@ -17,7 +17,7 @@ export class CategoryService {
   constructor(
     @inject(CategoryRepository) private repository: CategoryRepository,
     @inject(DI_TOKENS.CacheManager) private cache: CacheManager,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
   async getAll(params: PaginationParams & { parent_id?: string; is_active?: boolean }) {
@@ -25,10 +25,8 @@ export class CategoryService {
   }
 
   async getBySlug(slug: string): Promise<Category> {
-    const category = await this.cache.getOrSet<Category | null>(
-      CacheKeys.category(slug),
-      CACHE_TTL,
-      () => this.repository.findBySlug(slug)
+    const category = await this.cache.getOrSet<Category | null>(CacheKeys.category(slug), CACHE_TTL, () =>
+      this.repository.findBySlug(slug),
     );
 
     if (!category) {
@@ -47,11 +45,7 @@ export class CategoryService {
   }
 
   async getTree(): Promise<CategoryTree[]> {
-    return this.cache.getOrSet<CategoryTree[]>(
-      CacheKeys.categoryTree(),
-      CACHE_TTL,
-      () => this.repository.getTree()
-    );
+    return this.cache.getOrSet<CategoryTree[]>(CacheKeys.categoryTree(), CACHE_TTL, () => this.repository.getTree());
   }
 
   async getProductsBySlug(slug: string, params: PaginationParams) {

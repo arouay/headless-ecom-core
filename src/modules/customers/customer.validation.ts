@@ -17,7 +17,7 @@ export const changePasswordSchema = z.object({
       .max(128, 'Password must be at most 128 characters')
       .regex(
         /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/,
-        'Password must contain at least one uppercase letter, one lowercase letter, and one digit'
+        'Password must contain at least one uppercase letter, one lowercase letter, and one digit',
       ),
   }),
 });

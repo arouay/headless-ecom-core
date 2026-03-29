@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
 import { PricingRepository } from './pricing.repository';
-import { Pricebook, PricebookEntry } from './pricing.model';
+import type { Pricebook, PricebookEntry } from './pricing.model';
 import { NotFoundError, BadRequestError } from '../../shared/errors/AppError';
-import { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
+import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
 import { logger } from '../../config/logger';
 
 @injectable()
@@ -43,7 +43,7 @@ export class PricingService {
       priority: number;
       is_active: boolean;
       is_default: boolean;
-    }>
+    }>,
   ): Promise<Pricebook> {
     const pricebook = await this.repo.updatePricebook(id, data);
     if (!pricebook) {
@@ -69,10 +69,7 @@ export class PricingService {
 
   // --- Entries ---
 
-  async listEntries(
-    pricebookId: UUID,
-    pagination: PaginationParams
-  ): Promise<PaginatedResult<PricebookEntry>> {
+  async listEntries(pricebookId: UUID, pagination: PaginationParams): Promise<PaginatedResult<PricebookEntry>> {
     const pricebook = await this.repo.findPricebookById(pricebookId);
     if (!pricebook) {
       throw new NotFoundError('Pricebook', pricebookId);
@@ -89,7 +86,7 @@ export class PricingService {
       min_quantity?: number;
       start_date?: string | null;
       end_date?: string | null;
-    }
+    },
   ): Promise<PricebookEntry> {
     const pricebook = await this.repo.findPricebookById(pricebookId);
     if (!pricebook) {
@@ -110,7 +107,7 @@ export class PricingService {
       min_quantity: number;
       start_date: string | null;
       end_date: string | null;
-    }>
+    }>,
   ): Promise<PricebookEntry> {
     const entry = await this.repo.findEntryById(entryId);
     if (!entry || entry.pricebook_id !== pricebookId) {
@@ -140,7 +137,7 @@ export class PricingService {
 
   async resolvePrice(
     variantId: UUID,
-    quantity?: number
+    quantity?: number,
   ): Promise<{ price: number; compare_at_price: number | null; pricebook_id: UUID } | null> {
     const entry = await this.repo.resolvePrice(variantId, quantity || 1);
     if (!entry) return null;

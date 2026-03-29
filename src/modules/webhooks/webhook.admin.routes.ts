@@ -19,34 +19,14 @@ router.use(authorize('super_admin', 'admin'));
 
 router.get('/', asyncHandler(ctrl.listEndpoints));
 
-router.post(
-  '/',
-  validate(createEndpointSchema),
-  asyncHandler(ctrl.createEndpoint)
-);
+router.post('/', validate(createEndpointSchema), asyncHandler(ctrl.createEndpoint));
 
-router.patch(
-  '/:id',
-  validate(updateEndpointSchema),
-  asyncHandler(ctrl.updateEndpoint)
-);
+router.patch('/:id', validate(updateEndpointSchema), asyncHandler(ctrl.updateEndpoint));
 
-router.delete(
-  '/:id',
-  validate(endpointIdParamSchema),
-  asyncHandler(ctrl.deleteEndpoint)
-);
+router.delete('/:id', validate(endpointIdParamSchema), asyncHandler(ctrl.deleteEndpoint));
 
-router.get(
-  '/:id/events',
-  validate(listEventsSchema),
-  asyncHandler(ctrl.listEvents)
-);
+router.get('/:id/events', validate(listEventsSchema), asyncHandler(ctrl.listEvents));
 
-router.post(
-  '/:id/test',
-  validate(endpointIdParamSchema),
-  asyncHandler(ctrl.testEndpoint)
-);
+router.post('/:id/test', validate(endpointIdParamSchema), asyncHandler(ctrl.testEndpoint));
 
 export { router as webhookAdminRoutes };

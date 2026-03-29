@@ -13,12 +13,14 @@ const app = express();
 
 // Security
 app.use(helmet());
-app.use(cors({
-  origin: config.cors.origins,
-  credentials: true,
-  methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Session-Id'],
-}));
+app.use(
+  cors({
+    origin: config.cors.origins,
+    credentials: true,
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Session-Id'],
+  }),
+);
 
 // Body parsing — raw body needed for Stripe webhooks
 app.use('/api/storefront/payments/stripe/webhook', express.raw({ type: 'application/json' }));

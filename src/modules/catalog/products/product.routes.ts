@@ -9,28 +9,12 @@ const ctrl = container.resolve(ProductController);
 
 const router = Router();
 
-router.get(
-  '/',
-  validate(productSearchQuerySchema),
-  asyncHandler(ctrl.search)
-);
+router.get('/', validate(productSearchQuerySchema), asyncHandler(ctrl.search));
 
-router.get(
-  '/:slug',
-  validate(productSlugParamSchema),
-  asyncHandler(ctrl.getBySlug)
-);
+router.get('/:slug', validate(productSlugParamSchema), asyncHandler(ctrl.getBySlug));
 
-router.get(
-  '/:slug/variants',
-  validate(productSlugParamSchema),
-  asyncHandler(ctrl.getVariantsBySlug)
-);
+router.get('/:slug/variants', validate(productSlugParamSchema), asyncHandler(ctrl.getVariantsBySlug));
 
-router.get(
-  '/:slug/reviews',
-  validate(productSlugParamSchema),
-  asyncHandler(ctrl.getReviewsBySlug)
-);
+router.get('/:slug/reviews', validate(productSlugParamSchema), asyncHandler(ctrl.getReviewsBySlug));
 
 export { router as productStorefrontRoutes };

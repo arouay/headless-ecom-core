@@ -15,14 +15,14 @@ router.use(authenticateCustomer);
 router.post(
   '/shipping-rates',
   validate(shippingRatesSchema),
-  asyncHandler((req, res) => ctrl.getShippingRates(req, res))
+  asyncHandler((req, res) => ctrl.getShippingRates(req, res)),
 );
 
 // POST / — place order
 router.post(
   '/',
   validate(checkoutSchema),
-  asyncHandler((req, res) => ctrl.checkout(req, res))
+  asyncHandler((req, res) => ctrl.checkout(req, res)),
 );
 
 export { router as checkoutRoutes };

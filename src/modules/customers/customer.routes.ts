@@ -16,17 +16,9 @@ router.use(authenticateCustomer);
 router.get('/', asyncHandler(ctrl.getProfile));
 
 // PATCH / — update my profile
-router.patch(
-  '/',
-  validate(updateProfileSchema),
-  asyncHandler(ctrl.updateProfile)
-);
+router.patch('/', validate(updateProfileSchema), asyncHandler(ctrl.updateProfile));
 
 // PATCH /password — change password
-router.patch(
-  '/password',
-  validate(changePasswordSchema),
-  asyncHandler(ctrl.changePassword)
-);
+router.patch('/password', validate(changePasswordSchema), asyncHandler(ctrl.changePassword));
 
 export { router as customerStorefrontRoutes };

@@ -1,7 +1,7 @@
 import { injectable, inject } from 'tsyringe';
 import { WishlistRepository } from './wishlist.repository';
-import { UUID } from '../../shared/types/common';
-import { Wishlist, WishlistWithItems, WishlistItem } from './wishlist.model';
+import type { UUID } from '../../shared/types/common';
+import type { Wishlist, WishlistWithItems, WishlistItem } from './wishlist.model';
 import { NotFoundError, ForbiddenError } from '../../shared/errors/AppError';
 
 @injectable()
@@ -31,21 +31,12 @@ export class WishlistService {
     await this.repo.delete(wishlistId);
   }
 
-  async addItem(
-    wishlistId: UUID,
-    customerId: UUID,
-    productId: UUID,
-    variantId?: UUID
-  ): Promise<WishlistItem> {
+  async addItem(wishlistId: UUID, customerId: UUID, productId: UUID, variantId?: UUID): Promise<WishlistItem> {
     await this.verifyOwnership(wishlistId, customerId);
     return this.repo.addItem(wishlistId, productId, variantId);
   }
 
-  async removeItem(
-    wishlistId: UUID,
-    customerId: UUID,
-    itemId: UUID
-  ): Promise<void> {
+  async removeItem(wishlistId: UUID, customerId: UUID, itemId: UUID): Promise<void> {
     await this.verifyOwnership(wishlistId, customerId);
 
     const item = await this.repo.findItemById(itemId);

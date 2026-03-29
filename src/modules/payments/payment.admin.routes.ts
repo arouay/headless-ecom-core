@@ -15,14 +15,14 @@ router.use(authorize('super_admin', 'admin', 'editor'));
 router.get(
   '/',
   validate(listPaymentsSchema),
-  asyncHandler((req, res) => ctrl.listAll(req, res))
+  asyncHandler((req, res) => ctrl.listAll(req, res)),
 );
 
 // GET /:id — get payment by id
 router.get(
   '/:id',
   validate(getPaymentSchema),
-  asyncHandler((req, res) => ctrl.getById(req, res))
+  asyncHandler((req, res) => ctrl.getById(req, res)),
 );
 
 export { router as paymentAdminRoutes };

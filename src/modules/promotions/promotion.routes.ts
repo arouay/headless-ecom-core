@@ -13,10 +13,6 @@ const router = Router();
 router.get('/', asyncHandler(ctrl.getActivePromotions));
 
 // POST /validate — validate coupon code
-router.post(
-  '/validate',
-  validate(validateCouponSchema),
-  asyncHandler(ctrl.validateCoupon)
-);
+router.post('/validate', validate(validateCouponSchema), asyncHandler(ctrl.validateCoupon));
 
 export { router as promotionStorefrontRoutes };

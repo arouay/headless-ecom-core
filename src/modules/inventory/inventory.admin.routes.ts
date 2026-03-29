@@ -23,21 +23,21 @@ router.use(authorize('super_admin', 'admin', 'editor'));
 // GET /locations — list locations
 router.get(
   '/locations',
-  asyncHandler((req, res) => ctrl.listLocations(req, res))
+  asyncHandler((req, res) => ctrl.listLocations(req, res)),
 );
 
 // POST /locations — create location
 router.post(
   '/locations',
   validate(createLocationSchema),
-  asyncHandler((req, res) => ctrl.createLocation(req, res))
+  asyncHandler((req, res) => ctrl.createLocation(req, res)),
 );
 
 // PATCH /locations/:id — update location
 router.patch(
   '/locations/:id',
   validate(updateLocationSchema),
-  asyncHandler((req, res) => ctrl.updateLocation(req, res))
+  asyncHandler((req, res) => ctrl.updateLocation(req, res)),
 );
 
 // --- Items ---
@@ -46,28 +46,28 @@ router.patch(
 router.post(
   '/items',
   validate(createItemSchema),
-  asyncHandler((req, res) => ctrl.createItem(req, res))
+  asyncHandler((req, res) => ctrl.createItem(req, res)),
 );
 
 // GET /items — list items with filters
 router.get(
   '/items',
   validate(listItemsSchema),
-  asyncHandler((req, res) => ctrl.listItems(req, res))
+  asyncHandler((req, res) => ctrl.listItems(req, res)),
 );
 
 // PATCH /items/:id — update item
 router.patch(
   '/items/:id',
   validate(updateItemSchema),
-  asyncHandler((req, res) => ctrl.updateItem(req, res))
+  asyncHandler((req, res) => ctrl.updateItem(req, res)),
 );
 
 // POST /items/:id/adjust — adjust stock
 router.post(
   '/items/:id/adjust',
   validate(adjustStockSchema),
-  asyncHandler((req, res) => ctrl.adjustStock(req, res))
+  asyncHandler((req, res) => ctrl.adjustStock(req, res)),
 );
 
 export { router as inventoryAdminRoutes };

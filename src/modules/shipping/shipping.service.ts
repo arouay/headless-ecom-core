@@ -2,13 +2,13 @@ import { injectable, inject } from 'tsyringe';
 import { DI_TOKENS } from '../../container';
 import { ShippingRepository } from './shipping.repository';
 import { BaridAlMaghribCarrier } from './carriers/baridAlMaghrib.carrier';
-import { ShippingZone, ShippingRate, Shipment, TrackingInfo, ShipmentStatus } from './shipping.model';
-import { CacheManager } from '../../shared/cache/cacheManager';
+import type { ShippingZone, ShippingRate, Shipment, TrackingInfo, ShipmentStatus } from './shipping.model';
+import type { CacheManager } from '../../shared/cache/cacheManager';
 import { CacheKeys } from '../../shared/cache/keys';
-import { EventBus } from '../../shared/events/eventBus';
+import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
 import { NotFoundError, BadRequestError } from '../../shared/errors/AppError';
-import { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
+import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
 import { logger } from '../../config/logger';
 
 const TRACKING_CACHE_TTL = 1800; // 30 minutes
@@ -20,7 +20,7 @@ export class ShippingService {
     @inject(ShippingRepository) private repo: ShippingRepository,
     @inject(BaridAlMaghribCarrier) private baridCarrier: BaridAlMaghribCarrier,
     @inject(DI_TOKENS.CacheManager) private cache: CacheManager,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
   // --- Storefront ---
@@ -70,11 +70,7 @@ export class ShippingService {
     return zone;
   }
 
-  async createZone(data: {
-    name: string;
-    countries: string[];
-    is_active?: boolean;
-  }): Promise<ShippingZone> {
+  async createZone(data: { name: string; countries: string[]; is_active?: boolean }): Promise<ShippingZone> {
     const zone = await this.repo.createZone(data);
     await this.cache.invalidatePattern('shipping:*');
     logger.info({ zoneId: zone.id }, 'Shipping zone created');
@@ -83,7 +79,7 @@ export class ShippingService {
 
   async updateZone(
     id: UUID,
-    data: Partial<{ name: string; countries: string[]; is_active: boolean }>
+    data: Partial<{ name: string; countries: string[]; is_active: boolean }>,
   ): Promise<ShippingZone> {
     const zone = await this.repo.updateZone(id, data);
     if (!zone) {
@@ -114,7 +110,7 @@ export class ShippingService {
       estimated_days_min: number;
       estimated_days_max: number;
       is_active?: boolean;
-    }
+    },
   ): Promise<ShippingRate> {
     const zone = await this.repo.findZoneById(zoneId);
     if (!zone) {
@@ -141,7 +137,7 @@ export class ShippingService {
       estimated_days_min: number;
       estimated_days_max: number;
       is_active: boolean;
-    }>
+    }>,
   ): Promise<ShippingRate> {
     const rate = await this.repo.updateRate(id, data);
     if (!rate) {
@@ -165,7 +161,7 @@ export class ShippingService {
 
   async listShipments(
     filters: { status?: string; orderId?: UUID; carrier?: string },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<PaginatedResult<Shipment>> {
     return this.repo.findAllShipments(filters, pagination);
   }
@@ -198,7 +194,7 @@ export class ShippingService {
       status: ShipmentStatus;
       label_url: string;
       estimated_delivery: string;
-    }>
+    }>,
   ): Promise<Shipment> {
     const shipment = await this.repo.updateShipment(id, data);
     if (!shipment) {

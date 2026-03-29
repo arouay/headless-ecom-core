@@ -11,10 +11,6 @@ const router = Router();
 
 router.get('/', asyncHandler(ctrl.getAll));
 
-router.get(
-  '/:slug',
-  validate(brandSlugParamSchema),
-  asyncHandler(ctrl.getBySlug)
-);
+router.get('/:slug', validate(brandSlugParamSchema), asyncHandler(ctrl.getBySlug));
 
 export { router as brandStorefrontRoutes };

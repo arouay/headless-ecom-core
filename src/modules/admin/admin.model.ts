@@ -1,4 +1,4 @@
-import { UUID, Timestamps, AdminRole } from '../../shared/types/common';
+import type { UUID, Timestamps, AdminRole } from '../../shared/types/common';
 
 export interface AdminUser extends Timestamps {
   id: UUID;

@@ -1,14 +1,14 @@
 import { injectable, inject } from 'tsyringe';
 import { DI_TOKENS } from '../../container';
-import { CacheManager } from '../../shared/cache/cacheManager';
-import { EventBus } from '../../shared/events/eventBus';
+import type { CacheManager } from '../../shared/cache/cacheManager';
+import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
 import { CacheKeys } from '../../shared/cache/keys';
 import { NotFoundError, BadRequestError } from '../../shared/errors/AppError';
-import { PaginationParams } from '../../shared/types/common';
+import type { PaginationParams } from '../../shared/types/common';
 import { PromotionRepository } from './promotion.repository';
-import { Promotion, CouponValidationResult } from './promotion.model';
-import {
+import type { Promotion, CouponValidationResult } from './promotion.model';
+import type {
   CreatePromotionInput,
   UpdatePromotionInput,
   CreateRuleInput,
@@ -21,17 +21,14 @@ export class PromotionService {
   constructor(
     @inject(PromotionRepository) private repo: PromotionRepository,
     @inject(DI_TOKENS.CacheManager) private cache: CacheManager,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
   // ========================
   // Promotions
   // ========================
 
-  async listPromotions(
-    filters: { is_active?: boolean; type?: string; q?: string },
-    pagination: PaginationParams
-  ) {
+  async listPromotions(filters: { is_active?: boolean; type?: string; q?: string }, pagination: PaginationParams) {
     return this.repo.findAll(filters, pagination);
   }
 
@@ -136,7 +133,7 @@ export class PromotionService {
   async validateCoupon(
     code: string,
     customerId: string | undefined,
-    cartSubtotal: number
+    cartSubtotal: number,
   ): Promise<CouponValidationResult> {
     // 1. Find coupon
     const coupon = await this.repo.findCouponByCode(code);
@@ -174,9 +171,7 @@ export class PromotionService {
 
     // 5. Check min purchase
     if (promotion.min_purchase_amount && cartSubtotal < promotion.min_purchase_amount) {
-      throw new BadRequestError(
-        `Minimum purchase amount of ${promotion.min_purchase_amount} is required`
-      );
+      throw new BadRequestError(`Minimum purchase amount of ${promotion.min_purchase_amount} is required`);
     }
 
     // 6. Calculate discount
@@ -198,7 +193,7 @@ export class PromotionService {
   calculateDiscount(
     promotion: Promotion,
     subtotal: number,
-    _items?: { product_id: string; quantity: number; price: number }[]
+    _items?: { product_id: string; quantity: number; price: number }[],
   ): { discountAmount: number; freeShipping: boolean } {
     let discountAmount = 0;
     let freeShipping = false;
@@ -241,11 +236,7 @@ export class PromotionService {
   // ========================
 
   async getActivePromotions(): Promise<Promotion[]> {
-    return this.cache.getOrSet<Promotion[]>(
-      CacheKeys.activePromotions(),
-      300,
-      () => this.repo.findActive()
-    );
+    return this.cache.getOrSet<Promotion[]>(CacheKeys.activePromotions(), 300, () => this.repo.findActive());
   }
 
   // ========================

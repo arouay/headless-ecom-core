@@ -1,9 +1,10 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool, PoolClient } from 'pg';
+import type { Pool } from 'pg';
+import { PoolClient } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { EventBus } from '../../shared/events/eventBus';
+import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
-import { CheckoutParams, CheckoutResult, ShippingRateResponse } from './checkout.model';
+import type { CheckoutParams, CheckoutResult, ShippingRateResponse } from './checkout.model';
 import { NotFoundError, BadRequestError, ValidationError } from '../../shared/errors/AppError';
 import { generateOrderNumber } from '../../shared/utils/crypto';
 import { logger } from '../../config/logger';
@@ -12,17 +13,14 @@ import { logger } from '../../config/logger';
 export class CheckoutService {
   constructor(
     @inject(DI_TOKENS.Pool) private pool: Pool,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
-  async calculateShippingRates(
-    countryCode: string,
-    weightGrams: number
-  ): Promise<ShippingRateResponse[]> {
+  async calculateShippingRates(countryCode: string, weightGrams: number): Promise<ShippingRateResponse[]> {
     // Find matching zone
     const { rows: zones } = await this.pool.query(
       `SELECT id FROM shipping_zones WHERE $1 = ANY(countries) AND is_active = true`,
-      [countryCode]
+      [countryCode],
     );
 
     if (zones.length === 0) {
@@ -39,7 +37,7 @@ export class CheckoutService {
          AND min_weight_grams <= $2
          AND (max_weight_grams IS NULL OR max_weight_grams >= $2)
        ORDER BY price ASC`,
-      [zoneIds, weightGrams]
+      [zoneIds, weightGrams],
     );
 
     return rates;
@@ -56,7 +54,7 @@ export class CheckoutService {
         `SELECT c.id, c.customer_id, c.status, c.coupon_code
          FROM carts c
          WHERE c.id = $1 AND c.status = 'active'`,
-        [params.cartId]
+        [params.cartId],
       );
 
       if (cartRows.length === 0) {
@@ -74,7 +72,7 @@ export class CheckoutService {
          JOIN product_variants pv ON pv.id = ci.variant_id
          JOIN products p ON p.id = pv.product_id
          WHERE ci.cart_id = $1`,
-        [params.cartId]
+        [params.cartId],
       );
 
       // 2. Validate cart not empty
@@ -85,7 +83,7 @@ export class CheckoutService {
       // 3. Get shipping address
       const { rows: shippingAddresses } = await client.query(
         `SELECT * FROM addresses WHERE id = $1 AND customer_id = $2`,
-        [params.shippingAddressId, params.customerId]
+        [params.shippingAddressId, params.customerId],
       );
 
       if (shippingAddresses.length === 0) {
@@ -95,7 +93,7 @@ export class CheckoutService {
       // Get billing address
       const { rows: billingAddresses } = await client.query(
         `SELECT * FROM addresses WHERE id = $1 AND customer_id = $2`,
-        [params.billingAddressId, params.customerId]
+        [params.billingAddressId, params.customerId],
       );
 
       if (billingAddresses.length === 0) {
@@ -112,34 +110,27 @@ export class CheckoutService {
          FROM inventory_items ii
          WHERE ii.variant_id = ANY($1)
          FOR UPDATE`,
-        [variantIds]
+        [variantIds],
       );
 
-      const inventoryMap = new Map(
-        inventoryRows.map((row) => [row.variant_id, row])
-      );
+      const inventoryMap = new Map(inventoryRows.map((row) => [row.variant_id, row]));
 
       // 5. Check stock for each item
       for (const item of cartItems) {
         const inventory = inventoryMap.get(item.variant_id);
         if (!inventory) {
-          throw new BadRequestError(
-            `No inventory record for variant ${item.variant_sku}`
-          );
+          throw new BadRequestError(`No inventory record for variant ${item.variant_sku}`);
         }
         const available = inventory.quantity - inventory.reserved;
         if (available < item.quantity) {
           throw new BadRequestError(
-            `Insufficient stock for "${item.product_name}" (${item.variant_sku}). Available: ${available}, Requested: ${item.quantity}`
+            `Insufficient stock for "${item.product_name}" (${item.variant_sku}). Available: ${available}, Requested: ${item.quantity}`,
           );
         }
       }
 
       // 6. Calculate subtotal
-      const subtotal = cartItems.reduce(
-        (sum, item) => sum + Number(item.unit_price) * item.quantity,
-        0
-      );
+      const subtotal = cartItems.reduce((sum, item) => sum + Number(item.unit_price) * item.quantity, 0);
 
       // 7. Calculate discount if coupon
       let discountAmount = 0;
@@ -154,7 +145,7 @@ export class CheckoutService {
            WHERE c.code = $1 AND p.is_active = true
              AND (p.starts_at IS NULL OR p.starts_at <= NOW())
              AND (p.ends_at IS NULL OR p.ends_at >= NOW())`,
-          [cart.coupon_code]
+          [cart.coupon_code],
         );
 
         if (couponRows.length > 0) {
@@ -165,10 +156,7 @@ export class CheckoutService {
             if (coupon.discount_type === 'percentage') {
               discountAmount = subtotal * (Number(coupon.discount_value) / 100);
               if (coupon.max_discount_amount) {
-                discountAmount = Math.min(
-                  discountAmount,
-                  Number(coupon.max_discount_amount)
-                );
+                discountAmount = Math.min(discountAmount, Number(coupon.max_discount_amount));
               }
             } else {
               // fixed_amount
@@ -181,7 +169,7 @@ export class CheckoutService {
       // 8. Get shipping rate
       const { rows: shippingRateRows } = await client.query(
         `SELECT id, name, price FROM shipping_rates WHERE id = $1 AND is_active = true`,
-        [params.shippingRateId]
+        [params.shippingRateId],
       );
 
       if (shippingRateRows.length === 0) {
@@ -193,8 +181,7 @@ export class CheckoutService {
 
       // 9. Calculate grand total
       discountAmount = Math.round(discountAmount * 100) / 100;
-      const grandTotal =
-        Math.round((subtotal - discountAmount + shippingCost) * 100) / 100;
+      const grandTotal = Math.round((subtotal - discountAmount + shippingCost) * 100) / 100;
 
       // 10. Generate order number
       const orderNumber = generateOrderNumber();
@@ -224,7 +211,7 @@ export class CheckoutService {
           cart.coupon_code || null,
           params.customerEmail,
           params.customerPhone || null,
-        ]
+        ],
       );
 
       const order = orderRows[0];
@@ -247,7 +234,7 @@ export class CheckoutService {
             item.quantity,
             item.unit_price,
             Number(item.unit_price) * item.quantity,
-          ]
+          ],
         );
       }
 
@@ -257,7 +244,7 @@ export class CheckoutService {
           `UPDATE inventory_items
            SET reserved = reserved + $2, updated_at = NOW()
            WHERE variant_id = $1`,
-          [item.variant_id, item.quantity]
+          [item.variant_id, item.quantity],
         );
       }
 
@@ -266,7 +253,7 @@ export class CheckoutService {
         `INSERT INTO payments (
            order_id, provider, status, amount, currency
          ) VALUES ($1, $2, 'pending', $3, 'MAD')`,
-        [order.id, params.paymentProvider, grandTotal]
+        [order.id, params.paymentProvider, grandTotal],
       );
 
       // 15. Handle coupon usage
@@ -274,21 +261,18 @@ export class CheckoutService {
         await client.query(
           `INSERT INTO coupon_usage (coupon_id, customer_id, order_id)
            VALUES ($1, $2, $3)`,
-          [couponId, params.customerId, order.id]
+          [couponId, params.customerId, order.id],
         );
 
         await client.query(
           `UPDATE coupons SET current_uses = current_uses + 1, updated_at = NOW()
            WHERE id = $1`,
-          [couponId]
+          [couponId],
         );
       }
 
       // 16. Mark cart as converted
-      await client.query(
-        `UPDATE carts SET status = 'converted', updated_at = NOW() WHERE id = $1`,
-        [params.cartId]
-      );
+      await client.query(`UPDATE carts SET status = 'converted', updated_at = NOW() WHERE id = $1`, [params.cartId]);
 
       // 17. Commit
       await client.query('COMMIT');
@@ -301,10 +285,7 @@ export class CheckoutService {
         grandTotal: Number(order.grand_total),
       });
 
-      logger.info(
-        { orderId: order.id, orderNumber: order.order_number },
-        'Order placed successfully'
-      );
+      logger.info({ orderId: order.id, orderNumber: order.order_number }, 'Order placed successfully');
 
       // 19. Return result
       return {

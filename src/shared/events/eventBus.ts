@@ -1,7 +1,7 @@
 import { injectable } from 'tsyringe';
 import { EventEmitter } from 'events';
 import { logger } from '../../config/logger';
-import { EventType } from './eventTypes';
+import type { EventType } from './eventTypes';
 
 @injectable()
 export class EventBus extends EventEmitter {

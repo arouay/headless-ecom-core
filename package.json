@@ -13,9 +13,16 @@
     "migrate:create": "node-pg-migrate create --migrations-dir migrations --migration-file-language sql",
     "seed": "tsx scripts/seed.ts",
     "lint": "eslint src/",
+    "lint:fix": "eslint src/ --fix",
     "format": "prettier --write \"src/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\"",
+    "typecheck": "tsc --noEmit",
     "test": "vitest",
-    "test:coverage": "vitest --coverage"
+    "test:unit": "vitest run tests/unit",
+    "test:e2e": "vitest run tests/e2e",
+    "test:coverage": "vitest run --coverage",
+    "docker:build": "docker build -t headless-ecom-core .",
+    "docker:up": "docker-compose up -d"
   },
   "dependencies": {
     "@paypal/paypal-server-sdk": "^0.6.0",
@@ -55,11 +62,13 @@
     "@typescript-eslint/eslint-plugin": "^8.7.0",
     "@typescript-eslint/parser": "^8.7.0",
     "eslint": "^9.11.0",
+    "globals": "^17.4.0",
     "pino-pretty": "^11.2.2",
     "prettier": "^3.3.3",
     "supertest": "^7.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
+    "typescript-eslint": "^8.57.2",
     "vitest": "^2.1.0"
   },
   "engines": {

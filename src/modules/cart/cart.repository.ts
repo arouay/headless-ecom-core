@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { Cart, CartItem, CartWithItems, CartItemWithProduct } from './cart.model';
-import { UUID } from '../../shared/types/common';
+import type { Cart, CartItem, CartWithItems, CartItemWithProduct } from './cart.model';
+import type { UUID } from '../../shared/types/common';
 
 @injectable()
 export class CartRepository {
@@ -11,7 +11,7 @@ export class CartRepository {
   async findActiveByCustomerId(customerId: UUID): Promise<Cart | null> {
     const { rows } = await this.pool.query<Cart>(
       `SELECT * FROM carts WHERE customer_id = $1 AND status = 'active' ORDER BY created_at DESC LIMIT 1`,
-      [customerId]
+      [customerId],
     );
     return rows[0] || null;
   }
@@ -19,7 +19,7 @@ export class CartRepository {
   async findActiveBySessionId(sessionId: string): Promise<Cart | null> {
     const { rows } = await this.pool.query<Cart>(
       `SELECT * FROM carts WHERE session_id = $1 AND status = 'active' ORDER BY created_at DESC LIMIT 1`,
-      [sessionId]
+      [sessionId],
     );
     return rows[0] || null;
   }
@@ -29,16 +29,13 @@ export class CartRepository {
       `INSERT INTO carts (customer_id, session_id, status)
        VALUES ($1, $2, 'active')
        RETURNING *`,
-      [customerId || null, sessionId || null]
+      [customerId || null, sessionId || null],
     );
     return rows[0];
   }
 
   async findByIdWithItems(id: UUID): Promise<CartWithItems | null> {
-    const cartResult = await this.pool.query<Cart>(
-      `SELECT * FROM carts WHERE id = $1`,
-      [id]
-    );
+    const cartResult = await this.pool.query<Cart>(`SELECT * FROM carts WHERE id = $1`, [id]);
     const cart = cartResult.rows[0];
     if (!cart) return null;
 
@@ -53,24 +50,16 @@ export class CartRepository {
        JOIN products p ON p.id = pv.product_id
        WHERE ci.cart_id = $1
        ORDER BY ci.created_at ASC`,
-      [id]
+      [id],
     );
 
     const items = itemsResult.rows;
-    const subtotal = items.reduce(
-      (sum, item) => sum + Number(item.unit_price) * item.quantity,
-      0
-    );
+    const subtotal = items.reduce((sum, item) => sum + Number(item.unit_price) * item.quantity, 0);
 
     return { ...cart, items, subtotal };
   }
 
-  async addItem(
-    cartId: UUID,
-    variantId: UUID,
-    quantity: number,
-    unitPrice: number
-  ): Promise<CartItem> {
+  async addItem(cartId: UUID, variantId: UUID, quantity: number, unitPrice: number): Promise<CartItem> {
     const { rows } = await this.pool.query<CartItem>(
       `INSERT INTO cart_items (cart_id, variant_id, quantity, unit_price)
        VALUES ($1, $2, $3, $4)
@@ -79,7 +68,7 @@ export class CartRepository {
                      unit_price = EXCLUDED.unit_price,
                      updated_at = NOW()
        RETURNING *`,
-      [cartId, variantId, quantity, unitPrice]
+      [cartId, variantId, quantity, unitPrice],
     );
     return rows[0];
   }
@@ -87,7 +76,7 @@ export class CartRepository {
   async updateItemQuantity(itemId: UUID, quantity: number): Promise<CartItem> {
     const { rows } = await this.pool.query<CartItem>(
       `UPDATE cart_items SET quantity = $2, updated_at = NOW() WHERE id = $1 RETURNING *`,
-      [itemId, quantity]
+      [itemId, quantity],
     );
     return rows[0];
   }
@@ -97,24 +86,15 @@ export class CartRepository {
   }
 
   async applyCoupon(cartId: UUID, code: string): Promise<void> {
-    await this.pool.query(
-      `UPDATE carts SET coupon_code = $2, updated_at = NOW() WHERE id = $1`,
-      [cartId, code]
-    );
+    await this.pool.query(`UPDATE carts SET coupon_code = $2, updated_at = NOW() WHERE id = $1`, [cartId, code]);
   }
 
   async removeCoupon(cartId: UUID): Promise<void> {
-    await this.pool.query(
-      `UPDATE carts SET coupon_code = NULL, updated_at = NOW() WHERE id = $1`,
-      [cartId]
-    );
+    await this.pool.query(`UPDATE carts SET coupon_code = NULL, updated_at = NOW() WHERE id = $1`, [cartId]);
   }
 
   async updateStatus(cartId: UUID, status: string): Promise<void> {
-    await this.pool.query(
-      `UPDATE carts SET status = $2, updated_at = NOW() WHERE id = $1`,
-      [cartId, status]
-    );
+    await this.pool.query(`UPDATE carts SET status = $2, updated_at = NOW() WHERE id = $1`, [cartId, status]);
   }
 
   async mergeGuestCart(guestCartId: UUID, customerCartId: UUID): Promise<void> {
@@ -128,19 +108,16 @@ export class CartRepository {
        DO UPDATE SET quantity = cart_items.quantity + EXCLUDED.quantity,
                      unit_price = EXCLUDED.unit_price,
                      updated_at = NOW()`,
-      [guestCartId, customerCartId]
+      [guestCartId, customerCartId],
     );
 
     // Mark guest cart as abandoned
-    await this.pool.query(
-      `UPDATE carts SET status = 'abandoned', updated_at = NOW() WHERE id = $1`,
-      [guestCartId]
-    );
+    await this.pool.query(`UPDATE carts SET status = 'abandoned', updated_at = NOW() WHERE id = $1`, [guestCartId]);
   }
 
   async deleteExpiredCarts(): Promise<number> {
     const result = await this.pool.query(
-      `DELETE FROM carts WHERE status = 'active' AND expires_at IS NOT NULL AND expires_at < NOW()`
+      `DELETE FROM carts WHERE status = 'active' AND expires_at IS NOT NULL AND expires_at < NOW()`,
     );
     return result.rowCount ?? 0;
   }

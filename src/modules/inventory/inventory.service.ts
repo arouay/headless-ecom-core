@@ -1,18 +1,18 @@
 import { injectable, inject } from 'tsyringe';
 import { DI_TOKENS } from '../../container';
 import { InventoryRepository } from './inventory.repository';
-import { InventoryLocation, InventoryItem } from './inventory.model';
-import { EventBus } from '../../shared/events/eventBus';
+import type { InventoryLocation, InventoryItem } from './inventory.model';
+import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
 import { NotFoundError, BadRequestError } from '../../shared/errors/AppError';
-import { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
+import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
 import { logger } from '../../config/logger';
 
 @injectable()
 export class InventoryService {
   constructor(
     @inject(InventoryRepository) private repo: InventoryRepository,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
   // --- Locations ---
@@ -49,7 +49,7 @@ export class InventoryService {
       city: string | null;
       country: string | null;
       is_active: boolean;
-    }>
+    }>,
   ): Promise<InventoryLocation> {
     const location = await this.repo.updateLocation(id, data);
     if (!location) {
@@ -69,7 +69,10 @@ export class InventoryService {
     low_stock_threshold?: number;
   }): Promise<InventoryItem> {
     const item = await this.repo.createItem(data);
-    logger.info({ itemId: item.id, variantId: item.variant_id, locationId: item.location_id }, 'Inventory item created');
+    logger.info(
+      { itemId: item.id, variantId: item.variant_id, locationId: item.location_id },
+      'Inventory item created',
+    );
     return item;
   }
 
@@ -79,7 +82,7 @@ export class InventoryService {
       locationId?: UUID;
       lowStock?: boolean;
     },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<PaginatedResult<InventoryItem>> {
     return this.repo.findAllItems(filters, pagination);
   }
@@ -98,7 +101,7 @@ export class InventoryService {
       quantity: number;
       reserved: number;
       low_stock_threshold: number;
-    }>
+    }>,
   ): Promise<InventoryItem> {
     const item = await this.repo.updateItem(id, data);
     if (!item) {
@@ -108,12 +111,7 @@ export class InventoryService {
     return item;
   }
 
-  async adjustStock(
-    itemId: UUID,
-    delta: number,
-    reason?: string,
-    adjustedBy?: UUID
-  ): Promise<InventoryItem> {
+  async adjustStock(itemId: UUID, delta: number, reason?: string, adjustedBy?: UUID): Promise<InventoryItem> {
     const existingItem = await this.repo.findItemById(itemId);
     if (!existingItem) {
       throw new NotFoundError('Inventory item', itemId);
@@ -122,7 +120,7 @@ export class InventoryService {
     const newQuantity = existingItem.quantity + delta;
     if (newQuantity < 0) {
       throw new BadRequestError(
-        `Cannot reduce stock below 0. Current quantity: ${existingItem.quantity}, adjustment: ${delta}`
+        `Cannot reduce stock below 0. Current quantity: ${existingItem.quantity}, adjustment: ${delta}`,
       );
     }
 
@@ -164,10 +162,7 @@ export class InventoryService {
         quantity: item.quantity,
         threshold: item.low_stock_threshold,
       });
-      logger.warn(
-        { itemId: item.id, variantId: item.variant_id, quantity: item.quantity },
-        'Inventory item low stock'
-      );
+      logger.warn({ itemId: item.id, variantId: item.variant_id, quantity: item.quantity }, 'Inventory item low stock');
     }
 
     logger.info({ itemId, delta, newQuantity: item.quantity }, 'Stock adjusted');

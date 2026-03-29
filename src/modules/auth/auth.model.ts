@@ -1,5 +1,5 @@
-import { UUID, Timestamps } from '../../shared/types/common';
-import { AdminRole, UserType } from '../../shared/types/common';
+import type { UUID, Timestamps } from '../../shared/types/common';
+import type { AdminRole, UserType } from '../../shared/types/common';
 
 export interface Customer extends Timestamps {
   id: UUID;

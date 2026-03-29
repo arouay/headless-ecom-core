@@ -1,7 +1,7 @@
 import { injectable, inject } from 'tsyringe';
-import { EventBus } from '../eventBus';
+import type { EventBus } from '../eventBus';
 import { EventTypes } from '../eventTypes';
-import { CacheManager } from '../../cache/cacheManager';
+import type { CacheManager } from '../../cache/cacheManager';
 import { CacheKeys } from '../../cache/keys';
 import { DI_TOKENS } from '../../../container';
 import { logger } from '../../../config/logger';
@@ -10,7 +10,7 @@ import { logger } from '../../../config/logger';
 export class CacheInvalidationHandler {
   constructor(
     @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
-    @inject(DI_TOKENS.CacheManager) private cache: CacheManager
+    @inject(DI_TOKENS.CacheManager) private cache: CacheManager,
   ) {}
 
   register(): void {

@@ -1,12 +1,12 @@
 import { injectable, inject } from 'tsyringe';
 import { DI_TOKENS } from '../../../container';
 import { BrandRepository } from './brand.repository';
-import { CacheManager } from '../../../shared/cache/cacheManager';
+import type { CacheManager } from '../../../shared/cache/cacheManager';
 import { CacheKeys } from '../../../shared/cache/keys';
 import { NotFoundError } from '../../../shared/errors/AppError';
-import { PaginationParams } from '../../../shared/types/common';
-import { CreateBrandInput, UpdateBrandInput } from './brand.validation';
-import { Brand } from './brand.model';
+import type { PaginationParams } from '../../../shared/types/common';
+import type { CreateBrandInput, UpdateBrandInput } from './brand.validation';
+import type { Brand } from './brand.model';
 
 const CACHE_TTL = 3600;
 
@@ -14,7 +14,7 @@ const CACHE_TTL = 3600;
 export class BrandService {
   constructor(
     @inject(BrandRepository) private repository: BrandRepository,
-    @inject(DI_TOKENS.CacheManager) private cache: CacheManager
+    @inject(DI_TOKENS.CacheManager) private cache: CacheManager,
   ) {}
 
   async getAll(params: PaginationParams & { is_active?: boolean }) {
@@ -22,10 +22,8 @@ export class BrandService {
   }
 
   async getBySlug(slug: string): Promise<Brand> {
-    const brand = await this.cache.getOrSet<Brand | null>(
-      CacheKeys.brand(slug),
-      CACHE_TTL,
-      () => this.repository.findBySlug(slug)
+    const brand = await this.cache.getOrSet<Brand | null>(CacheKeys.brand(slug), CACHE_TTL, () =>
+      this.repository.findBySlug(slug),
     );
 
     if (!brand) {

@@ -1,10 +1,10 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../../container';
-import { UUID } from '../../../shared/types/common';
+import type { UUID } from '../../../shared/types/common';
 import { getOffset } from '../../../shared/utils/pagination';
 import { generateSlug } from '../../../shared/utils/slug';
-import {
+import type {
   Product,
   ProductVariant,
   ProductImage,
@@ -12,7 +12,7 @@ import {
   ProductDetail,
   ProductSearchParams,
 } from './product.model';
-import {
+import type {
   CreateProductInput,
   UpdateProductInput,
   CreateVariantInput,
@@ -34,7 +34,7 @@ export class ProductRepository {
 
     if (params.q) {
       conditions.push(
-        `(p.search_vector @@ plainto_tsquery('english', $${paramIndex}) OR p.name ILIKE $${paramIndex + 1})`
+        `(p.search_vector @@ plainto_tsquery('english', $${paramIndex}) OR p.name ILIKE $${paramIndex + 1})`,
       );
       selectRank = `, ts_rank(p.search_vector, plainto_tsquery('english', $${paramIndex})) AS rank`;
       values.push(params.q, `%${params.q}%`);
@@ -48,7 +48,7 @@ export class ProductRepository {
           SELECT 1 FROM product_categories pc
           INNER JOIN categories cat ON pc.category_id = cat.id
           WHERE pc.product_id = p.id AND cat.slug = $${paramIndex++}
-        )`
+        )`,
       );
       values.push(params.category);
     }
@@ -58,21 +58,21 @@ export class ProductRepository {
         `EXISTS (
           SELECT 1 FROM brands b
           WHERE b.id = p.brand_id AND b.slug = $${paramIndex++}
-        )`
+        )`,
       );
       values.push(params.brand);
     }
 
     if (params.min_price !== undefined) {
       conditions.push(
-        `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.price >= $${paramIndex++})`
+        `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.price >= $${paramIndex++})`,
       );
       values.push(params.min_price);
     }
 
     if (params.max_price !== undefined) {
       conditions.push(
-        `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.price <= $${paramIndex++})`
+        `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.price <= $${paramIndex++})`,
       );
       values.push(params.max_price);
     }
@@ -110,10 +110,7 @@ export class ProductRepository {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const countResult = await this.pool.query(
-      `SELECT COUNT(*) FROM products p ${where}`,
-      values
-    );
+    const countResult = await this.pool.query(`SELECT COUNT(*) FROM products p ${where}`, values);
     const total = parseInt(countResult.rows[0].count, 10);
 
     const offset = getOffset({ page: params.page, limit: params.limit });
@@ -123,7 +120,7 @@ export class ProductRepository {
        ${where}
        ORDER BY ${orderBy}
        LIMIT $${paramIndex++} OFFSET $${paramIndex}`,
-      [...values, params.limit, offset]
+      [...values, params.limit, offset],
     );
 
     return { data: dataResult.rows, total };
@@ -139,7 +136,7 @@ export class ProductRepository {
 
     if (params.q) {
       conditions.push(
-        `(p.search_vector @@ plainto_tsquery('english', $${paramIndex}) OR p.name ILIKE $${paramIndex + 1})`
+        `(p.search_vector @@ plainto_tsquery('english', $${paramIndex}) OR p.name ILIKE $${paramIndex + 1})`,
       );
       selectRank = `, ts_rank(p.search_vector, plainto_tsquery('english', $${paramIndex})) AS rank`;
       values.push(params.q, `%${params.q}%`);
@@ -158,7 +155,7 @@ export class ProductRepository {
           SELECT 1 FROM product_categories pc
           INNER JOIN categories cat ON pc.category_id = cat.id
           WHERE pc.product_id = p.id AND cat.slug = $${paramIndex++}
-        )`
+        )`,
       );
       values.push(params.category);
     }
@@ -168,21 +165,21 @@ export class ProductRepository {
         `EXISTS (
           SELECT 1 FROM brands b
           WHERE b.id = p.brand_id AND b.slug = $${paramIndex++}
-        )`
+        )`,
       );
       values.push(params.brand);
     }
 
     if (params.min_price !== undefined) {
       conditions.push(
-        `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.price >= $${paramIndex++})`
+        `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.price >= $${paramIndex++})`,
       );
       values.push(params.min_price);
     }
 
     if (params.max_price !== undefined) {
       conditions.push(
-        `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.price <= $${paramIndex++})`
+        `EXISTS (SELECT 1 FROM product_variants pv WHERE pv.product_id = p.id AND pv.price <= $${paramIndex++})`,
       );
       values.push(params.max_price);
     }
@@ -220,10 +217,7 @@ export class ProductRepository {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const countResult = await this.pool.query(
-      `SELECT COUNT(*) FROM products p ${where}`,
-      values
-    );
+    const countResult = await this.pool.query(`SELECT COUNT(*) FROM products p ${where}`, values);
     const total = parseInt(countResult.rows[0].count, 10);
 
     const offset = getOffset({ page: params.page, limit: params.limit });
@@ -233,17 +227,14 @@ export class ProductRepository {
        ${where}
        ORDER BY ${orderBy}
        LIMIT $${paramIndex++} OFFSET $${paramIndex}`,
-      [...values, params.limit, offset]
+      [...values, params.limit, offset],
     );
 
     return { data: dataResult.rows, total };
   }
 
   async findBySlug(slug: string): Promise<ProductDetail | null> {
-    const { rows: products } = await this.pool.query<Product>(
-      'SELECT * FROM products WHERE slug = $1',
-      [slug]
-    );
+    const { rows: products } = await this.pool.query<Product>('SELECT * FROM products WHERE slug = $1', [slug]);
 
     if (products.length === 0) return null;
 
@@ -251,10 +242,7 @@ export class ProductRepository {
   }
 
   async findById(id: UUID): Promise<ProductDetail | null> {
-    const { rows: products } = await this.pool.query<Product>(
-      'SELECT * FROM products WHERE id = $1',
-      [id]
-    );
+    const { rows: products } = await this.pool.query<Product>('SELECT * FROM products WHERE id = $1', [id]);
 
     if (products.length === 0) return null;
 
@@ -280,7 +268,7 @@ export class ProductRepository {
         data.is_featured || false,
         data.meta_title || null,
         data.meta_description || null,
-      ]
+      ],
     );
 
     if (data.category_ids && data.category_ids.length > 0) {
@@ -343,7 +331,7 @@ export class ProductRepository {
 
       const { rows } = await this.pool.query<Product>(
         `UPDATE products SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
-        values
+        values,
       );
 
       if (data.category_ids !== undefined) {
@@ -357,18 +345,12 @@ export class ProductRepository {
       await this.setCategories(id, data.category_ids);
     }
 
-    const { rows } = await this.pool.query<Product>(
-      'SELECT * FROM products WHERE id = $1',
-      [id]
-    );
+    const { rows } = await this.pool.query<Product>('SELECT * FROM products WHERE id = $1', [id]);
     return rows[0] || null;
   }
 
   async delete(id: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      'DELETE FROM products WHERE id = $1',
-      [id]
-    );
+    const result = await this.pool.query('DELETE FROM products WHERE id = $1', [id]);
     return (result.rowCount ?? 0) > 0;
   }
 
@@ -390,7 +372,7 @@ export class ProductRepository {
         data.weight_grams || null,
         data.is_active ?? true,
         data.sort_order ?? 0,
-      ]
+      ],
     );
     return rows[0];
   }
@@ -438,10 +420,9 @@ export class ProductRepository {
     }
 
     if (fields.length === 0) {
-      const { rows } = await this.pool.query<ProductVariant>(
-        'SELECT * FROM product_variants WHERE id = $1',
-        [variantId]
-      );
+      const { rows } = await this.pool.query<ProductVariant>('SELECT * FROM product_variants WHERE id = $1', [
+        variantId,
+      ]);
       return rows[0] || null;
     }
 
@@ -450,56 +431,38 @@ export class ProductRepository {
 
     const { rows } = await this.pool.query<ProductVariant>(
       `UPDATE product_variants SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
-      values
+      values,
     );
     return rows[0] || null;
   }
 
   async deleteVariant(variantId: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      'DELETE FROM product_variants WHERE id = $1',
-      [variantId]
-    );
+    const result = await this.pool.query('DELETE FROM product_variants WHERE id = $1', [variantId]);
     return (result.rowCount ?? 0) > 0;
   }
 
   async addImage(productId: UUID, data: CreateImageInput): Promise<ProductImage> {
     // If this image is primary, unset other primaries
     if (data.is_primary) {
-      await this.pool.query(
-        'UPDATE product_images SET is_primary = false WHERE product_id = $1',
-        [productId]
-      );
+      await this.pool.query('UPDATE product_images SET is_primary = false WHERE product_id = $1', [productId]);
     }
 
     const { rows } = await this.pool.query<ProductImage>(
       `INSERT INTO product_images (product_id, url, alt_text, sort_order, is_primary)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [
-        productId,
-        data.url,
-        data.alt_text || null,
-        data.sort_order ?? 0,
-        data.is_primary ?? false,
-      ]
+      [productId, data.url, data.alt_text || null, data.sort_order ?? 0, data.is_primary ?? false],
     );
     return rows[0];
   }
 
   async deleteImage(imageId: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      'DELETE FROM product_images WHERE id = $1',
-      [imageId]
-    );
+    const result = await this.pool.query('DELETE FROM product_images WHERE id = $1', [imageId]);
     return (result.rowCount ?? 0) > 0;
   }
 
   async setCategories(productId: UUID, categoryIds: string[]): Promise<void> {
-    await this.pool.query(
-      'DELETE FROM product_categories WHERE product_id = $1',
-      [productId]
-    );
+    await this.pool.query('DELETE FROM product_categories WHERE product_id = $1', [productId]);
 
     if (categoryIds.length === 0) return;
 
@@ -514,7 +477,7 @@ export class ProductRepository {
 
     await this.pool.query(
       `INSERT INTO product_categories (product_id, category_id) VALUES ${valueStrings.join(', ')}`,
-      values
+      values,
     );
   }
 
@@ -524,7 +487,7 @@ export class ProductRepository {
        INNER JOIN products p ON pv.product_id = p.id
        WHERE p.slug = $1 AND pv.is_active = true
        ORDER BY pv.sort_order ASC, pv.name ASC`,
-      [slug]
+      [slug],
     );
     return rows;
   }
@@ -533,30 +496,29 @@ export class ProductRepository {
     const [variants, images, attributes, categories, brand] = await Promise.all([
       this.pool.query<ProductVariant>(
         'SELECT * FROM product_variants WHERE product_id = $1 ORDER BY sort_order ASC, name ASC',
-        [product.id]
+        [product.id],
       ),
-      this.pool.query<ProductImage>(
-        'SELECT * FROM product_images WHERE product_id = $1 ORDER BY sort_order ASC',
-        [product.id]
-      ),
+      this.pool.query<ProductImage>('SELECT * FROM product_images WHERE product_id = $1 ORDER BY sort_order ASC', [
+        product.id,
+      ]),
       this.pool.query<ProductAttribute>(
         `SELECT pa.* FROM product_attributes pa
          INNER JOIN product_variants pv ON pa.variant_id = pv.id
          WHERE pv.product_id = $1
          ORDER BY pa.attribute_name ASC`,
-        [product.id]
+        [product.id],
       ),
       this.pool.query<{ id: string; name: string; slug: string }>(
         `SELECT c.id, c.name, c.slug FROM categories c
          INNER JOIN product_categories pc ON c.id = pc.category_id
          WHERE pc.product_id = $1
          ORDER BY c.name ASC`,
-        [product.id]
+        [product.id],
       ),
       product.brand_id
         ? this.pool.query<{ id: string; name: string; slug: string }>(
             'SELECT id, name, slug FROM brands WHERE id = $1',
-            [product.brand_id]
+            [product.brand_id],
           )
         : Promise.resolve({ rows: [] }),
     ]);

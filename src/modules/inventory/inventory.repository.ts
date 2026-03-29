@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { InventoryLocation, InventoryItem, StockAdjustment } from './inventory.model';
-import { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
+import type { InventoryLocation, InventoryItem, StockAdjustment } from './inventory.model';
+import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
 import { getOffset, buildPaginatedResult } from '../../shared/utils/pagination';
 
 @injectable()
@@ -12,17 +12,12 @@ export class InventoryRepository {
   // --- Locations ---
 
   async findAllLocations(): Promise<InventoryLocation[]> {
-    const { rows } = await this.pool.query<InventoryLocation>(
-      `SELECT * FROM inventory_locations ORDER BY name ASC`
-    );
+    const { rows } = await this.pool.query<InventoryLocation>(`SELECT * FROM inventory_locations ORDER BY name ASC`);
     return rows;
   }
 
   async findLocationById(id: UUID): Promise<InventoryLocation | null> {
-    const { rows } = await this.pool.query<InventoryLocation>(
-      `SELECT * FROM inventory_locations WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query<InventoryLocation>(`SELECT * FROM inventory_locations WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
@@ -37,13 +32,7 @@ export class InventoryRepository {
       `INSERT INTO inventory_locations (name, address, city, country, is_active)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [
-        data.name,
-        data.address || null,
-        data.city || null,
-        data.country || null,
-        data.is_active ?? true,
-      ]
+      [data.name, data.address || null, data.city || null, data.country || null, data.is_active ?? true],
     );
     return rows[0];
   }
@@ -56,7 +45,7 @@ export class InventoryRepository {
       city: string | null;
       country: string | null;
       is_active: boolean;
-    }>
+    }>,
   ): Promise<InventoryLocation | null> {
     const fields: string[] = [];
     const params: unknown[] = [];
@@ -90,7 +79,7 @@ export class InventoryRepository {
 
     const { rows } = await this.pool.query<InventoryLocation>(
       `UPDATE inventory_locations SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
-      params
+      params,
     );
     return rows[0] || null;
   }
@@ -103,7 +92,7 @@ export class InventoryRepository {
       locationId?: UUID;
       lowStock?: boolean;
     },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<PaginatedResult<InventoryItem>> {
     const offset = getOffset(pagination);
     const conditions: string[] = [];
@@ -122,12 +111,11 @@ export class InventoryRepository {
       conditions.push(`ii.quantity <= ii.low_stock_threshold`);
     }
 
-    const whereClause =
-      conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const { rows: countRows } = await this.pool.query(
       `SELECT COUNT(*) AS total FROM inventory_items ii ${whereClause}`,
-      params
+      params,
     );
     const total = parseInt(countRows[0].total, 10);
 
@@ -144,25 +132,21 @@ export class InventoryRepository {
        ${whereClause}
        ORDER BY ii.created_at DESC
        LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
-      [...params, pagination.limit, offset]
+      [...params, pagination.limit, offset],
     );
 
     return buildPaginatedResult(rows, total, pagination);
   }
 
   async findItemById(id: UUID): Promise<InventoryItem | null> {
-    const { rows } = await this.pool.query<InventoryItem>(
-      `SELECT * FROM inventory_items WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query<InventoryItem>(`SELECT * FROM inventory_items WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
   async findItemsByVariantId(variantId: UUID): Promise<InventoryItem[]> {
-    const { rows } = await this.pool.query<InventoryItem>(
-      `SELECT * FROM inventory_items WHERE variant_id = $1`,
-      [variantId]
-    );
+    const { rows } = await this.pool.query<InventoryItem>(`SELECT * FROM inventory_items WHERE variant_id = $1`, [
+      variantId,
+    ]);
     return rows;
   }
 
@@ -177,13 +161,7 @@ export class InventoryRepository {
       `INSERT INTO inventory_items (variant_id, location_id, quantity, reserved, low_stock_threshold)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [
-        data.variant_id,
-        data.location_id,
-        data.quantity,
-        data.reserved ?? 0,
-        data.low_stock_threshold ?? 10,
-      ]
+      [data.variant_id, data.location_id, data.quantity, data.reserved ?? 0, data.low_stock_threshold ?? 10],
     );
     return rows[0];
   }
@@ -194,7 +172,7 @@ export class InventoryRepository {
       quantity: number;
       reserved: number;
       low_stock_threshold: number;
-    }>
+    }>,
   ): Promise<InventoryItem | null> {
     const fields: string[] = [];
     const params: unknown[] = [];
@@ -220,7 +198,7 @@ export class InventoryRepository {
 
     const { rows } = await this.pool.query<InventoryItem>(
       `UPDATE inventory_items SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
-      params
+      params,
     );
     return rows[0] || null;
   }
@@ -231,7 +209,7 @@ export class InventoryRepository {
        SET quantity = quantity + $2, updated_at = NOW()
        WHERE id = $1
        RETURNING *`,
-      [id, delta]
+      [id, delta],
     );
     return rows[0] || null;
   }
@@ -246,7 +224,7 @@ export class InventoryRepository {
       `INSERT INTO stock_adjustments (inventory_item_id, delta, reason, adjusted_by)
        VALUES ($1, $2, $3, $4)
        RETURNING *`,
-      [data.inventory_item_id, data.delta, data.reason || null, data.adjusted_by || null]
+      [data.inventory_item_id, data.delta, data.reason || null, data.adjusted_by || null],
     );
     return rows[0];
   }
@@ -256,7 +234,7 @@ export class InventoryRepository {
       `SELECT COALESCE(SUM(quantity - reserved), 0) AS total
        FROM inventory_items
        WHERE variant_id = $1`,
-      [variantId]
+      [variantId],
     );
     return parseInt(rows[0].total, 10);
   }
@@ -265,7 +243,7 @@ export class InventoryRepository {
     const { rows } = await this.pool.query<InventoryItem>(
       `SELECT * FROM inventory_items
        WHERE quantity <= low_stock_threshold
-       ORDER BY quantity ASC`
+       ORDER BY quantity ASC`,
     );
     return rows;
   }

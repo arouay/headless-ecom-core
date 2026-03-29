@@ -13,16 +13,8 @@ router.get('/', asyncHandler(ctrl.getAll));
 
 router.get('/tree', asyncHandler(ctrl.getTree));
 
-router.get(
-  '/:slug',
-  validate(categorySlugParamSchema),
-  asyncHandler(ctrl.getBySlug)
-);
+router.get('/:slug', validate(categorySlugParamSchema), asyncHandler(ctrl.getBySlug));
 
-router.get(
-  '/:slug/products',
-  validate(categoryProductsQuerySchema),
-  asyncHandler(ctrl.getProductsBySlug)
-);
+router.get('/:slug/products', validate(categoryProductsQuerySchema), asyncHandler(ctrl.getProductsBySlug));
 
 export { router as categoryStorefrontRoutes };

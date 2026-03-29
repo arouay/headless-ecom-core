@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { Order, OrderItem, OrderStatusHistory, OrderWithItems, OrderStatus } from './order.model';
-import { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
+import type { Order, OrderItem, OrderStatusHistory, OrderWithItems, OrderStatus } from './order.model';
+import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
 import { getOffset, buildPaginatedResult } from '../../shared/utils/pagination';
 
 @injectable()
@@ -10,10 +10,7 @@ export class OrderRepository {
   constructor(@inject(DI_TOKENS.Pool) private pool: Pool) {}
 
   async findById(id: UUID): Promise<OrderWithItems | null> {
-    const { rows: orderRows } = await this.pool.query<Order>(
-      `SELECT * FROM orders WHERE id = $1`,
-      [id]
-    );
+    const { rows: orderRows } = await this.pool.query<Order>(`SELECT * FROM orders WHERE id = $1`, [id]);
 
     if (orderRows.length === 0) return null;
 
@@ -21,17 +18,16 @@ export class OrderRepository {
 
     const { rows: items } = await this.pool.query<OrderItem>(
       `SELECT * FROM order_items WHERE order_id = $1 ORDER BY created_at ASC`,
-      [id]
+      [id],
     );
 
     return { ...order, items };
   }
 
   async findByOrderNumber(orderNumber: string): Promise<OrderWithItems | null> {
-    const { rows: orderRows } = await this.pool.query<Order>(
-      `SELECT * FROM orders WHERE order_number = $1`,
-      [orderNumber]
-    );
+    const { rows: orderRows } = await this.pool.query<Order>(`SELECT * FROM orders WHERE order_number = $1`, [
+      orderNumber,
+    ]);
 
     if (orderRows.length === 0) return null;
 
@@ -39,22 +35,18 @@ export class OrderRepository {
 
     const { rows: items } = await this.pool.query<OrderItem>(
       `SELECT * FROM order_items WHERE order_id = $1 ORDER BY created_at ASC`,
-      [order.id]
+      [order.id],
     );
 
     return { ...order, items };
   }
 
-  async findByCustomerId(
-    customerId: UUID,
-    pagination: PaginationParams
-  ): Promise<PaginatedResult<OrderWithItems>> {
+  async findByCustomerId(customerId: UUID, pagination: PaginationParams): Promise<PaginatedResult<OrderWithItems>> {
     const offset = getOffset(pagination);
 
-    const { rows: countRows } = await this.pool.query(
-      `SELECT COUNT(*) AS total FROM orders WHERE customer_id = $1`,
-      [customerId]
-    );
+    const { rows: countRows } = await this.pool.query(`SELECT COUNT(*) AS total FROM orders WHERE customer_id = $1`, [
+      customerId,
+    ]);
     const total = parseInt(countRows[0].total, 10);
 
     const { rows: orders } = await this.pool.query<Order>(
@@ -62,17 +54,17 @@ export class OrderRepository {
        WHERE customer_id = $1
        ORDER BY created_at DESC
        LIMIT $2 OFFSET $3`,
-      [customerId, pagination.limit, offset]
+      [customerId, pagination.limit, offset],
     );
 
     // Fetch items for all orders in one query
     const orderIds = orders.map((o) => o.id);
-    let itemsMap = new Map<UUID, OrderItem[]>();
+    const itemsMap = new Map<UUID, OrderItem[]>();
 
     if (orderIds.length > 0) {
       const { rows: allItems } = await this.pool.query<OrderItem>(
         `SELECT * FROM order_items WHERE order_id = ANY($1) ORDER BY created_at ASC`,
-        [orderIds]
+        [orderIds],
       );
 
       for (const item of allItems) {
@@ -97,7 +89,7 @@ export class OrderRepository {
       dateFrom?: string;
       dateTo?: string;
     },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<PaginatedResult<OrderWithItems>> {
     const offset = getOffset(pagination);
     const conditions: string[] = [];
@@ -121,29 +113,25 @@ export class OrderRepository {
       params.push(filters.dateTo);
     }
 
-    const whereClause =
-      conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const { rows: countRows } = await this.pool.query(
-      `SELECT COUNT(*) AS total FROM orders ${whereClause}`,
-      params
-    );
+    const { rows: countRows } = await this.pool.query(`SELECT COUNT(*) AS total FROM orders ${whereClause}`, params);
     const total = parseInt(countRows[0].total, 10);
 
     const { rows: orders } = await this.pool.query<Order>(
       `SELECT * FROM orders ${whereClause}
        ORDER BY created_at DESC
        LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
-      [...params, pagination.limit, offset]
+      [...params, pagination.limit, offset],
     );
 
     const orderIds = orders.map((o) => o.id);
-    let itemsMap = new Map<UUID, OrderItem[]>();
+    const itemsMap = new Map<UUID, OrderItem[]>();
 
     if (orderIds.length > 0) {
       const { rows: allItems } = await this.pool.query<OrderItem>(
         `SELECT * FROM order_items WHERE order_id = ANY($1) ORDER BY created_at ASC`,
-        [orderIds]
+        [orderIds],
       );
 
       for (const item of allItems) {
@@ -162,10 +150,7 @@ export class OrderRepository {
   }
 
   async updateStatus(id: UUID, status: OrderStatus): Promise<void> {
-    await this.pool.query(
-      `UPDATE orders SET status = $2, updated_at = NOW() WHERE id = $1`,
-      [id, status]
-    );
+    await this.pool.query(`UPDATE orders SET status = $2, updated_at = NOW() WHERE id = $1`, [id, status]);
   }
 
   async addStatusHistory(
@@ -173,13 +158,13 @@ export class OrderRepository {
     fromStatus: OrderStatus | null,
     toStatus: OrderStatus,
     changedBy?: UUID,
-    note?: string
+    note?: string,
   ): Promise<OrderStatusHistory> {
     const { rows } = await this.pool.query<OrderStatusHistory>(
       `INSERT INTO order_status_history (order_id, from_status, to_status, changed_by, note)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [orderId, fromStatus, toStatus, changedBy || null, note || null]
+      [orderId, fromStatus, toStatus, changedBy || null, note || null],
     );
     return rows[0];
   }
@@ -187,14 +172,14 @@ export class OrderRepository {
   async getStatusHistory(orderId: UUID): Promise<OrderStatusHistory[]> {
     const { rows } = await this.pool.query<OrderStatusHistory>(
       `SELECT * FROM order_status_history WHERE order_id = $1 ORDER BY created_at ASC`,
-      [orderId]
+      [orderId],
     );
     return rows;
   }
 
   async countByStatus(): Promise<Record<string, number>> {
     const { rows } = await this.pool.query<{ status: string; count: string }>(
-      `SELECT status, COUNT(*) AS count FROM orders GROUP BY status`
+      `SELECT status, COUNT(*) AS count FROM orders GROUP BY status`,
     );
 
     const result: Record<string, number> = {};

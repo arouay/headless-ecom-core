@@ -78,7 +78,11 @@ export const deleteRuleSchema = z.object({
 
 export const createCouponSchema = z.object({
   body: z.object({
-    code: z.string().min(1).max(50).transform((v) => v.toUpperCase()),
+    code: z
+      .string()
+      .min(1)
+      .max(50)
+      .transform((v) => v.toUpperCase()),
     promotion_id: z.string().uuid(),
     max_uses: z.number().int().min(0).optional(),
     max_uses_per_customer: z.number().int().min(0).optional(),
@@ -92,7 +96,12 @@ export const updateCouponSchema = z.object({
     id: z.string().uuid(),
   }),
   body: z.object({
-    code: z.string().min(1).max(50).transform((v) => v.toUpperCase()).optional(),
+    code: z
+      .string()
+      .min(1)
+      .max(50)
+      .transform((v) => v.toUpperCase())
+      .optional(),
     promotion_id: z.string().uuid().optional(),
     max_uses: z.number().int().min(0).nullable().optional(),
     max_uses_per_customer: z.number().int().min(0).nullable().optional(),

@@ -2,19 +2,13 @@ import { injectable, inject } from 'tsyringe';
 import crypto from 'crypto';
 import { DI_TOKENS } from '../../../container';
 import { ProductRepository } from './product.repository';
-import { CacheManager } from '../../../shared/cache/cacheManager';
+import type { CacheManager } from '../../../shared/cache/cacheManager';
 import { CacheKeys } from '../../../shared/cache/keys';
 import { NotFoundError } from '../../../shared/errors/AppError';
-import { EventBus } from '../../../shared/events/eventBus';
+import type { EventBus } from '../../../shared/events/eventBus';
 import { EventTypes } from '../../../shared/events/eventTypes';
-import {
-  Product,
-  ProductDetail,
-  ProductVariant,
-  ProductImage,
-  ProductSearchParams,
-} from './product.model';
-import {
+import type { Product, ProductDetail, ProductVariant, ProductImage, ProductSearchParams } from './product.model';
+import type {
   CreateProductInput,
   UpdateProductInput,
   CreateVariantInput,
@@ -30,7 +24,7 @@ export class ProductService {
   constructor(
     @inject(ProductRepository) private repository: ProductRepository,
     @inject(DI_TOKENS.CacheManager) private cache: CacheManager,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
   async search(params: ProductSearchParams): Promise<{ data: Product[]; total: number }> {
@@ -38,9 +32,7 @@ export class ProductService {
     const hash = this.buildSearchHash(params, version);
     const cacheKey = CacheKeys.productsList(hash);
 
-    return this.cache.getOrSet(cacheKey, SEARCH_CACHE_TTL, () =>
-      this.repository.search(params)
-    );
+    return this.cache.getOrSet(cacheKey, SEARCH_CACHE_TTL, () => this.repository.search(params));
   }
 
   async findAll(params: ProductSearchParams): Promise<{ data: Product[]; total: number }> {
@@ -48,10 +40,8 @@ export class ProductService {
   }
 
   async getBySlug(slug: string): Promise<ProductDetail> {
-    const product = await this.cache.getOrSet<ProductDetail | null>(
-      CacheKeys.product(slug),
-      CACHE_TTL,
-      () => this.repository.findBySlug(slug)
+    const product = await this.cache.getOrSet<ProductDetail | null>(CacheKeys.product(slug), CACHE_TTL, () =>
+      this.repository.findBySlug(slug),
     );
 
     if (!product) {
@@ -62,10 +52,8 @@ export class ProductService {
   }
 
   async getById(id: string): Promise<ProductDetail> {
-    const product = await this.cache.getOrSet<ProductDetail | null>(
-      CacheKeys.productById(id),
-      CACHE_TTL,
-      () => this.repository.findById(id)
+    const product = await this.cache.getOrSet<ProductDetail | null>(CacheKeys.productById(id), CACHE_TTL, () =>
+      this.repository.findById(id),
     );
 
     if (!product) {
@@ -212,10 +200,7 @@ export class ProductService {
   }
 
   private async invalidateProductCache(slug: string, id: string): Promise<void> {
-    await Promise.all([
-      this.cache.del(CacheKeys.product(slug)),
-      this.cache.del(CacheKeys.productById(id)),
-    ]);
+    await Promise.all([this.cache.del(CacheKeys.product(slug)), this.cache.del(CacheKeys.productById(id))]);
   }
 
   private async invalidateProductListCache(): Promise<void> {

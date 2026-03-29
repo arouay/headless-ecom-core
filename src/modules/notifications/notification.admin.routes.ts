@@ -20,23 +20,11 @@ router.use(authorize('super_admin', 'admin'));
 // Templates
 router.get('/templates', asyncHandler(ctrl.listTemplates));
 
-router.post(
-  '/templates',
-  validate(createTemplateSchema),
-  asyncHandler(ctrl.createTemplate)
-);
+router.post('/templates', validate(createTemplateSchema), asyncHandler(ctrl.createTemplate));
 
-router.patch(
-  '/templates/:id',
-  validate(updateTemplateSchema),
-  asyncHandler(ctrl.updateTemplate)
-);
+router.patch('/templates/:id', validate(updateTemplateSchema), asyncHandler(ctrl.updateTemplate));
 
 // Notifications
-router.get(
-  '/',
-  validate(listNotificationsSchema),
-  asyncHandler(ctrl.listNotifications)
-);
+router.get('/', validate(listNotificationsSchema), asyncHandler(ctrl.listNotifications));
 
 export { router as notificationAdminRoutes };

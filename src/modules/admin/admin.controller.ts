@@ -1,9 +1,9 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { AdminService } from './admin.service';
 import { sendSuccess, sendCreated, sendNoContent, sendPaginated } from '../../shared/utils/response';
 import { parsePagination, buildPaginatedResult } from '../../shared/utils/pagination';
-import { AdminRole } from '../../shared/types/common';
+import type { AdminRole } from '../../shared/types/common';
 
 @injectable()
 export class AdminController {

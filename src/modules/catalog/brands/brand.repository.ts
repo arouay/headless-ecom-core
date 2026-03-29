@@ -1,11 +1,11 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../../container';
-import { UUID, PaginationParams } from '../../../shared/types/common';
+import type { UUID, PaginationParams } from '../../../shared/types/common';
 import { getOffset } from '../../../shared/utils/pagination';
 import { generateSlug } from '../../../shared/utils/slug';
-import { Brand } from './brand.model';
-import { CreateBrandInput, UpdateBrandInput } from './brand.validation';
+import type { Brand } from './brand.model';
+import type { CreateBrandInput, UpdateBrandInput } from './brand.validation';
 
 @injectable()
 export class BrandRepository {
@@ -23,34 +23,25 @@ export class BrandRepository {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const countResult = await this.pool.query(
-      `SELECT COUNT(*) FROM brands ${where}`,
-      values
-    );
+    const countResult = await this.pool.query(`SELECT COUNT(*) FROM brands ${where}`, values);
     const total = parseInt(countResult.rows[0].count, 10);
 
     const offset = getOffset(params);
     const dataResult = await this.pool.query<Brand>(
       `SELECT * FROM brands ${where} ORDER BY name ASC LIMIT $${paramIndex++} OFFSET $${paramIndex}`,
-      [...values, params.limit, offset]
+      [...values, params.limit, offset],
     );
 
     return { data: dataResult.rows, total };
   }
 
   async findBySlug(slug: string): Promise<Brand | null> {
-    const { rows } = await this.pool.query<Brand>(
-      'SELECT * FROM brands WHERE slug = $1',
-      [slug]
-    );
+    const { rows } = await this.pool.query<Brand>('SELECT * FROM brands WHERE slug = $1', [slug]);
     return rows[0] || null;
   }
 
   async findById(id: UUID): Promise<Brand | null> {
-    const { rows } = await this.pool.query<Brand>(
-      'SELECT * FROM brands WHERE id = $1',
-      [id]
-    );
+    const { rows } = await this.pool.query<Brand>('SELECT * FROM brands WHERE id = $1', [id]);
     return rows[0] || null;
   }
 
@@ -60,13 +51,7 @@ export class BrandRepository {
       `INSERT INTO brands (name, slug, description, logo_url, is_active)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [
-        data.name,
-        slug,
-        data.description || null,
-        data.logo_url || null,
-        data.is_active ?? true,
-      ]
+      [data.name, slug, data.description || null, data.logo_url || null, data.is_active ?? true],
     );
     return rows[0];
   }
@@ -105,16 +90,13 @@ export class BrandRepository {
 
     const { rows } = await this.pool.query<Brand>(
       `UPDATE brands SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
-      values
+      values,
     );
     return rows[0] || null;
   }
 
   async delete(id: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      'DELETE FROM brands WHERE id = $1',
-      [id]
-    );
+    const result = await this.pool.query('DELETE FROM brands WHERE id = $1', [id]);
     return (result.rowCount ?? 0) > 0;
   }
 }

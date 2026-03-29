@@ -1,24 +1,22 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
 import { CartRepository } from './cart.repository';
-import { CartWithItems } from './cart.model';
-import { EventBus } from '../../shared/events/eventBus';
+import type { CartWithItems } from './cart.model';
+import type { EventBus } from '../../shared/events/eventBus';
 import { NotFoundError, BadRequestError, ValidationError } from '../../shared/errors/AppError';
-import { UUID } from '../../shared/types/common';
+import type { UUID } from '../../shared/types/common';
 
 @injectable()
 export class CartService {
   constructor(
     @inject(CartRepository) private repo: CartRepository,
     @inject(DI_TOKENS.Pool) private pool: Pool,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
   async getOrCreateCart(customerId?: UUID, sessionId?: string): Promise<CartWithItems> {
-    let cart = customerId
-      ? await this.repo.findActiveByCustomerId(customerId)
-      : null;
+    let cart = customerId ? await this.repo.findActiveByCustomerId(customerId) : null;
 
     if (!cart && sessionId) {
       cart = await this.repo.findActiveBySessionId(sessionId);
@@ -50,7 +48,7 @@ export class CartService {
        FROM product_variants pv
        LEFT JOIN inventory_items ii ON ii.variant_id = pv.id
        WHERE pv.id = $1`,
-      [variantId]
+      [variantId],
     );
 
     if (variants.length === 0) {
@@ -75,7 +73,7 @@ export class CartService {
        FROM cart_items ci
        LEFT JOIN inventory_items ii ON ii.variant_id = ci.variant_id
        WHERE ci.id = $1 AND ci.cart_id = $2`,
-      [itemId, cartId]
+      [itemId, cartId],
     );
 
     if (rows.length === 0) {
@@ -95,10 +93,10 @@ export class CartService {
 
   async removeItem(cartId: UUID, itemId: UUID): Promise<CartWithItems> {
     // Validate the item belongs to this cart
-    const { rows } = await this.pool.query(
-      `SELECT id FROM cart_items WHERE id = $1 AND cart_id = $2`,
-      [itemId, cartId]
-    );
+    const { rows } = await this.pool.query(`SELECT id FROM cart_items WHERE id = $1 AND cart_id = $2`, [
+      itemId,
+      cartId,
+    ]);
 
     if (rows.length === 0) {
       throw new NotFoundError('Cart item', itemId);
@@ -115,7 +113,7 @@ export class CartService {
        FROM coupons c
        JOIN promotions p ON p.id = c.promotion_id
        WHERE c.code = $1`,
-      [code]
+      [code],
     );
 
     if (coupons.length === 0) {
@@ -159,10 +157,10 @@ export class CartService {
 
     if (guestCart && !customerCart) {
       // Assign guest cart to customer
-      await this.pool.query(
-        `UPDATE carts SET customer_id = $1, updated_at = NOW() WHERE id = $2`,
-        [customerId, guestCart.id]
-      );
+      await this.pool.query(`UPDATE carts SET customer_id = $1, updated_at = NOW() WHERE id = $2`, [
+        customerId,
+        guestCart.id,
+      ]);
       return this.getCart(guestCart.id);
     }
 

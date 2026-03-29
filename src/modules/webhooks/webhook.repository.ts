@@ -1,10 +1,10 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { UUID, PaginationParams } from '../../shared/types/common';
-import { WebhookEndpoint, WebhookEvent } from './webhook.model';
+import type { UUID, PaginationParams } from '../../shared/types/common';
+import type { WebhookEndpoint, WebhookEvent } from './webhook.model';
 import { getOffset } from '../../shared/utils/pagination';
-import { CreateEndpointInput, UpdateEndpointInput } from './webhook.validation';
+import type { CreateEndpointInput, UpdateEndpointInput } from './webhook.validation';
 import { generateToken } from '../../shared/utils/crypto';
 
 @injectable()
@@ -14,17 +14,12 @@ export class WebhookRepository {
   // --- Endpoints ---
 
   async findAll(): Promise<WebhookEndpoint[]> {
-    const { rows } = await this.pool.query(
-      `SELECT * FROM webhook_endpoints ORDER BY created_at DESC`
-    );
+    const { rows } = await this.pool.query(`SELECT * FROM webhook_endpoints ORDER BY created_at DESC`);
     return rows;
   }
 
   async findById(id: UUID): Promise<WebhookEndpoint | null> {
-    const { rows } = await this.pool.query(
-      `SELECT * FROM webhook_endpoints WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query(`SELECT * FROM webhook_endpoints WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
@@ -34,7 +29,7 @@ export class WebhookRepository {
       `INSERT INTO webhook_endpoints (url, secret, events, is_active, description)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [data.url, secret, JSON.stringify(data.events), data.is_active, data.description || null]
+      [data.url, secret, JSON.stringify(data.events), data.is_active, data.description || null],
     );
     return rows[0];
   }
@@ -68,24 +63,20 @@ export class WebhookRepository {
 
     const { rows } = await this.pool.query(
       `UPDATE webhook_endpoints SET ${fields.join(', ')} WHERE id = $${paramIdx} RETURNING *`,
-      params
+      params,
     );
     return rows[0] || null;
   }
 
   async delete(id: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      `DELETE FROM webhook_endpoints WHERE id = $1`,
-      [id]
-    );
+    const result = await this.pool.query(`DELETE FROM webhook_endpoints WHERE id = $1`, [id]);
     return (result.rowCount ?? 0) > 0;
   }
 
   async findActiveByEvent(eventType: string): Promise<WebhookEndpoint[]> {
-    const { rows } = await this.pool.query(
-      `SELECT * FROM webhook_endpoints WHERE is_active = true AND events @> $1`,
-      [JSON.stringify([eventType])]
-    );
+    const { rows } = await this.pool.query(`SELECT * FROM webhook_endpoints WHERE is_active = true AND events @> $1`, [
+      JSON.stringify([eventType]),
+    ]);
     return rows;
   }
 
@@ -93,29 +84,25 @@ export class WebhookRepository {
 
   async findEventsByEndpointId(
     endpointId: UUID,
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<{ data: WebhookEvent[]; total: number }> {
     const offset = getOffset(pagination);
 
-    const countResult = await this.pool.query(
-      `SELECT COUNT(*) FROM webhook_events WHERE endpoint_id = $1`,
-      [endpointId]
-    );
+    const countResult = await this.pool.query(`SELECT COUNT(*) FROM webhook_events WHERE endpoint_id = $1`, [
+      endpointId,
+    ]);
     const total = parseInt(countResult.rows[0].count, 10);
 
     const { rows } = await this.pool.query(
       `SELECT * FROM webhook_events WHERE endpoint_id = $1 ORDER BY created_at DESC LIMIT $2 OFFSET $3`,
-      [endpointId, pagination.limit, offset]
+      [endpointId, pagination.limit, offset],
     );
 
     return { data: rows, total };
   }
 
   async findEventById(id: UUID): Promise<WebhookEvent | null> {
-    const { rows } = await this.pool.query(
-      `SELECT * FROM webhook_events WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query(`SELECT * FROM webhook_events WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
@@ -128,7 +115,7 @@ export class WebhookRepository {
       `INSERT INTO webhook_events (endpoint_id, event_type, payload, status, attempts)
        VALUES ($1, $2, $3, 'pending', 0)
        RETURNING *`,
-      [data.endpoint_id, data.event_type, JSON.stringify(data.payload)]
+      [data.endpoint_id, data.event_type, JSON.stringify(data.payload)],
     );
     return rows[0];
   }
@@ -138,7 +125,7 @@ export class WebhookRepository {
     status: 'pending' | 'delivered' | 'failed',
     responseStatus?: number | null,
     responseBody?: string | null,
-    nextRetryAt?: Date | null
+    nextRetryAt?: Date | null,
   ): Promise<WebhookEvent | null> {
     const { rows } = await this.pool.query(
       `UPDATE webhook_events
@@ -146,7 +133,7 @@ export class WebhookRepository {
            attempts = attempts + 1, updated_at = NOW()
        WHERE id = $5
        RETURNING *`,
-      [status, responseStatus ?? null, responseBody ?? null, nextRetryAt ?? null, id]
+      [status, responseStatus ?? null, responseBody ?? null, nextRetryAt ?? null, id],
     );
     return rows[0] || null;
   }
@@ -156,7 +143,7 @@ export class WebhookRepository {
       `SELECT * FROM webhook_events
        WHERE status IN ('pending', 'failed')
        AND (next_retry_at IS NULL OR next_retry_at <= NOW())
-       ORDER BY created_at ASC`
+       ORDER BY created_at ASC`,
     );
     return rows;
   }

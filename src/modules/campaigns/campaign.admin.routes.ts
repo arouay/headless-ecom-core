@@ -21,41 +21,17 @@ const router = Router();
 router.use(authenticateAdmin);
 router.use(authorize('super_admin', 'admin', 'editor'));
 
-router.get(
-  '/',
-  validate(campaignListSchema),
-  asyncHandler(ctrl.listCampaigns)
-);
+router.get('/', validate(campaignListSchema), asyncHandler(ctrl.listCampaigns));
 
-router.post(
-  '/',
-  validate(createCampaignSchema),
-  asyncHandler(ctrl.createCampaign)
-);
+router.post('/', validate(createCampaignSchema), asyncHandler(ctrl.createCampaign));
 
-router.patch(
-  '/:id',
-  validate(updateCampaignSchema),
-  asyncHandler(ctrl.updateCampaign)
-);
+router.patch('/:id', validate(updateCampaignSchema), asyncHandler(ctrl.updateCampaign));
 
-router.delete(
-  '/:id',
-  validate(campaignIdSchema),
-  asyncHandler(ctrl.deleteCampaign)
-);
+router.delete('/:id', validate(campaignIdSchema), asyncHandler(ctrl.deleteCampaign));
 
 // --- Campaign Products ---
-router.post(
-  '/:id/products',
-  validate(addProductSchema),
-  asyncHandler(ctrl.addProduct)
-);
+router.post('/:id/products', validate(addProductSchema), asyncHandler(ctrl.addProduct));
 
-router.delete(
-  '/:id/products/:productId',
-  validate(removeProductSchema),
-  asyncHandler(ctrl.removeProduct)
-);
+router.delete('/:id/products/:productId', validate(removeProductSchema), asyncHandler(ctrl.removeProduct));
 
 export { router as campaignAdminRoutes };

@@ -1,10 +1,10 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { UUID, PaginationParams } from '../../shared/types/common';
-import { NotificationTemplate, Notification } from './notification.model';
+import type { UUID, PaginationParams } from '../../shared/types/common';
+import type { NotificationTemplate, Notification } from './notification.model';
 import { getOffset } from '../../shared/utils/pagination';
-import { CreateTemplateInput, UpdateTemplateInput } from './notification.validation';
+import type { CreateTemplateInput, UpdateTemplateInput } from './notification.validation';
 
 @injectable()
 export class NotificationRepository {
@@ -13,25 +13,17 @@ export class NotificationRepository {
   // --- Templates ---
 
   async findAllTemplates(): Promise<NotificationTemplate[]> {
-    const { rows } = await this.pool.query(
-      `SELECT * FROM notification_templates ORDER BY created_at DESC`
-    );
+    const { rows } = await this.pool.query(`SELECT * FROM notification_templates ORDER BY created_at DESC`);
     return rows;
   }
 
   async findTemplateById(id: UUID): Promise<NotificationTemplate | null> {
-    const { rows } = await this.pool.query(
-      `SELECT * FROM notification_templates WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query(`SELECT * FROM notification_templates WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
   async findTemplateByName(name: string): Promise<NotificationTemplate | null> {
-    const { rows } = await this.pool.query(
-      `SELECT * FROM notification_templates WHERE name = $1`,
-      [name]
-    );
+    const { rows } = await this.pool.query(`SELECT * FROM notification_templates WHERE name = $1`, [name]);
     return rows[0] || null;
   }
 
@@ -40,7 +32,7 @@ export class NotificationRepository {
       `INSERT INTO notification_templates (name, subject, body, channel)
        VALUES ($1, $2, $3, $4)
        RETURNING *`,
-      [data.name, data.subject, data.body, data.channel]
+      [data.name, data.subject, data.body, data.channel],
     );
     return rows[0];
   }
@@ -74,7 +66,7 @@ export class NotificationRepository {
 
     const { rows } = await this.pool.query(
       `UPDATE notification_templates SET ${fields.join(', ')} WHERE id = $${paramIdx} RETURNING *`,
-      params
+      params,
     );
     return rows[0] || null;
   }
@@ -83,7 +75,7 @@ export class NotificationRepository {
 
   async findAllNotifications(
     filters: { customerId?: string; status?: string; channel?: string },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<{ data: Notification[]; total: number }> {
     const offset = getOffset(pagination);
     const conditions: string[] = [];
@@ -105,25 +97,19 @@ export class NotificationRepository {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const countResult = await this.pool.query(
-      `SELECT COUNT(*) FROM notifications ${where}`,
-      params
-    );
+    const countResult = await this.pool.query(`SELECT COUNT(*) FROM notifications ${where}`, params);
     const total = parseInt(countResult.rows[0].count, 10);
 
     const { rows } = await this.pool.query(
       `SELECT * FROM notifications ${where} ORDER BY created_at DESC LIMIT $${paramIdx++} OFFSET $${paramIdx++}`,
-      [...params, pagination.limit, offset]
+      [...params, pagination.limit, offset],
     );
 
     return { data: rows, total };
   }
 
   async findNotificationById(id: UUID): Promise<Notification | null> {
-    const { rows } = await this.pool.query(
-      `SELECT * FROM notifications WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query(`SELECT * FROM notifications WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
@@ -150,18 +136,15 @@ export class NotificationRepository {
         data.body,
         data.status,
         JSON.stringify(data.variables),
-      ]
+      ],
     );
     return rows[0];
   }
 
-  async updateNotificationStatus(
-    id: UUID,
-    status: 'pending' | 'sent' | 'failed'
-  ): Promise<Notification | null> {
+  async updateNotificationStatus(id: UUID, status: 'pending' | 'sent' | 'failed'): Promise<Notification | null> {
     const { rows } = await this.pool.query(
       `UPDATE notifications SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
-      [status, id]
+      [status, id],
     );
     return rows[0] || null;
   }

@@ -1,5 +1,5 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { NotificationService } from './notification.service';
 import { sendSuccess, sendCreated, sendPaginated } from '../../shared/utils/response';
 import { parsePagination, buildPaginatedResult } from '../../shared/utils/pagination';

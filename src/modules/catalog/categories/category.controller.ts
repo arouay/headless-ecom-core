@@ -1,5 +1,5 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { CategoryService } from './category.service';
 import { sendSuccess, sendCreated, sendNoContent, sendPaginated } from '../../../shared/utils/response';
 import { parsePagination, buildPaginatedResult } from '../../../shared/utils/pagination';
@@ -11,9 +11,7 @@ export class CategoryController {
   getAll = async (req: Request, res: Response): Promise<void> => {
     const pagination = parsePagination(req.query);
     const parentId = req.query.parent_id as string | undefined;
-    const isActive = req.query.is_active !== undefined
-      ? req.query.is_active === 'true'
-      : undefined;
+    const isActive = req.query.is_active !== undefined ? req.query.is_active === 'true' : undefined;
 
     const { data, total } = await this.service.getAll({ ...pagination, parent_id: parentId, is_active: isActive });
     sendPaginated(res, buildPaginatedResult(data, total, pagination));

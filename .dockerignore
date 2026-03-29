@@ -1,0 +1,14 @@
+node_modules/
+admin/
+dist/
+coverage/
+.env
+.env.*
+.git/
+.github/
+.vscode/
+.claude/
+*.log
+tests/
+scripts/
+docker-compose.yml

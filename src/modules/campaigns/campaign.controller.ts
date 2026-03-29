@@ -1,12 +1,7 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { CampaignService } from './campaign.service';
-import {
-  sendSuccess,
-  sendCreated,
-  sendNoContent,
-  sendPaginated,
-} from '../../shared/utils/response';
+import { sendSuccess, sendCreated, sendNoContent, sendPaginated } from '../../shared/utils/response';
 import { parsePagination, buildPaginatedResult } from '../../shared/utils/pagination';
 
 @injectable()

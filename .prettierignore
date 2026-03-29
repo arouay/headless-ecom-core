@@ -1,0 +1,6 @@
+dist/
+coverage/
+node_modules/
+admin/
+migrations/
+*.md

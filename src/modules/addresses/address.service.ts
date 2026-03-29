@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
 import { AddressRepository } from './address.repository';
-import { UUID } from '../../shared/types/common';
-import { Address } from './address.model';
-import { CreateAddressInput, UpdateAddressInput } from './address.validation';
+import type { UUID } from '../../shared/types/common';
+import type { Address } from './address.model';
+import type { CreateAddressInput, UpdateAddressInput } from './address.validation';
 import { NotFoundError, ForbiddenError } from '../../shared/errors/AppError';
 
 @injectable()
@@ -28,11 +28,7 @@ export class AddressService {
     return this.repo.create(customerId, data);
   }
 
-  async update(
-    addressId: UUID,
-    customerId: UUID,
-    data: UpdateAddressInput
-  ): Promise<Address> {
+  async update(addressId: UUID, customerId: UUID, data: UpdateAddressInput): Promise<Address> {
     const address = await this.repo.findById(addressId);
     if (!address) {
       throw new NotFoundError('Address', addressId);

@@ -1,5 +1,5 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { CartService } from './cart.service';
 import { sendSuccess, sendCreated, sendNoContent } from '../../shared/utils/response';
 

@@ -1,4 +1,5 @@
-import { Queue, Worker, Job } from 'bullmq';
+import type { Job } from 'bullmq';
+import { Queue, Worker } from 'bullmq';
 import { config } from '../config';
 import { logger } from '../config/logger';
 
@@ -11,11 +12,7 @@ export const webhookQueue = new Queue('webhook-delivery', { connection });
 export const cartCleanupQueue = new Queue('cart-cleanup', { connection });
 export const campaignSchedulerQueue = new Queue('campaign-scheduler', { connection });
 
-export function createWorker(
-  queueName: string,
-  processor: (job: Job) => Promise<void>,
-  concurrency = 5
-): Worker {
+export function createWorker(queueName: string, processor: (job: Job) => Promise<void>, concurrency = 5): Worker {
   const worker = new Worker(queueName, processor, {
     connection,
     concurrency,

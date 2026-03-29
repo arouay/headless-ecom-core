@@ -1,5 +1,5 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { BrandService } from './brand.service';
 import { sendSuccess, sendCreated, sendNoContent, sendPaginated } from '../../../shared/utils/response';
 import { parsePagination, buildPaginatedResult } from '../../../shared/utils/pagination';
@@ -10,9 +10,7 @@ export class BrandController {
 
   getAll = async (req: Request, res: Response): Promise<void> => {
     const pagination = parsePagination(req.query);
-    const isActive = req.query.is_active !== undefined
-      ? req.query.is_active === 'true'
-      : undefined;
+    const isActive = req.query.is_active !== undefined ? req.query.is_active === 'true' : undefined;
 
     const { data, total } = await this.service.getAll({ ...pagination, is_active: isActive });
     sendPaginated(res, buildPaginatedResult(data, total, pagination));

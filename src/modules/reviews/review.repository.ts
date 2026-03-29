@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { UUID, PaginationParams } from '../../shared/types/common';
-import { ProductReview, ReviewSummary } from './review.model';
+import type { UUID, PaginationParams } from '../../shared/types/common';
+import type { ProductReview, ReviewSummary } from './review.model';
 import { getOffset } from '../../shared/utils/pagination';
 
 @injectable()
@@ -11,13 +11,13 @@ export class ReviewRepository {
 
   async findByProductId(
     productId: UUID,
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<{ data: ProductReview[]; total: number }> {
     const offset = getOffset(pagination);
 
     const countResult = await this.pool.query(
       `SELECT COUNT(*) FROM product_reviews WHERE product_id = $1 AND status = 'approved'`,
-      [productId]
+      [productId],
     );
     const total = parseInt(countResult.rows[0].count, 10);
 
@@ -28,7 +28,7 @@ export class ReviewRepository {
        WHERE r.product_id = $1 AND r.status = 'approved'
        ORDER BY r.created_at DESC
        LIMIT $2 OFFSET $3`,
-      [productId, pagination.limit, offset]
+      [productId, pagination.limit, offset],
     );
 
     return { data: rows, total };
@@ -36,7 +36,7 @@ export class ReviewRepository {
 
   async findAll(
     filters: { status?: string; productId?: string },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<{ data: ProductReview[]; total: number }> {
     const offset = getOffset(pagination);
     const conditions: string[] = [];
@@ -54,10 +54,7 @@ export class ReviewRepository {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const countResult = await this.pool.query(
-      `SELECT COUNT(*) FROM product_reviews r ${where}`,
-      params
-    );
+    const countResult = await this.pool.query(`SELECT COUNT(*) FROM product_reviews r ${where}`, params);
     const total = parseInt(countResult.rows[0].count, 10);
 
     const { rows } = await this.pool.query(
@@ -67,7 +64,7 @@ export class ReviewRepository {
        ${where}
        ORDER BY r.created_at DESC
        LIMIT $${paramIdx++} OFFSET $${paramIdx++}`,
-      [...params, pagination.limit, offset]
+      [...params, pagination.limit, offset],
     );
 
     return { data: rows, total };
@@ -79,7 +76,7 @@ export class ReviewRepository {
        FROM product_reviews r
        JOIN customers c ON c.id = r.customer_id
        WHERE r.id = $1`,
-      [id]
+      [id],
     );
     return rows[0] || null;
   }
@@ -96,15 +93,12 @@ export class ReviewRepository {
       `INSERT INTO product_reviews (product_id, customer_id, title, body, rating, is_verified_purchase, status)
        VALUES ($1, $2, $3, $4, $5, $6, 'pending')
        RETURNING *`,
-      [data.product_id, data.customer_id, data.title, data.body, data.rating, data.is_verified_purchase]
+      [data.product_id, data.customer_id, data.title, data.body, data.rating, data.is_verified_purchase],
     );
     return rows[0];
   }
 
-  async update(
-    id: UUID,
-    data: { title?: string; body?: string; rating?: number }
-  ): Promise<ProductReview | null> {
+  async update(id: UUID, data: { title?: string; body?: string; rating?: number }): Promise<ProductReview | null> {
     const fields: string[] = [];
     const params: unknown[] = [];
     let paramIdx = 1;
@@ -129,23 +123,20 @@ export class ReviewRepository {
 
     const { rows } = await this.pool.query(
       `UPDATE product_reviews SET ${fields.join(', ')} WHERE id = $${paramIdx} RETURNING *`,
-      params
+      params,
     );
     return rows[0] || null;
   }
 
   async delete(id: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      `DELETE FROM product_reviews WHERE id = $1`,
-      [id]
-    );
+    const result = await this.pool.query(`DELETE FROM product_reviews WHERE id = $1`, [id]);
     return (result.rowCount ?? 0) > 0;
   }
 
   async updateStatus(id: UUID, status: 'approved' | 'rejected'): Promise<ProductReview | null> {
     const { rows } = await this.pool.query(
       `UPDATE product_reviews SET status = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
-      [status, id]
+      [status, id],
     );
     return rows[0] || null;
   }
@@ -155,7 +146,7 @@ export class ReviewRepository {
       `SELECT COUNT(*)::int AS count, COALESCE(AVG(rating)::numeric(3,2), 0) AS avg_rating
        FROM product_reviews
        WHERE product_id = $1 AND status = 'approved'`,
-      [productId]
+      [productId],
     );
 
     const distResult = await this.pool.query(
@@ -164,7 +155,7 @@ export class ReviewRepository {
        WHERE product_id = $1 AND status = 'approved'
        GROUP BY rating
        ORDER BY rating`,
-      [productId]
+      [productId],
     );
 
     const distribution = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 } as Record<number, number>;
@@ -186,7 +177,7 @@ export class ReviewRepository {
        JOIN order_items oi ON oi.order_id = o.id
        WHERE o.customer_id = $1 AND oi.product_id = $2 AND o.status = 'delivered'
        LIMIT 1`,
-      [customerId, productId]
+      [customerId, productId],
     );
     return rows.length > 0;
   }

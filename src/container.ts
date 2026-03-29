@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { container } from 'tsyringe';
-import { Pool } from 'pg';
-import Redis from 'ioredis';
+import type { Pool } from 'pg';
+import type Redis from 'ioredis';
 import { pool } from './config/database';
 import { redis } from './config/redis';
 import { CacheManager } from './shared/cache/cacheManager';

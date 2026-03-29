@@ -1,17 +1,19 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../../container';
-import { UUID, PaginationParams } from '../../../shared/types/common';
+import type { UUID, PaginationParams } from '../../../shared/types/common';
 import { getOffset } from '../../../shared/utils/pagination';
 import { generateSlug } from '../../../shared/utils/slug';
-import { Category, CategoryTree } from './category.model';
-import { CreateCategoryInput, UpdateCategoryInput } from './category.validation';
+import type { Category, CategoryTree } from './category.model';
+import type { CreateCategoryInput, UpdateCategoryInput } from './category.validation';
 
 @injectable()
 export class CategoryRepository {
   constructor(@inject(DI_TOKENS.Pool) private pool: Pool) {}
 
-  async findAll(params: PaginationParams & { parent_id?: string; is_active?: boolean }): Promise<{ data: Category[]; total: number }> {
+  async findAll(
+    params: PaginationParams & { parent_id?: string; is_active?: boolean },
+  ): Promise<{ data: Category[]; total: number }> {
     const conditions: string[] = [];
     const values: unknown[] = [];
     let paramIndex = 1;
@@ -28,34 +30,25 @@ export class CategoryRepository {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const countResult = await this.pool.query(
-      `SELECT COUNT(*) FROM categories ${where}`,
-      values
-    );
+    const countResult = await this.pool.query(`SELECT COUNT(*) FROM categories ${where}`, values);
     const total = parseInt(countResult.rows[0].count, 10);
 
     const offset = getOffset(params);
     const dataResult = await this.pool.query<Category>(
       `SELECT * FROM categories ${where} ORDER BY sort_order ASC, name ASC LIMIT $${paramIndex++} OFFSET $${paramIndex}`,
-      [...values, params.limit, offset]
+      [...values, params.limit, offset],
     );
 
     return { data: dataResult.rows, total };
   }
 
   async findBySlug(slug: string): Promise<Category | null> {
-    const { rows } = await this.pool.query<Category>(
-      'SELECT * FROM categories WHERE slug = $1',
-      [slug]
-    );
+    const { rows } = await this.pool.query<Category>('SELECT * FROM categories WHERE slug = $1', [slug]);
     return rows[0] || null;
   }
 
   async findById(id: UUID): Promise<Category | null> {
-    const { rows } = await this.pool.query<Category>(
-      'SELECT * FROM categories WHERE id = $1',
-      [id]
-    );
+    const { rows } = await this.pool.query<Category>('SELECT * FROM categories WHERE id = $1', [id]);
     return rows[0] || null;
   }
 
@@ -73,7 +66,7 @@ export class CategoryRepository {
         data.parent_id || null,
         data.sort_order ?? 0,
         data.is_active ?? true,
-      ]
+      ],
     );
     return rows[0];
   }
@@ -120,29 +113,26 @@ export class CategoryRepository {
 
     const { rows } = await this.pool.query<Category>(
       `UPDATE categories SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
-      values
+      values,
     );
     return rows[0] || null;
   }
 
   async delete(id: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      'DELETE FROM categories WHERE id = $1',
-      [id]
-    );
+    const result = await this.pool.query('DELETE FROM categories WHERE id = $1', [id]);
     return (result.rowCount ?? 0) > 0;
   }
 
   async findByParentId(parentId: UUID | null): Promise<Category[]> {
     if (parentId === null) {
       const { rows } = await this.pool.query<Category>(
-        'SELECT * FROM categories WHERE parent_id IS NULL ORDER BY sort_order ASC, name ASC'
+        'SELECT * FROM categories WHERE parent_id IS NULL ORDER BY sort_order ASC, name ASC',
       );
       return rows;
     }
     const { rows } = await this.pool.query<Category>(
       'SELECT * FROM categories WHERE parent_id = $1 ORDER BY sort_order ASC, name ASC',
-      [parentId]
+      [parentId],
     );
     return rows;
   }
@@ -159,7 +149,7 @@ export class CategoryRepository {
          INNER JOIN category_tree ct ON c.parent_id = ct.id
          WHERE c.is_active = true
        )
-       SELECT * FROM category_tree ORDER BY depth ASC, sort_order ASC, name ASC`
+       SELECT * FROM category_tree ORDER BY depth ASC, sort_order ASC, name ASC`,
     );
 
     return this.buildTree(rows);
@@ -167,7 +157,7 @@ export class CategoryRepository {
 
   async findProductsByCategory(
     categoryId: UUID,
-    params: PaginationParams
+    params: PaginationParams,
   ): Promise<{ data: unknown[]; total: number }> {
     const offset = getOffset(params);
 
@@ -175,7 +165,7 @@ export class CategoryRepository {
       `SELECT COUNT(*) FROM products p
        INNER JOIN product_categories pc ON p.id = pc.product_id
        WHERE pc.category_id = $1 AND p.status = 'active'`,
-      [categoryId]
+      [categoryId],
     );
     const total = parseInt(countResult.rows[0].count, 10);
 
@@ -187,7 +177,7 @@ export class CategoryRepository {
        WHERE pc.category_id = $1 AND p.status = 'active'
        ORDER BY p.created_at DESC
        LIMIT $2 OFFSET $3`,
-      [categoryId, params.limit, offset]
+      [categoryId, params.limit, offset],
     );
 
     return { data: rows, total };

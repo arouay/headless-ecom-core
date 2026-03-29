@@ -12,14 +12,14 @@ const router = Router();
 router.get(
   '/rates',
   validate(calculateRatesSchema),
-  asyncHandler((req, res) => ctrl.calculateRates(req, res))
+  asyncHandler((req, res) => ctrl.calculateRates(req, res)),
 );
 
 // GET /track/:trackingNumber — get tracking info
 router.get(
   '/track/:trackingNumber',
   validate(getTrackingSchema),
-  asyncHandler((req, res) => ctrl.getTracking(req, res))
+  asyncHandler((req, res) => ctrl.getTracking(req, res)),
 );
 
 export { router as shippingStorefrontRoutes };

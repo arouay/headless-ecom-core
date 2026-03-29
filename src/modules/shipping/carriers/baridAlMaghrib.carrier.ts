@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../../container';
-import { IShippingCarrier } from './carrier.interface';
-import { TrackingInfo, Shipment, ShipmentStatus } from '../shipping.model';
+import type { IShippingCarrier } from './carrier.interface';
+import type { TrackingInfo, Shipment, ShipmentStatus } from '../shipping.model';
 
 @injectable()
 export class BaridAlMaghribCarrier implements IShippingCarrier {
@@ -11,10 +11,9 @@ export class BaridAlMaghribCarrier implements IShippingCarrier {
   constructor(@inject(DI_TOKENS.Pool) private pool: Pool) {}
 
   async getTrackingInfo(trackingNumber: string): Promise<TrackingInfo | null> {
-    const { rows } = await this.pool.query<Shipment>(
-      `SELECT * FROM shipments WHERE tracking_number = $1`,
-      [trackingNumber]
-    );
+    const { rows } = await this.pool.query<Shipment>(`SELECT * FROM shipments WHERE tracking_number = $1`, [
+      trackingNumber,
+    ]);
 
     if (rows.length === 0) return null;
 

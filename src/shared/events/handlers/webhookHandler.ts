@@ -1,6 +1,7 @@
 import { injectable, inject } from 'tsyringe';
-import { EventBus } from '../eventBus';
-import { EventTypes, EventType } from '../eventTypes';
+import type { EventBus } from '../eventBus';
+import type { EventType } from '../eventTypes';
+import { EventTypes } from '../eventTypes';
 import { WebhookService } from '../../../modules/webhooks/webhook.service';
 import { DI_TOKENS } from '../../../container';
 import { enqueueWebhookDelivery } from '../../../jobs/webhookDelivery.job';
@@ -10,7 +11,7 @@ import { logger } from '../../../config/logger';
 export class WebhookEventHandler {
   constructor(
     @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
-    @inject(WebhookService) private webhookService: WebhookService
+    @inject(WebhookService) private webhookService: WebhookService,
   ) {}
 
   register(): void {

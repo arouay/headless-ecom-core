@@ -16,38 +16,15 @@ const ctrl = container.resolve(ReviewController);
 const router = Router();
 
 // Public routes
-router.get(
-  '/products/:productId',
-  validate(productReviewsParamSchema),
-  asyncHandler(ctrl.getByProduct)
-);
+router.get('/products/:productId', validate(productReviewsParamSchema), asyncHandler(ctrl.getByProduct));
 
-router.get(
-  '/products/:productId/summary',
-  validate(productReviewsParamSchema),
-  asyncHandler(ctrl.getSummary)
-);
+router.get('/products/:productId/summary', validate(productReviewsParamSchema), asyncHandler(ctrl.getSummary));
 
 // Authenticated routes
-router.post(
-  '/',
-  authenticateCustomer,
-  validate(createReviewSchema),
-  asyncHandler(ctrl.create)
-);
+router.post('/', authenticateCustomer, validate(createReviewSchema), asyncHandler(ctrl.create));
 
-router.patch(
-  '/:id',
-  authenticateCustomer,
-  validate(updateReviewSchema),
-  asyncHandler(ctrl.update)
-);
+router.patch('/:id', authenticateCustomer, validate(updateReviewSchema), asyncHandler(ctrl.update));
 
-router.delete(
-  '/:id',
-  authenticateCustomer,
-  validate(reviewIdParamSchema),
-  asyncHandler(ctrl.delete)
-);
+router.delete('/:id', authenticateCustomer, validate(reviewIdParamSchema), asyncHandler(ctrl.delete));
 
 export { router as reviewStorefrontRoutes };

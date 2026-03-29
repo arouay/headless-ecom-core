@@ -10,7 +10,7 @@ const MAX_ATTEMPTS = 5;
 export class WebhookDispatcher {
   constructor(
     @inject(WebhookRepository) private repo: WebhookRepository,
-    @inject(WebhookService) private service: WebhookService
+    @inject(WebhookService) private service: WebhookService,
   ) {}
 
   async deliver(eventId: string): Promise<void> {
@@ -50,9 +50,7 @@ export class WebhookDispatcher {
       } else {
         const nextRetryAt = this.calculateNextRetry(event.attempts + 1);
         await this.service.markFailed(eventId, response.status, responseBody, nextRetryAt);
-        logger.warn(
-          `Webhook event ${eventId} delivery failed with status ${response.status} to ${endpoint.url}`
-        );
+        logger.warn(`Webhook event ${eventId} delivery failed with status ${response.status} to ${endpoint.url}`);
       }
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';

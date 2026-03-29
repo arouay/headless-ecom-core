@@ -15,21 +15,21 @@ router.use(authenticateCustomer);
 router.get(
   '/',
   validate(listOrdersQuerySchema),
-  asyncHandler((req, res) => ctrl.listMyOrders(req, res))
+  asyncHandler((req, res) => ctrl.listMyOrders(req, res)),
 );
 
 // GET /:id — get my order
 router.get(
   '/:id',
   validate(getOrderSchema),
-  asyncHandler((req, res) => ctrl.getMyOrder(req, res))
+  asyncHandler((req, res) => ctrl.getMyOrder(req, res)),
 );
 
 // POST /:id/cancel — cancel my order
 router.post(
   '/:id/cancel',
   validate(cancelOrderSchema),
-  asyncHandler((req, res) => ctrl.cancelMyOrder(req, res))
+  asyncHandler((req, res) => ctrl.cancelMyOrder(req, res)),
 );
 
 export { router as orderStorefrontRoutes };

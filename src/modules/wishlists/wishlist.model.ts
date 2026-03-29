@@ -1,4 +1,4 @@
-import { UUID, Timestamps } from '../../shared/types/common';
+import type { UUID, Timestamps } from '../../shared/types/common';
 
 export interface Wishlist extends Timestamps {
   id: UUID;

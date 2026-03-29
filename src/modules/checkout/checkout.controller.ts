@@ -1,5 +1,5 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { CheckoutService } from './checkout.service';
 import { sendSuccess, sendCreated } from '../../shared/utils/response';
 import { UnauthorizedError } from '../../shared/errors/AppError';
@@ -11,10 +11,7 @@ export class CheckoutController {
   async getShippingRates(req: Request, res: Response): Promise<void> {
     const { country_code, weight_grams } = req.body;
 
-    const rates = await this.service.calculateShippingRates(
-      country_code,
-      weight_grams
-    );
+    const rates = await this.service.calculateShippingRates(country_code, weight_grams);
 
     sendSuccess(res, rates);
   }

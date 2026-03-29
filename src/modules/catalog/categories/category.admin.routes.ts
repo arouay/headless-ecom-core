@@ -17,28 +17,12 @@ const router = Router();
 
 router.use(authorize('super_admin', 'admin', 'editor'));
 
-router.get(
-  '/',
-  validate(categoryListQuerySchema),
-  asyncHandler(ctrl.getAll)
-);
+router.get('/', validate(categoryListQuerySchema), asyncHandler(ctrl.getAll));
 
-router.post(
-  '/',
-  validate(createCategorySchema),
-  asyncHandler(ctrl.create)
-);
+router.post('/', validate(createCategorySchema), asyncHandler(ctrl.create));
 
-router.patch(
-  '/:id',
-  validate(updateCategorySchema),
-  asyncHandler(ctrl.update)
-);
+router.patch('/:id', validate(updateCategorySchema), asyncHandler(ctrl.update));
 
-router.delete(
-  '/:id',
-  validate(categoryIdParamSchema),
-  asyncHandler(ctrl.delete)
-);
+router.delete('/:id', validate(categoryIdParamSchema), asyncHandler(ctrl.delete));
 
 export { router as categoryAdminRoutes };

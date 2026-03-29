@@ -1,32 +1,29 @@
 import { injectable, inject } from 'tsyringe';
 import { DI_TOKENS } from '../../container';
-import { CacheManager } from '../../shared/cache/cacheManager';
-import { EventBus } from '../../shared/events/eventBus';
+import type { CacheManager } from '../../shared/cache/cacheManager';
+import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
 import { CacheKeys } from '../../shared/cache/keys';
 import { NotFoundError } from '../../shared/errors/AppError';
-import { PaginationParams } from '../../shared/types/common';
+import type { PaginationParams } from '../../shared/types/common';
 import { generateSlug } from '../../shared/utils/slug';
 import { CampaignRepository } from './campaign.repository';
-import { Campaign, CampaignWithProducts } from './campaign.model';
-import { CreateCampaignInput, UpdateCampaignInput } from './campaign.validation';
+import type { Campaign, CampaignWithProducts } from './campaign.model';
+import type { CreateCampaignInput, UpdateCampaignInput } from './campaign.validation';
 
 @injectable()
 export class CampaignService {
   constructor(
     @inject(CampaignRepository) private repo: CampaignRepository,
     @inject(DI_TOKENS.CacheManager) private cache: CacheManager,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
   // ========================
   // Admin CRUD
   // ========================
 
-  async listCampaigns(
-    filters: { is_active?: boolean; q?: string },
-    pagination: PaginationParams
-  ) {
+  async listCampaigns(filters: { is_active?: boolean; q?: string }, pagination: PaginationParams) {
     return this.repo.findAll(filters, pagination);
   }
 
@@ -90,11 +87,7 @@ export class CampaignService {
   // ========================
 
   async getActiveCampaigns(): Promise<Campaign[]> {
-    return this.cache.getOrSet<Campaign[]>(
-      CacheKeys.activeCampaigns(),
-      300,
-      () => this.repo.findActive()
-    );
+    return this.cache.getOrSet<Campaign[]>(CacheKeys.activeCampaigns(), 300, () => this.repo.findActive());
   }
 
   async getCampaignBySlug(slug: string): Promise<CampaignWithProducts> {

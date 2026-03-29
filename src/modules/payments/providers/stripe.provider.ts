@@ -1,8 +1,8 @@
 import { injectable } from 'tsyringe';
 import Stripe from 'stripe';
 import { config } from '../../../config';
-import { IPaymentProvider } from './paymentProvider.interface';
-import {
+import type { IPaymentProvider } from './paymentProvider.interface';
+import type {
   CreatePaymentIntentParams,
   PaymentIntentResult,
   CaptureResult,
@@ -72,11 +72,7 @@ export class StripeProvider implements IPaymentProvider {
 
   verifyWebhookSignature(payload: Buffer, signature: string): boolean {
     try {
-      this.stripe.webhooks.constructEvent(
-        payload,
-        signature,
-        config.stripe.webhookSecret
-      );
+      this.stripe.webhooks.constructEvent(payload, signature, config.stripe.webhookSecret);
       return true;
     } catch {
       return false;

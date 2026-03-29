@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
 import { WebhookRepository } from './webhook.repository';
-import { UUID, PaginationParams } from '../../shared/types/common';
-import { WebhookEndpoint, WebhookEvent } from './webhook.model';
-import { CreateEndpointInput, UpdateEndpointInput } from './webhook.validation';
+import type { UUID, PaginationParams } from '../../shared/types/common';
+import type { WebhookEndpoint, WebhookEvent } from './webhook.model';
+import type { CreateEndpointInput, UpdateEndpointInput } from './webhook.validation';
 import { NotFoundError } from '../../shared/errors/AppError';
 
 @injectable()
@@ -42,10 +42,7 @@ export class WebhookService {
     await this.repo.delete(id);
   }
 
-  async dispatchEvent(
-    eventType: string,
-    payload: Record<string, unknown>
-  ): Promise<UUID[]> {
+  async dispatchEvent(eventType: string, payload: Record<string, unknown>): Promise<UUID[]> {
     const endpoints = await this.repo.findActiveByEvent(eventType);
     const eventIds: UUID[] = [];
 
@@ -61,10 +58,7 @@ export class WebhookService {
     return eventIds;
   }
 
-  async getEvents(
-    endpointId: UUID,
-    pagination: PaginationParams
-  ): Promise<{ data: WebhookEvent[]; total: number }> {
+  async getEvents(endpointId: UUID, pagination: PaginationParams): Promise<{ data: WebhookEvent[]; total: number }> {
     const endpoint = await this.repo.findById(endpointId);
     if (!endpoint) {
       throw new NotFoundError('Webhook endpoint', endpointId);
@@ -93,11 +87,7 @@ export class WebhookService {
     return event;
   }
 
-  async markDelivered(
-    eventId: UUID,
-    responseStatus: number,
-    responseBody: string
-  ): Promise<void> {
+  async markDelivered(eventId: UUID, responseStatus: number, responseBody: string): Promise<void> {
     await this.repo.updateEventStatus(eventId, 'delivered', responseStatus, responseBody);
   }
 
@@ -105,7 +95,7 @@ export class WebhookService {
     eventId: UUID,
     responseStatus: number | null,
     responseBody: string | null,
-    nextRetryAt: Date | null
+    nextRetryAt: Date | null,
   ): Promise<void> {
     await this.repo.updateEventStatus(eventId, 'failed', responseStatus, responseBody, nextRetryAt);
   }

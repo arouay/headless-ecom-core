@@ -1,9 +1,9 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { PaymentService } from './payment.service';
 import { sendSuccess, sendPaginated } from '../../shared/utils/response';
 import { parsePagination } from '../../shared/utils/pagination';
-import { PaymentProvider } from './payment.model';
+import type { PaymentProvider } from './payment.model';
 
 @injectable()
 export class PaymentController {
@@ -22,7 +22,7 @@ export class PaymentController {
     const result = await this.service.createPaymentIntent(
       orderId,
       provider as PaymentProvider | undefined,
-      Object.keys(metadata).length > 0 ? metadata : undefined
+      Object.keys(metadata).length > 0 ? metadata : undefined,
     );
 
     sendSuccess(res, {
@@ -41,7 +41,7 @@ export class PaymentController {
   }
 
   async handlePayPalWebhook(req: Request, res: Response): Promise<void> {
-    const signature = req.headers['paypal-transmission-sig'] as string || '';
+    const signature = (req.headers['paypal-transmission-sig'] as string) || '';
     const payload = req.body as Buffer;
 
     await this.service.handlePayPalWebhook(payload, signature);

@@ -16,43 +16,16 @@ const ctrl = container.resolve(AuthController);
 
 const router = Router();
 
-router.post(
-  '/register',
-  authRateLimiter,
-  validate(registerSchema),
-  asyncHandler(ctrl.registerCustomer)
-);
+router.post('/register', authRateLimiter, validate(registerSchema), asyncHandler(ctrl.registerCustomer));
 
-router.post(
-  '/login',
-  authRateLimiter,
-  validate(loginSchema),
-  asyncHandler(ctrl.loginCustomer)
-);
+router.post('/login', authRateLimiter, validate(loginSchema), asyncHandler(ctrl.loginCustomer));
 
-router.post(
-  '/refresh',
-  validate(refreshTokenSchema),
-  asyncHandler(ctrl.refreshCustomerToken)
-);
+router.post('/refresh', validate(refreshTokenSchema), asyncHandler(ctrl.refreshCustomerToken));
 
-router.post(
-  '/logout',
-  validate(refreshTokenSchema),
-  asyncHandler(ctrl.logout)
-);
+router.post('/logout', validate(refreshTokenSchema), asyncHandler(ctrl.logout));
 
-router.post(
-  '/forgot-password',
-  authRateLimiter,
-  validate(forgotPasswordSchema),
-  asyncHandler(ctrl.forgotPassword)
-);
+router.post('/forgot-password', authRateLimiter, validate(forgotPasswordSchema), asyncHandler(ctrl.forgotPassword));
 
-router.post(
-  '/reset-password',
-  validate(resetPasswordSchema),
-  asyncHandler(ctrl.resetPassword)
-);
+router.post('/reset-password', validate(resetPasswordSchema), asyncHandler(ctrl.resetPassword));
 
 export { router as authStorefrontRoutes };

@@ -3,23 +3,19 @@ import jwt from 'jsonwebtoken';
 import { config } from '../../config';
 import { DI_TOKENS } from '../../container';
 import { AuthRepository } from './auth.repository';
-import { AuthTokens, CustomerPublic } from './auth.model';
-import { RegisterInput } from './auth.validation';
-import { UserType } from '../../shared/types/common';
-import {
-  ConflictError,
-  UnauthorizedError,
-  BadRequestError,
-} from '../../shared/errors/AppError';
+import type { AuthTokens, CustomerPublic } from './auth.model';
+import type { RegisterInput } from './auth.validation';
+import type { UserType } from '../../shared/types/common';
+import { ConflictError, UnauthorizedError, BadRequestError } from '../../shared/errors/AppError';
 import { hashPassword, verifyPassword, generateToken, hashToken } from '../../shared/utils/crypto';
-import { EventBus } from '../../shared/events/eventBus';
+import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
 
 @injectable()
 export class AuthService {
   constructor(
     @inject(AuthRepository) private repository: AuthRepository,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
   async registerCustomer(data: RegisterInput): Promise<{ customer: CustomerPublic; tokens: AuthTokens }> {
@@ -75,7 +71,10 @@ export class AuthService {
     };
   }
 
-  async loginAdmin(email: string, password: string): Promise<{ admin: { id: string; email: string; role: string }; tokens: AuthTokens }> {
+  async loginAdmin(
+    email: string,
+    password: string,
+  ): Promise<{ admin: { id: string; email: string; role: string }; tokens: AuthTokens }> {
     const admin = await this.repository.findAdminByEmail(email);
     if (!admin) {
       throw new UnauthorizedError('Invalid email or password');
@@ -192,12 +191,7 @@ export class AuthService {
     await this.repository.revokeAllUserTokens(resetRecord.user_id, resetRecord.user_type);
   }
 
-  private async generateTokenPair(
-    userId: string,
-    email: string,
-    type: UserType,
-    role?: string
-  ): Promise<AuthTokens> {
+  private async generateTokenPair(userId: string, email: string, type: UserType, role?: string): Promise<AuthTokens> {
     const payload: Record<string, unknown> = { sub: userId, email, type };
     if (role) {
       payload.role = role;
@@ -211,8 +205,7 @@ export class AuthService {
     const refreshTokenRaw = generateToken();
     const refreshTokenHash = hashToken(refreshTokenRaw);
 
-    const expiryDays =
-      type === 'admin' ? config.jwt.adminRefreshExpiryDays : config.jwt.refreshExpiryDays;
+    const expiryDays = type === 'admin' ? config.jwt.adminRefreshExpiryDays : config.jwt.refreshExpiryDays;
     const expiresAt = new Date(Date.now() + expiryDays * 24 * 60 * 60 * 1000);
 
     await this.repository.createRefreshToken(userId, type, refreshTokenHash, expiresAt);

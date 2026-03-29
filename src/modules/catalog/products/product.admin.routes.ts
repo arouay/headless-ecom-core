@@ -23,66 +23,26 @@ const router = Router();
 router.use(authorize('super_admin', 'admin', 'editor'));
 
 // Product CRUD
-router.get(
-  '/',
-  validate(adminProductListQuerySchema),
-  asyncHandler(ctrl.adminList)
-);
+router.get('/', validate(adminProductListQuerySchema), asyncHandler(ctrl.adminList));
 
-router.get(
-  '/:id',
-  validate(productIdParamSchema),
-  asyncHandler(ctrl.getById)
-);
+router.get('/:id', validate(productIdParamSchema), asyncHandler(ctrl.getById));
 
-router.post(
-  '/',
-  validate(createProductSchema),
-  asyncHandler(ctrl.create)
-);
+router.post('/', validate(createProductSchema), asyncHandler(ctrl.create));
 
-router.patch(
-  '/:id',
-  validate(updateProductSchema),
-  asyncHandler(ctrl.update)
-);
+router.patch('/:id', validate(updateProductSchema), asyncHandler(ctrl.update));
 
-router.delete(
-  '/:id',
-  validate(productIdParamSchema),
-  asyncHandler(ctrl.delete)
-);
+router.delete('/:id', validate(productIdParamSchema), asyncHandler(ctrl.delete));
 
 // Variant management
-router.post(
-  '/:id/variants',
-  validate(createVariantSchema),
-  asyncHandler(ctrl.addVariant)
-);
+router.post('/:id/variants', validate(createVariantSchema), asyncHandler(ctrl.addVariant));
 
-router.patch(
-  '/:id/variants/:variantId',
-  validate(updateVariantSchema),
-  asyncHandler(ctrl.updateVariant)
-);
+router.patch('/:id/variants/:variantId', validate(updateVariantSchema), asyncHandler(ctrl.updateVariant));
 
-router.delete(
-  '/:id/variants/:variantId',
-  validate(deleteVariantSchema),
-  asyncHandler(ctrl.deleteVariant)
-);
+router.delete('/:id/variants/:variantId', validate(deleteVariantSchema), asyncHandler(ctrl.deleteVariant));
 
 // Image management
-router.post(
-  '/:id/images',
-  validate(createImageSchema),
-  asyncHandler(ctrl.addImage)
-);
+router.post('/:id/images', validate(createImageSchema), asyncHandler(ctrl.addImage));
 
-router.delete(
-  '/:id/images/:imageId',
-  validate(deleteImageSchema),
-  asyncHandler(ctrl.deleteImage)
-);
+router.delete('/:id/images/:imageId', validate(deleteImageSchema), asyncHandler(ctrl.deleteImage));
 
 export { router as productAdminRoutes };

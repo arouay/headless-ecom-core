@@ -1,4 +1,4 @@
-import { UUID, Timestamps } from '../../shared/types/common';
+import type { UUID, Timestamps } from '../../shared/types/common';
 
 export interface WebhookEndpoint extends Timestamps {
   id: UUID;

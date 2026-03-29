@@ -1,32 +1,24 @@
 import { injectable, inject } from 'tsyringe';
 import { DI_TOKENS } from '../../container';
 import { ReviewRepository } from './review.repository';
-import { CacheManager } from '../../shared/cache/cacheManager';
+import type { CacheManager } from '../../shared/cache/cacheManager';
 import { CacheKeys } from '../../shared/cache/keys';
-import { UUID, PaginationParams } from '../../shared/types/common';
-import { ProductReview, ReviewSummary } from './review.model';
-import { CreateReviewInput, UpdateReviewInput } from './review.validation';
+import type { UUID, PaginationParams } from '../../shared/types/common';
+import type { ProductReview, ReviewSummary } from './review.model';
+import type { CreateReviewInput, UpdateReviewInput } from './review.validation';
 import { NotFoundError, ConflictError, ForbiddenError } from '../../shared/errors/AppError';
 
 @injectable()
 export class ReviewService {
   constructor(
     @inject(ReviewRepository) private repo: ReviewRepository,
-    @inject(DI_TOKENS.CacheManager) private cache: CacheManager
+    @inject(DI_TOKENS.CacheManager) private cache: CacheManager,
   ) {}
 
-  async create(
-    customerId: UUID,
-    data: CreateReviewInput
-  ): Promise<ProductReview> {
+  async create(customerId: UUID, data: CreateReviewInput): Promise<ProductReview> {
     // Check for duplicate review
-    const existing = await this.repo.findAll(
-      { productId: data.product_id },
-      { page: 1, limit: 1 }
-    );
-    const duplicate = existing.data.find(
-      (r) => r.customer_id === customerId
-    );
+    const existing = await this.repo.findAll({ productId: data.product_id }, { page: 1, limit: 1 });
+    const duplicate = existing.data.find((r) => r.customer_id === customerId);
     if (duplicate) {
       throw new ConflictError('You have already reviewed this product');
     }
@@ -43,11 +35,7 @@ export class ReviewService {
     });
   }
 
-  async update(
-    reviewId: UUID,
-    customerId: UUID,
-    data: UpdateReviewInput
-  ): Promise<ProductReview> {
+  async update(reviewId: UUID, customerId: UUID, data: UpdateReviewInput): Promise<ProductReview> {
     const review = await this.repo.findById(reviewId);
     if (!review) {
       throw new NotFoundError('Review', reviewId);
@@ -73,10 +61,7 @@ export class ReviewService {
     await this.cache.del(CacheKeys.reviewSummary(review.product_id));
   }
 
-  async getByProduct(
-    productId: UUID,
-    pagination: PaginationParams
-  ): Promise<{ data: ProductReview[]; total: number }> {
+  async getByProduct(productId: UUID, pagination: PaginationParams): Promise<{ data: ProductReview[]; total: number }> {
     return this.repo.findByProductId(productId, pagination);
   }
 
@@ -84,15 +69,11 @@ export class ReviewService {
     return this.cache.getOrSet(
       CacheKeys.reviewSummary(productId),
       600, // 10 minutes
-      () => this.repo.getSummary(productId)
+      () => this.repo.getSummary(productId),
     );
   }
 
-  async moderate(
-    reviewId: UUID,
-    status: 'approved' | 'rejected',
-    _adminId?: UUID
-  ): Promise<ProductReview> {
+  async moderate(reviewId: UUID, status: 'approved' | 'rejected', _adminId?: UUID): Promise<ProductReview> {
     const review = await this.repo.findById(reviewId);
     if (!review) {
       throw new NotFoundError('Review', reviewId);
@@ -106,7 +87,7 @@ export class ReviewService {
 
   async listAll(
     filters: { status?: string; productId?: string },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<{ data: ProductReview[]; total: number }> {
     return this.repo.findAll(filters, pagination);
   }

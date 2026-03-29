@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { ShippingZone, ShippingRate, Shipment, ShipmentStatus } from './shipping.model';
-import { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
+import type { ShippingZone, ShippingRate, Shipment, ShipmentStatus } from './shipping.model';
+import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
 import { getOffset, buildPaginatedResult } from '../../shared/utils/pagination';
 
 @injectable()
@@ -12,37 +12,28 @@ export class ShippingRepository {
   // --- Zones ---
 
   async findAllZones(): Promise<ShippingZone[]> {
-    const { rows } = await this.pool.query<ShippingZone>(
-      `SELECT * FROM shipping_zones ORDER BY name ASC`
-    );
+    const { rows } = await this.pool.query<ShippingZone>(`SELECT * FROM shipping_zones ORDER BY name ASC`);
     return rows;
   }
 
   async findZoneById(id: UUID): Promise<ShippingZone | null> {
-    const { rows } = await this.pool.query<ShippingZone>(
-      `SELECT * FROM shipping_zones WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query<ShippingZone>(`SELECT * FROM shipping_zones WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
-  async createZone(data: {
-    name: string;
-    countries: string[];
-    is_active?: boolean;
-  }): Promise<ShippingZone> {
+  async createZone(data: { name: string; countries: string[]; is_active?: boolean }): Promise<ShippingZone> {
     const { rows } = await this.pool.query<ShippingZone>(
       `INSERT INTO shipping_zones (name, countries, is_active)
        VALUES ($1, $2, $3)
        RETURNING *`,
-      [data.name, data.countries, data.is_active ?? true]
+      [data.name, data.countries, data.is_active ?? true],
     );
     return rows[0];
   }
 
   async updateZone(
     id: UUID,
-    data: Partial<{ name: string; countries: string[]; is_active: boolean }>
+    data: Partial<{ name: string; countries: string[]; is_active: boolean }>,
   ): Promise<ShippingZone | null> {
     const fields: string[] = [];
     const params: unknown[] = [];
@@ -68,7 +59,7 @@ export class ShippingRepository {
 
     const { rows } = await this.pool.query<ShippingZone>(
       `UPDATE shipping_zones SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
-      params
+      params,
     );
     return rows[0] || null;
   }
@@ -76,7 +67,7 @@ export class ShippingRepository {
   async findZoneByCountry(countryCode: string): Promise<ShippingZone | null> {
     const { rows } = await this.pool.query<ShippingZone>(
       `SELECT * FROM shipping_zones WHERE $1 = ANY(countries) AND is_active = true LIMIT 1`,
-      [countryCode]
+      [countryCode],
     );
     return rows[0] || null;
   }
@@ -86,16 +77,13 @@ export class ShippingRepository {
   async findRatesByZoneId(zoneId: UUID): Promise<ShippingRate[]> {
     const { rows } = await this.pool.query<ShippingRate>(
       `SELECT * FROM shipping_rates WHERE zone_id = $1 ORDER BY min_weight_grams ASC`,
-      [zoneId]
+      [zoneId],
     );
     return rows;
   }
 
   async findRateById(id: UUID): Promise<ShippingRate | null> {
-    const { rows } = await this.pool.query<ShippingRate>(
-      `SELECT * FROM shipping_rates WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query<ShippingRate>(`SELECT * FROM shipping_rates WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
@@ -109,7 +97,7 @@ export class ShippingRepository {
       estimated_days_min: number;
       estimated_days_max: number;
       is_active?: boolean;
-    }
+    },
   ): Promise<ShippingRate> {
     const { rows } = await this.pool.query<ShippingRate>(
       `INSERT INTO shipping_rates (zone_id, name, min_weight_grams, max_weight_grams, price, estimated_days_min, estimated_days_max, is_active)
@@ -124,7 +112,7 @@ export class ShippingRepository {
         data.estimated_days_min,
         data.estimated_days_max,
         data.is_active ?? true,
-      ]
+      ],
     );
     return rows[0];
   }
@@ -139,7 +127,7 @@ export class ShippingRepository {
       estimated_days_min: number;
       estimated_days_max: number;
       is_active: boolean;
-    }>
+    }>,
   ): Promise<ShippingRate | null> {
     const fields: string[] = [];
     const params: unknown[] = [];
@@ -181,16 +169,13 @@ export class ShippingRepository {
 
     const { rows } = await this.pool.query<ShippingRate>(
       `UPDATE shipping_rates SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
-      params
+      params,
     );
     return rows[0] || null;
   }
 
   async deleteRate(id: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      `DELETE FROM shipping_rates WHERE id = $1`,
-      [id]
-    );
+    const result = await this.pool.query(`DELETE FROM shipping_rates WHERE id = $1`, [id]);
     return (result.rowCount ?? 0) > 0;
   }
 
@@ -202,7 +187,7 @@ export class ShippingRepository {
          AND min_weight_grams <= $2
          AND max_weight_grams >= $2
        ORDER BY price ASC`,
-      [zoneId, weightGrams]
+      [zoneId, weightGrams],
     );
     return rows;
   }
@@ -215,7 +200,7 @@ export class ShippingRepository {
       orderId?: UUID;
       carrier?: string;
     },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<PaginatedResult<Shipment>> {
     const offset = getOffset(pagination);
     const conditions: string[] = [];
@@ -235,20 +220,16 @@ export class ShippingRepository {
       params.push(filters.carrier);
     }
 
-    const whereClause =
-      conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const { rows: countRows } = await this.pool.query(
-      `SELECT COUNT(*) AS total FROM shipments ${whereClause}`,
-      params
-    );
+    const { rows: countRows } = await this.pool.query(`SELECT COUNT(*) AS total FROM shipments ${whereClause}`, params);
     const total = parseInt(countRows[0].total, 10);
 
     const { rows } = await this.pool.query<Shipment>(
       `SELECT * FROM shipments ${whereClause}
        ORDER BY created_at DESC
        LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
-      [...params, pagination.limit, offset]
+      [...params, pagination.limit, offset],
     );
 
     return buildPaginatedResult(rows, total, pagination);
@@ -257,24 +238,20 @@ export class ShippingRepository {
   async findShipmentByOrderId(orderId: UUID): Promise<Shipment | null> {
     const { rows } = await this.pool.query<Shipment>(
       `SELECT * FROM shipments WHERE order_id = $1 ORDER BY created_at DESC LIMIT 1`,
-      [orderId]
+      [orderId],
     );
     return rows[0] || null;
   }
 
   async findShipmentById(id: UUID): Promise<Shipment | null> {
-    const { rows } = await this.pool.query<Shipment>(
-      `SELECT * FROM shipments WHERE id = $1`,
-      [id]
-    );
+    const { rows } = await this.pool.query<Shipment>(`SELECT * FROM shipments WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
   async findShipmentByTrackingNumber(trackingNumber: string): Promise<Shipment | null> {
-    const { rows } = await this.pool.query<Shipment>(
-      `SELECT * FROM shipments WHERE tracking_number = $1`,
-      [trackingNumber]
-    );
+    const { rows } = await this.pool.query<Shipment>(`SELECT * FROM shipments WHERE tracking_number = $1`, [
+      trackingNumber,
+    ]);
     return rows[0] || null;
   }
 
@@ -295,7 +272,7 @@ export class ShippingRepository {
         data.tracking_number || null,
         data.shipping_rate_id || null,
         data.estimated_delivery || null,
-      ]
+      ],
     );
     return rows[0];
   }
@@ -310,7 +287,7 @@ export class ShippingRepository {
       estimated_delivery: string;
       shipped_at: Date;
       delivered_at: Date;
-    }>
+    }>,
   ): Promise<Shipment | null> {
     const fields: string[] = [];
     const params: unknown[] = [];
@@ -352,7 +329,7 @@ export class ShippingRepository {
 
     const { rows } = await this.pool.query<Shipment>(
       `UPDATE shipments SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
-      params
+      params,
     );
     return rows[0] || null;
   }

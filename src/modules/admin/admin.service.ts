@@ -1,8 +1,8 @@
 import { injectable, inject } from 'tsyringe';
 import { AdminRepository } from './admin.repository';
-import { AdminUser, AdminUserPublic, DashboardStats } from './admin.model';
-import { CreateAdminInput, UpdateAdminInput } from './admin.validation';
-import { PaginationParams, AdminRole } from '../../shared/types/common';
+import type { AdminUser, AdminUserPublic, DashboardStats } from './admin.model';
+import type { CreateAdminInput, UpdateAdminInput } from './admin.validation';
+import type { PaginationParams, AdminRole } from '../../shared/types/common';
 import {
   NotFoundError,
   ConflictError,

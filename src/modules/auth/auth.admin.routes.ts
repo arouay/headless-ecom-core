@@ -10,23 +10,10 @@ const ctrl = container.resolve(AuthController);
 
 const router = Router();
 
-router.post(
-  '/login',
-  authRateLimiter,
-  validate(loginSchema),
-  asyncHandler(ctrl.loginAdmin)
-);
+router.post('/login', authRateLimiter, validate(loginSchema), asyncHandler(ctrl.loginAdmin));
 
-router.post(
-  '/refresh',
-  validate(refreshTokenSchema),
-  asyncHandler(ctrl.refreshAdminToken)
-);
+router.post('/refresh', validate(refreshTokenSchema), asyncHandler(ctrl.refreshAdminToken));
 
-router.post(
-  '/logout',
-  validate(refreshTokenSchema),
-  asyncHandler(ctrl.logout)
-);
+router.post('/logout', validate(refreshTokenSchema), asyncHandler(ctrl.logout));
 
 export { router as authAdminRoutes };

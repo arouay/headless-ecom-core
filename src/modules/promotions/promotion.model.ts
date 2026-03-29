@@ -1,10 +1,6 @@
-import { UUID, Timestamps } from '../../shared/types/common';
+import type { UUID, Timestamps } from '../../shared/types/common';
 
-export type PromotionType =
-  | 'percentage_off'
-  | 'fixed_amount_off'
-  | 'buy_x_get_y'
-  | 'free_shipping';
+export type PromotionType = 'percentage_off' | 'fixed_amount_off' | 'buy_x_get_y' | 'free_shipping';
 
 export type PromotionTarget = 'order' | 'line_item' | 'shipping';
 

@@ -1,10 +1,10 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { UUID, PaginationParams, AdminRole } from '../../shared/types/common';
+import type { UUID, PaginationParams, AdminRole } from '../../shared/types/common';
 import { getOffset } from '../../shared/utils/pagination';
-import { AdminUser, DashboardStats, DashboardRecentOrder } from './admin.model';
-import { CreateAdminInput, UpdateAdminInput } from './admin.validation';
+import type { AdminUser, DashboardStats, DashboardRecentOrder } from './admin.model';
+import type { CreateAdminInput, UpdateAdminInput } from './admin.validation';
 import { hashPassword } from '../../shared/utils/crypto';
 
 @injectable()

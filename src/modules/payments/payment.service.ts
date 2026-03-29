@@ -1,15 +1,15 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
 import { PaymentRepository } from './payment.repository';
 import { StripeProvider } from './providers/stripe.provider';
 import { PayPalProvider } from './providers/paypal.provider';
-import { IPaymentProvider } from './providers/paymentProvider.interface';
-import { Payment, PaymentStatus, PaymentProvider as PaymentProviderType } from './payment.model';
-import { EventBus } from '../../shared/events/eventBus';
+import type { IPaymentProvider } from './providers/paymentProvider.interface';
+import type { Payment, PaymentStatus, PaymentProvider as PaymentProviderType } from './payment.model';
+import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
 import { NotFoundError, BadRequestError } from '../../shared/errors/AppError';
-import { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
+import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
 import { logger } from '../../config/logger';
 
 @injectable()
@@ -21,7 +21,7 @@ export class PaymentService {
     @inject(StripeProvider) private stripeProvider: StripeProvider,
     @inject(PayPalProvider) private paypalProvider: PayPalProvider,
     @inject(DI_TOKENS.Pool) private pool: Pool,
-    @inject(DI_TOKENS.EventBus) private eventBus: EventBus
+    @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {
     this.providers = new Map<string, IPaymentProvider>([
       ['stripe', this.stripeProvider],
@@ -40,13 +40,12 @@ export class PaymentService {
   async createPaymentIntent(
     orderId: UUID,
     providerName?: PaymentProviderType,
-    metadata?: Record<string, string>
+    metadata?: Record<string, string>,
   ): Promise<{ payment: Payment; clientSecret?: string; approvalUrl?: string }> {
     // Look up order
-    const { rows: orderRows } = await this.pool.query(
-      `SELECT id, grand_total, status FROM orders WHERE id = $1`,
-      [orderId]
-    );
+    const { rows: orderRows } = await this.pool.query(`SELECT id, grand_total, status FROM orders WHERE id = $1`, [
+      orderId,
+    ]);
 
     if (orderRows.length === 0) {
       throw new NotFoundError('Order', orderId);
@@ -121,13 +120,13 @@ export class PaymentService {
 
   private async processWebhookEvent(
     eventData: { type: string; providerPaymentId: string; amount?: number; metadata?: Record<string, string> },
-    providerName: string
+    providerName: string,
   ): Promise<void> {
     const payment = await this.repo.findByProviderId(eventData.providerPaymentId);
     if (!payment) {
       logger.warn(
         { providerPaymentId: eventData.providerPaymentId, provider: providerName },
-        'Payment not found for webhook event'
+        'Payment not found for webhook event',
       );
       return;
     }
@@ -162,15 +161,15 @@ export class PaymentService {
     await this.repo.updateStatus(payment.id, newStatus);
 
     if (orderStatus) {
-      await this.pool.query(
-        `UPDATE orders SET status = $2, updated_at = NOW() WHERE id = $1`,
-        [payment.order_id, orderStatus]
-      );
+      await this.pool.query(`UPDATE orders SET status = $2, updated_at = NOW() WHERE id = $1`, [
+        payment.order_id,
+        orderStatus,
+      ]);
 
       await this.pool.query(
         `INSERT INTO order_status_history (order_id, from_status, to_status, note)
          SELECT id, status, $2, $3 FROM orders WHERE id = $1`,
-        [payment.order_id, orderStatus, `Payment ${eventData.type} via ${providerName}`]
+        [payment.order_id, orderStatus, `Payment ${eventData.type} via ${providerName}`],
       );
     }
 
@@ -185,7 +184,7 @@ export class PaymentService {
 
     logger.info(
       { paymentId: payment.id, orderId: payment.order_id, type: eventData.type, provider: providerName },
-      'Webhook event processed'
+      'Webhook event processed',
     );
   }
 
@@ -226,10 +225,7 @@ export class PaymentService {
     const isFullRefund = refundedTotal >= Number(payment.amount);
 
     await this.repo.updateRefundedAmount(payment.id, refundedTotal);
-    await this.repo.updateStatus(
-      payment.id,
-      isFullRefund ? 'refunded' : 'partially_refunded'
-    );
+    await this.repo.updateStatus(payment.id, isFullRefund ? 'refunded' : 'partially_refunded');
 
     this.eventBus.emit(EventTypes.PAYMENT_REFUNDED, {
       paymentId: payment.id,
@@ -239,10 +235,7 @@ export class PaymentService {
       refundId: result.providerRefundId,
     });
 
-    logger.info(
-      { paymentId: payment.id, refundAmount: result.amount },
-      'Payment refunded'
-    );
+    logger.info({ paymentId: payment.id, refundAmount: result.amount }, 'Payment refunded');
 
     return (await this.repo.findById(paymentId))!;
   }
@@ -255,7 +248,7 @@ export class PaymentService {
       dateFrom?: string;
       dateTo?: string;
     },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<PaginatedResult<Payment>> {
     return this.repo.listAll(filters, pagination);
   }

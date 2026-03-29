@@ -26,78 +26,30 @@ router.use(authenticateAdmin);
 router.use(authorize('super_admin', 'admin', 'editor'));
 
 // --- Promotions ---
-router.get(
-  '/',
-  validate(adminListPromotionsSchema),
-  asyncHandler(ctrl.listPromotions)
-);
+router.get('/', validate(adminListPromotionsSchema), asyncHandler(ctrl.listPromotions));
 
-router.post(
-  '/',
-  validate(createPromotionSchema),
-  asyncHandler(ctrl.createPromotion)
-);
+router.post('/', validate(createPromotionSchema), asyncHandler(ctrl.createPromotion));
 
-router.get(
-  '/:id',
-  validate(promotionIdSchema),
-  asyncHandler(ctrl.getPromotionById)
-);
+router.get('/:id', validate(promotionIdSchema), asyncHandler(ctrl.getPromotionById));
 
-router.patch(
-  '/:id',
-  validate(updatePromotionSchema),
-  asyncHandler(ctrl.updatePromotion)
-);
+router.patch('/:id', validate(updatePromotionSchema), asyncHandler(ctrl.updatePromotion));
 
-router.delete(
-  '/:id',
-  validate(promotionIdSchema),
-  asyncHandler(ctrl.deletePromotion)
-);
+router.delete('/:id', validate(promotionIdSchema), asyncHandler(ctrl.deletePromotion));
 
 // --- Rules ---
-router.get(
-  '/:id/rules',
-  validate(promotionIdSchema),
-  asyncHandler(ctrl.getRules)
-);
+router.get('/:id/rules', validate(promotionIdSchema), asyncHandler(ctrl.getRules));
 
-router.post(
-  '/:id/rules',
-  validate(createRuleSchema),
-  asyncHandler(ctrl.createRule)
-);
+router.post('/:id/rules', validate(createRuleSchema), asyncHandler(ctrl.createRule));
 
-router.delete(
-  '/:id/rules/:ruleId',
-  validate(deleteRuleSchema),
-  asyncHandler(ctrl.deleteRule)
-);
+router.delete('/:id/rules/:ruleId', validate(deleteRuleSchema), asyncHandler(ctrl.deleteRule));
 
 // --- Coupons ---
-router.get(
-  '/coupons',
-  validate(couponListSchema),
-  asyncHandler(ctrl.listCoupons)
-);
+router.get('/coupons', validate(couponListSchema), asyncHandler(ctrl.listCoupons));
 
-router.post(
-  '/coupons',
-  validate(createCouponSchema),
-  asyncHandler(ctrl.createCoupon)
-);
+router.post('/coupons', validate(createCouponSchema), asyncHandler(ctrl.createCoupon));
 
-router.patch(
-  '/coupons/:id',
-  validate(updateCouponSchema),
-  asyncHandler(ctrl.updateCoupon)
-);
+router.patch('/coupons/:id', validate(updateCouponSchema), asyncHandler(ctrl.updateCoupon));
 
-router.delete(
-  '/coupons/:id',
-  validate(couponIdSchema),
-  asyncHandler(ctrl.deleteCoupon)
-);
+router.delete('/coupons/:id', validate(couponIdSchema), asyncHandler(ctrl.deleteCoupon));
 
 export { router as promotionAdminRoutes };

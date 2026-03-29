@@ -1,9 +1,15 @@
 import { injectable, inject } from 'tsyringe';
-import { Pool } from 'pg';
+import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
-import { UUID, PaginationParams } from '../../shared/types/common';
-import { Promotion, PromotionRule, Coupon, CouponUsage } from './promotion.model';
-import { CreatePromotionInput, UpdatePromotionInput, CreateRuleInput, CreateCouponInput, UpdateCouponInput } from './promotion.validation';
+import type { UUID, PaginationParams } from '../../shared/types/common';
+import type { Promotion, PromotionRule, Coupon, CouponUsage } from './promotion.model';
+import type {
+  CreatePromotionInput,
+  UpdatePromotionInput,
+  CreateRuleInput,
+  CreateCouponInput,
+  UpdateCouponInput,
+} from './promotion.validation';
 import { getOffset } from '../../shared/utils/pagination';
 
 @injectable()
@@ -16,7 +22,7 @@ export class PromotionRepository {
 
   async findAll(
     filters: { is_active?: boolean; type?: string; q?: string },
-    pagination: PaginationParams
+    pagination: PaginationParams,
   ): Promise<{ data: Promotion[]; total: number }> {
     const conditions: string[] = [];
     const values: unknown[] = [];
@@ -38,27 +44,21 @@ export class PromotionRepository {
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
     const offset = getOffset(pagination);
 
-    const countResult = await this.pool.query(
-      `SELECT COUNT(*) FROM promotions ${where}`,
-      values
-    );
+    const countResult = await this.pool.query(`SELECT COUNT(*) FROM promotions ${where}`, values);
     const total = parseInt(countResult.rows[0].count, 10);
 
     const { rows } = await this.pool.query<Promotion>(
       `SELECT * FROM promotions ${where}
        ORDER BY created_at DESC
        LIMIT $${idx++} OFFSET $${idx++}`,
-      [...values, pagination.limit, offset]
+      [...values, pagination.limit, offset],
     );
 
     return { data: rows, total };
   }
 
   async findById(id: UUID): Promise<Promotion | null> {
-    const { rows } = await this.pool.query<Promotion>(
-      'SELECT * FROM promotions WHERE id = $1',
-      [id]
-    );
+    const { rows } = await this.pool.query<Promotion>('SELECT * FROM promotions WHERE id = $1', [id]);
     return rows[0] || null;
   }
 
@@ -68,7 +68,7 @@ export class PromotionRepository {
        WHERE is_active = true
          AND starts_at <= NOW()
          AND (ends_at IS NULL OR ends_at >= NOW())
-       ORDER BY created_at DESC`
+       ORDER BY created_at DESC`,
     );
     return rows;
   }
@@ -90,7 +90,7 @@ export class PromotionRepository {
         data.min_purchase_amount || null,
         data.max_discount_amount || null,
         data.usage_limit || null,
-      ]
+      ],
     );
     return rows[0];
   }
@@ -101,8 +101,17 @@ export class PromotionRepository {
     let idx = 1;
 
     const updatable = [
-      'name', 'description', 'type', 'target', 'value', 'is_active',
-      'starts_at', 'ends_at', 'min_purchase_amount', 'max_discount_amount', 'usage_limit',
+      'name',
+      'description',
+      'type',
+      'target',
+      'value',
+      'is_active',
+      'starts_at',
+      'ends_at',
+      'min_purchase_amount',
+      'max_discount_amount',
+      'usage_limit',
     ] as const;
 
     for (const field of updatable) {
@@ -119,16 +128,13 @@ export class PromotionRepository {
 
     const { rows } = await this.pool.query<Promotion>(
       `UPDATE promotions SET ${fields.join(', ')} WHERE id = $${idx} RETURNING *`,
-      values
+      values,
     );
     return rows[0] || null;
   }
 
   async delete(id: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      'DELETE FROM promotions WHERE id = $1',
-      [id]
-    );
+    const result = await this.pool.query('DELETE FROM promotions WHERE id = $1', [id]);
     return (result.rowCount ?? 0) > 0;
   }
 
@@ -139,7 +145,7 @@ export class PromotionRepository {
   async findRulesByPromotionId(promotionId: UUID): Promise<PromotionRule[]> {
     const { rows } = await this.pool.query<PromotionRule>(
       'SELECT * FROM promotion_rules WHERE promotion_id = $1 ORDER BY created_at ASC',
-      [promotionId]
+      [promotionId],
     );
     return rows;
   }
@@ -149,16 +155,13 @@ export class PromotionRepository {
       `INSERT INTO promotion_rules (promotion_id, rule_type, field, operator, value)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING *`,
-      [promotionId, data.rule_type, data.field, data.operator, data.value]
+      [promotionId, data.rule_type, data.field, data.operator, data.value],
     );
     return rows[0];
   }
 
   async deleteRule(ruleId: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      'DELETE FROM promotion_rules WHERE id = $1',
-      [ruleId]
-    );
+    const result = await this.pool.query('DELETE FROM promotion_rules WHERE id = $1', [ruleId]);
     return (result.rowCount ?? 0) > 0;
   }
 
@@ -174,25 +177,19 @@ export class PromotionRepository {
 
     const { rows } = await this.pool.query<Coupon>(
       `SELECT * FROM coupons ORDER BY created_at DESC LIMIT $1 OFFSET $2`,
-      [pagination.limit, offset]
+      [pagination.limit, offset],
     );
 
     return { data: rows, total };
   }
 
   async findCouponByCode(code: string): Promise<Coupon | null> {
-    const { rows } = await this.pool.query<Coupon>(
-      'SELECT * FROM coupons WHERE code = $1',
-      [code.toUpperCase()]
-    );
+    const { rows } = await this.pool.query<Coupon>('SELECT * FROM coupons WHERE code = $1', [code.toUpperCase()]);
     return rows[0] || null;
   }
 
   async findCouponById(id: UUID): Promise<Coupon | null> {
-    const { rows } = await this.pool.query<Coupon>(
-      'SELECT * FROM coupons WHERE id = $1',
-      [id]
-    );
+    const { rows } = await this.pool.query<Coupon>('SELECT * FROM coupons WHERE id = $1', [id]);
     return rows[0] || null;
   }
 
@@ -208,7 +205,7 @@ export class PromotionRepository {
         data.max_uses_per_customer || null,
         data.is_active,
         data.expires_at || null,
-      ]
+      ],
     );
     return rows[0];
   }
@@ -234,16 +231,13 @@ export class PromotionRepository {
 
     const { rows } = await this.pool.query<Coupon>(
       `UPDATE coupons SET ${fields.join(', ')} WHERE id = $${idx} RETURNING *`,
-      values
+      values,
     );
     return rows[0] || null;
   }
 
   async deleteCoupon(id: UUID): Promise<boolean> {
-    const result = await this.pool.query(
-      'DELETE FROM coupons WHERE id = $1',
-      [id]
-    );
+    const result = await this.pool.query('DELETE FROM coupons WHERE id = $1', [id]);
     return (result.rowCount ?? 0) > 0;
   }
 
@@ -254,7 +248,7 @@ export class PromotionRepository {
   async findUsageByCustomerAndCoupon(customerId: UUID, couponId: UUID): Promise<CouponUsage[]> {
     const { rows } = await this.pool.query<CouponUsage>(
       'SELECT * FROM coupon_usage WHERE customer_id = $1 AND coupon_id = $2',
-      [customerId, couponId]
+      [customerId, couponId],
     );
     return rows;
   }
@@ -262,7 +256,7 @@ export class PromotionRepository {
   async countUsageByCustomer(customerId: UUID, couponId: UUID): Promise<number> {
     const { rows } = await this.pool.query(
       'SELECT COUNT(*) FROM coupon_usage WHERE customer_id = $1 AND coupon_id = $2',
-      [customerId, couponId]
+      [customerId, couponId],
     );
     return parseInt(rows[0].count, 10);
   }
@@ -272,15 +266,12 @@ export class PromotionRepository {
       `INSERT INTO coupon_usage (coupon_id, customer_id, order_id)
        VALUES ($1, $2, $3)
        RETURNING *`,
-      [data.coupon_id, data.customer_id, data.order_id || null]
+      [data.coupon_id, data.customer_id, data.order_id || null],
     );
     return rows[0];
   }
 
   async incrementCouponUsage(couponId: UUID): Promise<void> {
-    await this.pool.query(
-      'UPDATE coupons SET current_uses = current_uses + 1 WHERE id = $1',
-      [couponId]
-    );
+    await this.pool.query('UPDATE coupons SET current_uses = current_uses + 1 WHERE id = $1', [couponId]);
   }
 }

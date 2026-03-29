@@ -1,5 +1,5 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { ReviewService } from './review.service';
 import { sendSuccess, sendCreated, sendNoContent, sendPaginated } from '../../shared/utils/response';
 import { parsePagination, buildPaginatedResult } from '../../shared/utils/pagination';
@@ -14,11 +14,7 @@ export class ReviewController {
   };
 
   update = async (req: Request, res: Response): Promise<void> => {
-    const review = await this.service.update(
-      req.params.id as string,
-      req.customer!.id,
-      req.body
-    );
+    const review = await this.service.update(req.params.id as string, req.customer!.id, req.body);
     sendSuccess(res, review);
   };
 
@@ -29,10 +25,7 @@ export class ReviewController {
 
   getByProduct = async (req: Request, res: Response): Promise<void> => {
     const pagination = parsePagination(req.query);
-    const { data, total } = await this.service.getByProduct(
-      req.params.productId as string,
-      pagination
-    );
+    const { data, total } = await this.service.getByProduct(req.params.productId as string, pagination);
     sendPaginated(res, buildPaginatedResult(data, total, pagination));
   };
 
@@ -53,11 +46,7 @@ export class ReviewController {
   };
 
   moderate = async (req: Request, res: Response): Promise<void> => {
-    const review = await this.service.moderate(
-      req.params.id as string,
-      req.body.status,
-      req.admin?.id
-    );
+    const review = await this.service.moderate(req.params.id as string, req.body.status, req.admin?.id);
     sendSuccess(res, review);
   };
 

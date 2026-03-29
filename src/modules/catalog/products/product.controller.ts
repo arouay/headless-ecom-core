@@ -1,9 +1,9 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { ProductService } from './product.service';
 import { sendSuccess, sendCreated, sendNoContent, sendPaginated } from '../../../shared/utils/response';
 import { parsePagination, buildPaginatedResult } from '../../../shared/utils/pagination';
-import { ProductSearchParams } from './product.model';
+import type { ProductSearchParams } from './product.model';
 
 @injectable()
 export class ProductController {
@@ -48,9 +48,7 @@ export class ProductController {
       category: req.query.category as string | undefined,
       brand: req.query.brand as string | undefined,
       status: req.query.status as 'draft' | 'active' | 'archived' | undefined,
-      is_featured: req.query.is_featured !== undefined
-        ? req.query.is_featured === 'true'
-        : undefined,
+      is_featured: req.query.is_featured !== undefined ? req.query.is_featured === 'true' : undefined,
       min_price: req.query.min_price ? parseFloat(req.query.min_price as string) : undefined,
       max_price: req.query.max_price ? parseFloat(req.query.max_price as string) : undefined,
       sort: req.query.sort as string | undefined,
@@ -87,11 +85,7 @@ export class ProductController {
   };
 
   updateVariant = async (req: Request, res: Response): Promise<void> => {
-    const variant = await this.service.updateVariant(
-      req.params.id as string,
-      req.params.variantId as string,
-      req.body
-    );
+    const variant = await this.service.updateVariant(req.params.id as string, req.params.variantId as string, req.body);
     sendSuccess(res, variant);
   };
 

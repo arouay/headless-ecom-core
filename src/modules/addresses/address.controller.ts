@@ -1,5 +1,5 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { AddressService } from './address.service';
 import { sendSuccess, sendCreated, sendNoContent } from '../../shared/utils/response';
 
@@ -18,11 +18,7 @@ export class AddressController {
   };
 
   update = async (req: Request, res: Response): Promise<void> => {
-    const address = await this.service.update(
-      req.params.id as string,
-      req.customer!.id,
-      req.body
-    );
+    const address = await this.service.update(req.params.id as string, req.customer!.id, req.body);
     sendSuccess(res, address);
   };
 

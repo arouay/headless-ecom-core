@@ -19,34 +19,14 @@ router.use(authenticateCustomer);
 
 router.get('/', asyncHandler(ctrl.list));
 
-router.post(
-  '/',
-  validate(createWishlistSchema),
-  asyncHandler(ctrl.create)
-);
+router.post('/', validate(createWishlistSchema), asyncHandler(ctrl.create));
 
-router.get(
-  '/:id',
-  validate(wishlistIdParamSchema),
-  asyncHandler(ctrl.getById)
-);
+router.get('/:id', validate(wishlistIdParamSchema), asyncHandler(ctrl.getById));
 
-router.delete(
-  '/:id',
-  validate(wishlistIdParamSchema),
-  asyncHandler(ctrl.delete)
-);
+router.delete('/:id', validate(wishlistIdParamSchema), asyncHandler(ctrl.delete));
 
-router.post(
-  '/:id/items',
-  validate(addWishlistItemSchema),
-  asyncHandler(ctrl.addItem)
-);
+router.post('/:id/items', validate(addWishlistItemSchema), asyncHandler(ctrl.addItem));
 
-router.delete(
-  '/:id/items/:itemId',
-  validate(removeWishlistItemSchema),
-  asyncHandler(ctrl.removeItem)
-);
+router.delete('/:id/items/:itemId', validate(removeWishlistItemSchema), asyncHandler(ctrl.removeItem));
 
 export { router as wishlistRoutes };

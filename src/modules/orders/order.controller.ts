@@ -1,7 +1,7 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { OrderService } from './order.service';
-import { OrderStatus } from './order.model';
+import type { OrderStatus } from './order.model';
 import { sendSuccess, sendPaginated } from '../../shared/utils/response';
 import { parsePagination } from '../../shared/utils/pagination';
 import { UnauthorizedError } from '../../shared/errors/AppError';
@@ -63,12 +63,7 @@ export class OrderController {
     const id = req.params.id as string;
     const { status, note } = req.body;
     const changedBy = req.admin?.id;
-    const order = await this.service.updateStatus(
-      id,
-      status as OrderStatus,
-      changedBy,
-      note
-    );
+    const order = await this.service.updateStatus(id, status as OrderStatus, changedBy, note);
     sendSuccess(res, order);
   }
 

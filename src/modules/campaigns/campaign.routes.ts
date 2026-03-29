@@ -13,10 +13,6 @@ const router = Router();
 router.get('/', asyncHandler(ctrl.getActiveCampaigns));
 
 // GET /:slug — campaign detail with products
-router.get(
-  '/:slug',
-  validate(campaignSlugSchema),
-  asyncHandler(ctrl.getCampaignBySlug)
-);
+router.get('/:slug', validate(campaignSlugSchema), asyncHandler(ctrl.getCampaignBySlug));
 
 export { router as campaignStorefrontRoutes };

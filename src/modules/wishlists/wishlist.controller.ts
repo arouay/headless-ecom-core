@@ -1,5 +1,5 @@
 import { injectable, inject } from 'tsyringe';
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import { WishlistService } from './wishlist.service';
 import { sendSuccess, sendCreated, sendNoContent } from '../../shared/utils/response';
 
@@ -32,17 +32,13 @@ export class WishlistController {
       req.params.id as string,
       req.customer!.id,
       req.body.product_id,
-      req.body.variant_id
+      req.body.variant_id,
     );
     sendCreated(res, item);
   };
 
   removeItem = async (req: Request, res: Response): Promise<void> => {
-    await this.service.removeItem(
-      req.params.id as string,
-      req.customer!.id,
-      req.params.itemId as string
-    );
+    await this.service.removeItem(req.params.id as string, req.customer!.id, req.params.itemId as string);
     sendNoContent(res);
   };
 }
