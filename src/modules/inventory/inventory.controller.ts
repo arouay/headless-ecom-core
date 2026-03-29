@@ -28,6 +28,11 @@ export class InventoryController {
 
   // --- Items ---
 
+  async createItem(req: Request, res: Response): Promise<void> {
+    const item = await this.service.createItem(req.body);
+    sendCreated(res, item);
+  }
+
   async listItems(req: Request, res: Response): Promise<void> {
     const pagination = parsePagination(req.query);
     const filters = {

@@ -16,6 +16,11 @@ export interface InventoryItem extends Timestamps {
   quantity: number;
   reserved: number;
   low_stock_threshold: number;
+  // Joined fields (populated in list/detail queries)
+  variant_sku?: string;
+  variant_name?: string;
+  product_name?: string;
+  location_name?: string;
 }
 
 export interface StockAdjustment extends Timestamps {

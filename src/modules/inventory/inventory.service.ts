@@ -61,6 +61,18 @@ export class InventoryService {
 
   // --- Items ---
 
+  async createItem(data: {
+    variant_id: UUID;
+    location_id: UUID;
+    quantity: number;
+    reserved?: number;
+    low_stock_threshold?: number;
+  }): Promise<InventoryItem> {
+    const item = await this.repo.createItem(data);
+    logger.info({ itemId: item.id, variantId: item.variant_id, locationId: item.location_id }, 'Inventory item created');
+    return item;
+  }
+
   async listItems(
     filters: {
       variantId?: UUID;

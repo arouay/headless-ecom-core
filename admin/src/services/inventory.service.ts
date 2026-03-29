@@ -1,6 +1,6 @@
 import api from '@/lib/axios';
 import type { ApiResponse, PaginatedResponse } from '@/types/api';
-import type { InventoryLocation, InventoryItem, CreateLocationInput, UpdateLocationInput, AdjustStockInput, InventorySearchParams } from '@/types/inventory';
+import type { InventoryLocation, InventoryItem, CreateLocationInput, UpdateLocationInput, CreateItemInput, AdjustStockInput, InventorySearchParams } from '@/types/inventory';
 
 export const inventoryService = {
   listLocations: () =>
@@ -11,6 +11,9 @@ export const inventoryService = {
 
   updateLocation: (id: string, data: UpdateLocationInput) =>
     api.patch<ApiResponse<InventoryLocation>>(`/inventory/locations/${id}`, data).then((r) => r.data.data),
+
+  createItem: (data: CreateItemInput) =>
+    api.post<ApiResponse<InventoryItem>>('/inventory/items', data).then((r) => r.data.data),
 
   listItems: (params?: InventorySearchParams) =>
     api.get<PaginatedResponse<InventoryItem>>('/inventory/items', { params }).then((r) => r.data),

@@ -111,29 +111,38 @@ export class InventoryRepository {
     let paramIndex = 1;
 
     if (filters.variantId) {
-      conditions.push(`variant_id = $${paramIndex++}`);
+      conditions.push(`ii.variant_id = $${paramIndex++}`);
       params.push(filters.variantId);
     }
     if (filters.locationId) {
-      conditions.push(`location_id = $${paramIndex++}`);
+      conditions.push(`ii.location_id = $${paramIndex++}`);
       params.push(filters.locationId);
     }
     if (filters.lowStock) {
-      conditions.push(`quantity <= low_stock_threshold`);
+      conditions.push(`ii.quantity <= ii.low_stock_threshold`);
     }
 
     const whereClause =
       conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const { rows: countRows } = await this.pool.query(
-      `SELECT COUNT(*) AS total FROM inventory_items ${whereClause}`,
+      `SELECT COUNT(*) AS total FROM inventory_items ii ${whereClause}`,
       params
     );
     const total = parseInt(countRows[0].total, 10);
 
     const { rows } = await this.pool.query<InventoryItem>(
-      `SELECT * FROM inventory_items ${whereClause}
-       ORDER BY created_at DESC
+      `SELECT ii.*,
+              pv.sku AS variant_sku,
+              pv.name AS variant_name,
+              p.name AS product_name,
+              il.name AS location_name
+       FROM inventory_items ii
+       LEFT JOIN product_variants pv ON pv.id = ii.variant_id
+       LEFT JOIN products p ON p.id = pv.product_id
+       LEFT JOIN inventory_locations il ON il.id = ii.location_id
+       ${whereClause}
+       ORDER BY ii.created_at DESC
        LIMIT $${paramIndex++} OFFSET $${paramIndex++}`,
       [...params, pagination.limit, offset]
     );

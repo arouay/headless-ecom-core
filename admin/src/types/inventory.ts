@@ -30,6 +30,13 @@ export interface CreateLocationInput {
 
 export interface UpdateLocationInput extends Partial<CreateLocationInput> {}
 
+export interface CreateItemInput {
+  variant_id: string;
+  location_id: string;
+  quantity: number;
+  low_stock_threshold?: number;
+}
+
 export interface AdjustStockInput {
   adjustment: number;
   reason?: string;

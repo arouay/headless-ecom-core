@@ -7,6 +7,7 @@ import { validate } from '../../shared/middleware/validate';
 import {
   createLocationSchema,
   updateLocationSchema,
+  createItemSchema,
   listItemsSchema,
   updateItemSchema,
   adjustStockSchema,
@@ -40,6 +41,13 @@ router.patch(
 );
 
 // --- Items ---
+
+// POST /items — create item (assign variant to location)
+router.post(
+  '/items',
+  validate(createItemSchema),
+  asyncHandler((req, res) => ctrl.createItem(req, res))
+);
 
 // GET /items — list items with filters
 router.get(

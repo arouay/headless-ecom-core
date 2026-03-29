@@ -25,6 +25,16 @@ export const updateLocationSchema = z.object({
 });
 
 // --- Items ---
+export const createItemSchema = z.object({
+  body: z.object({
+    variant_id: z.string().uuid(),
+    location_id: z.string().uuid(),
+    quantity: z.number().int().min(0).default(0),
+    reserved: z.number().int().min(0).optional(),
+    low_stock_threshold: z.number().int().min(0).optional(),
+  }),
+});
+
 export const listItemsSchema = z.object({
   query: z.object({
     page: z.string().optional(),
