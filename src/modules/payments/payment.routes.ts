@@ -6,19 +6,20 @@ import { authenticateCustomer } from '../../shared/middleware/authenticate';
 import { validate } from '../../shared/middleware/validate';
 import { createIntentSchema } from './payment.validation';
 
-const ctrl = container.resolve(PaymentController);
 const router = Router();
+
+const ctrl = () => container.resolve(PaymentController);
 
 // POST /stripe/webhook — Stripe webhook (no auth, raw body)
 router.post(
   '/stripe/webhook',
-  asyncHandler((req, res) => ctrl.handleStripeWebhook(req, res)),
+  asyncHandler((req, res) => ctrl().handleStripeWebhook(req, res)),
 );
 
 // POST /paypal/webhook — PayPal webhook (no auth)
 router.post(
   '/paypal/webhook',
-  asyncHandler((req, res) => ctrl.handlePayPalWebhook(req, res)),
+  asyncHandler((req, res) => ctrl().handlePayPalWebhook(req, res)),
 );
 
 // POST /:orderId/intent — Create payment intent (authenticated customer)
@@ -26,7 +27,7 @@ router.post(
   '/:orderId/intent',
   authenticateCustomer,
   validate(createIntentSchema),
-  asyncHandler((req, res) => ctrl.createIntent(req, res)),
+  asyncHandler((req, res) => ctrl().createIntent(req, res)),
 );
 
 export { router as paymentWebhookRoutes };
