@@ -38,7 +38,7 @@ export interface CreateItemInput {
 }
 
 export interface AdjustStockInput {
-  adjustment: number;
+  delta: number;
   reason?: string;
 }
 

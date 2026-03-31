@@ -290,7 +290,7 @@ function StockTab() {
   const onAdjustSubmit = (values: AdjustStockForm) => {
     if (!adjustTarget) return;
     adjustStock.mutate(
-      { id: adjustTarget.id, data: { adjustment: values.adjustment, reason: values.reason || undefined } },
+      { id: adjustTarget.id, data: { delta: values.adjustment, reason: values.reason || undefined } },
       { onSuccess: () => setAdjustTarget(null) },
     );
   };
