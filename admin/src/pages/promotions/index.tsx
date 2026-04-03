@@ -48,7 +48,7 @@ const formatMAD = (amount: number) =>
 const promotionSchema = z.object({
   name: z.string().min(1, 'Name is required'),
   description: z.string().optional(),
-  discount_type: z.enum(['percentage', 'fixed_amount']),
+  discount_type: z.enum(['percentage_off', 'fixed_amount_off']),
   discount_value: z.coerce.number().min(0),
   max_discount_amount: z.coerce.number().optional(),
   is_active: z.boolean(),
@@ -112,12 +112,12 @@ function PromotionsTab() {
 
   const form = useForm<PromotionForm>({
     resolver: zodResolver(promotionSchema) as any,
-    defaultValues: { name: '', description: '', discount_type: 'percentage', discount_value: 0, max_discount_amount: undefined, is_active: true, starts_at: '', ends_at: '' },
+    defaultValues: { name: '', description: '', discount_type: 'percentage_off', discount_value: 0, max_discount_amount: undefined, is_active: true, starts_at: '', ends_at: '' },
   });
 
   const openCreate = () => {
     setEditTarget(null);
-    form.reset({ name: '', description: '', discount_type: 'percentage', discount_value: 0, max_discount_amount: undefined, is_active: true, starts_at: '', ends_at: '' });
+    form.reset({ name: '', description: '', discount_type: 'percentage_off', discount_value: 0, max_discount_amount: undefined, is_active: true, starts_at: '', ends_at: '' });
     setDialogOpen(true);
   };
 
@@ -161,11 +161,11 @@ function PromotionsTab() {
       { key: 'name', header: 'Name' },
       {
         key: 'discount_type', header: 'Type',
-        render: (item) => <Badge variant="outline" className="capitalize">{item.discount_type.replace(/_/g, ' ')}</Badge>,
+        render: (item) => <Badge variant="outline" className="capitalize">{item.discount_type?.replace(/_/g, ' ')}</Badge>,
       },
       {
         key: 'discount_value', header: 'Value',
-        render: (item) => item.discount_type === 'percentage' ? `${item.discount_value}%` : formatMAD(item.discount_value),
+        render: (item) => item.discount_type === 'percentage_off' ? `${item.discount_value}%` : formatMAD(item.discount_value),
       },
       {
         key: 'max_discount_amount', header: 'Max Discount',
@@ -252,8 +252,8 @@ function PromotionsTab() {
                     <Select value={field.value} onValueChange={field.onChange}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="percentage">Percentage</SelectItem>
-                        <SelectItem value="fixed_amount">Fixed Amount</SelectItem>
+                        <SelectItem value="percentage_off">Percentage</SelectItem>
+                        <SelectItem value="fixed_amount_off">Fixed Amount</SelectItem>
                       </SelectContent>
                     </Select>
                   )}

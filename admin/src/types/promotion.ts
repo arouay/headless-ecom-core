@@ -2,7 +2,7 @@ export interface Promotion {
   id: string;
   name: string;
   description?: string;
-  discount_type: 'percentage' | 'fixed_amount';
+  discount_type: 'percentage_off' | 'fixed_amount_off';
   discount_value: number;
   max_discount_amount?: number;
   is_active: boolean;

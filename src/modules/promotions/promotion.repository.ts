@@ -81,9 +81,9 @@ export class PromotionRepository {
       [
         data.name,
         data.description || null,
-        data.type,
+        data.discount_type,
         data.target,
-        data.value,
+        data.discount_value,
         data.is_active,
         data.starts_at,
         data.ends_at || null,
