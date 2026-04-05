@@ -169,18 +169,76 @@ export class CategoryRepository {
     );
     const total = parseInt(countResult.rows[0].count, 10);
 
-    const { rows } = await this.pool.query(
-      `SELECT p.*, b.name AS brand_name, b.slug AS brand_slug
+    const { rows: products } = await this.pool.query(
+      `SELECT p.*
        FROM products p
        INNER JOIN product_categories pc ON p.id = pc.product_id
-       LEFT JOIN brands b ON p.brand_id = b.id
        WHERE pc.category_id = $1 AND p.status = 'active'
        ORDER BY p.created_at DESC
        LIMIT $2 OFFSET $3`,
       [categoryId, params.limit, offset],
     );
 
-    return { data: rows, total };
+    if (products.length === 0) return { data: [], total };
+
+    const ids = products.map((p: any) => p.id);
+    const brandIds = [...new Set(products.map((p: any) => p.brand_id).filter(Boolean))] as string[];
+
+    const [variants, images, categories, brands] = await Promise.all([
+      this.pool.query(
+        `SELECT * FROM product_variants WHERE product_id = ANY($1) ORDER BY sort_order ASC, name ASC`,
+        [ids],
+      ),
+      this.pool.query(
+        `SELECT * FROM product_images WHERE product_id = ANY($1) ORDER BY sort_order ASC`,
+        [ids],
+      ),
+      this.pool.query(
+        `SELECT pc.product_id, c.id, c.name, c.slug FROM categories c
+         INNER JOIN product_categories pc ON c.id = pc.category_id
+         WHERE pc.product_id = ANY($1) ORDER BY c.name ASC`,
+        [ids],
+      ),
+      brandIds.length > 0
+        ? this.pool.query(`SELECT id, name, slug FROM brands WHERE id = ANY($1)`, [brandIds])
+        : Promise.resolve({ rows: [] }),
+    ]);
+
+    const variantsByProduct = new Map<string, any[]>();
+    for (const v of variants.rows) {
+      const arr = variantsByProduct.get(v.product_id) ?? [];
+      arr.push(v);
+      variantsByProduct.set(v.product_id, arr);
+    }
+
+    const imagesByProduct = new Map<string, any[]>();
+    for (const img of images.rows) {
+      const arr = imagesByProduct.get(img.product_id) ?? [];
+      arr.push(img);
+      imagesByProduct.set(img.product_id, arr);
+    }
+
+    const categoriesByProduct = new Map<string, any[]>();
+    for (const row of categories.rows) {
+      const arr = categoriesByProduct.get(row.product_id) ?? [];
+      arr.push({ id: row.id, name: row.name, slug: row.slug });
+      categoriesByProduct.set(row.product_id, arr);
+    }
+
+    const brandsById = new Map<string, any>();
+    for (const b of brands.rows) {
+      brandsById.set(b.id, b);
+    }
+
+    const enriched = products.map((p: any) => ({
+      ...p,
+      variants: variantsByProduct.get(p.id) ?? [],
+      images: imagesByProduct.get(p.id) ?? [],
+      categories: categoriesByProduct.get(p.id) ?? [],
+      brand: p.brand_id ? brandsById.get(p.brand_id) ?? null : null,
+    }));
+
+    return { data: enriched, total };
   }
 
   private buildTree(flatCategories: Category[]): CategoryTree[] {
