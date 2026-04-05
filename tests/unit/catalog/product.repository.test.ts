@@ -42,15 +42,19 @@ describe('ProductRepository', () => {
     it('should return paginated results with default filters', async () => {
       mockQuerySequence(pool,
         { rows: [{ count: '2' }] },
-        { rows: [sampleProduct, { ...sampleProduct, id: 'prod-2' }] }
+        { rows: [sampleProduct, { ...sampleProduct, id: 'prod-2' }] },
+        // enrichProducts: variants, images, categories (no brands since brand_id is null)
+        { rows: [] },
+        { rows: [] },
+        { rows: [] },
       );
 
       const result = await repo.search({ page: 1, limit: 20 });
 
       expect(result.total).toBe(2);
       expect(result.data).toHaveLength(2);
-      // First query is the count with active status condition
-      expect(pool.query).toHaveBeenCalledTimes(2);
+      // count + data + enrichProducts (variants, images, categories)
+      expect(pool.query).toHaveBeenCalledTimes(5);
     });
 
     it('should build query with text search filter', async () => {
