@@ -29,13 +29,20 @@ export interface DashboardStats {
   total_customers: number;
   total_products: number;
   recent_orders: DashboardRecentOrder[];
+  revenue_by_day: RevenueDataPoint[];
 }
 
 export interface DashboardRecentOrder {
   id: UUID;
   order_number: string;
   customer_email: string;
-  subtotal: number;
+  grand_total: number;
   status: string;
-  created_at: Date;
+  placed_at: Date;
+}
+
+export interface RevenueDataPoint {
+  date: string;
+  revenue: number;
+  orders: number;
 }

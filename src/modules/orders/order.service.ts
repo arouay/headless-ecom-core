@@ -1,5 +1,4 @@
 import { injectable, inject } from 'tsyringe';
-import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
 import { OrderRepository } from './order.repository';
 import type { EventBus } from '../../shared/events/eventBus';
@@ -21,7 +20,6 @@ const VALID_TRANSITIONS: Record<string, OrderStatus[]> = {
 export class OrderService {
   constructor(
     @inject(OrderRepository) private repo: OrderRepository,
-    @inject(DI_TOKENS.Pool) private pool: Pool,
     @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
@@ -78,7 +76,6 @@ export class OrderService {
     await this.repo.updateStatus(orderId, newStatus);
     await this.repo.addStatusHistory(orderId, currentStatus, newStatus, changedBy, note);
 
-    // Emit status-specific events
     const eventMap: Partial<Record<OrderStatus, string>> = {
       [OrderStatus.CONFIRMED]: EventTypes.ORDER_CONFIRMED,
       [OrderStatus.SHIPPED]: EventTypes.ORDER_SHIPPED,
@@ -120,30 +117,11 @@ export class OrderService {
       );
     }
 
-    // Release reserved inventory
-    const client = await this.pool.connect();
-    try {
-      await client.query('BEGIN');
-
-      await client.query(`UPDATE orders SET status = 'cancelled', updated_at = NOW() WHERE id = $1`, [orderId]);
-
-      // Release inventory for each item
-      for (const item of order.items) {
-        await client.query(
-          `UPDATE inventory_items
-           SET reserved = GREATEST(reserved - $2, 0), updated_at = NOW()
-           WHERE variant_id = $1`,
-          [item.variant_id, item.quantity],
-        );
-      }
-
-      await client.query('COMMIT');
-    } catch (err) {
-      await client.query('ROLLBACK');
-      throw err;
-    } finally {
-      client.release();
-    }
+    // Cancel order and release inventory in a single transaction
+    await this.repo.cancelOrderWithInventoryRelease(
+      orderId,
+      order.items.map((item) => ({ variant_id: item.variant_id, quantity: item.quantity })),
+    );
 
     await this.repo.addStatusHistory(
       orderId,
@@ -179,14 +157,7 @@ export class OrderService {
     }
 
     // Create refund payment record
-    await this.pool.query(
-      `INSERT INTO payments (order_id, provider, status, amount, currency)
-       SELECT provider, provider, 'refunded', $2, currency
-       FROM payments
-       WHERE order_id = $1
-       LIMIT 1`,
-      [orderId, -refundAmount],
-    );
+    await this.repo.insertRefundPaymentRecord(orderId, refundAmount);
 
     // Update order status to refunded
     const currentStatus = order.status as OrderStatus;
@@ -205,14 +176,9 @@ export class OrderService {
       currentStatus === OrderStatus.CONFIRMED ||
       currentStatus === OrderStatus.PROCESSING
     ) {
-      for (const item of order.items) {
-        await this.pool.query(
-          `UPDATE inventory_items
-           SET reserved = GREATEST(reserved - $2, 0), updated_at = NOW()
-           WHERE variant_id = $1`,
-          [item.variant_id, item.quantity],
-        );
-      }
+      await this.repo.releaseInventoryForItems(
+        order.items.map((item) => ({ variant_id: item.variant_id, quantity: item.quantity })),
+      );
     }
 
     this.eventBus.emit(EventTypes.PAYMENT_REFUNDED, {

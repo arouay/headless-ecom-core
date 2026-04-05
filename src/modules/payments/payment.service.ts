@@ -1,5 +1,4 @@
 import { injectable, inject } from 'tsyringe';
-import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
 import { PaymentRepository } from './payment.repository';
 import { StripeProvider } from './providers/stripe.provider';
@@ -20,7 +19,6 @@ export class PaymentService {
     @inject(PaymentRepository) private repo: PaymentRepository,
     @inject(StripeProvider) private stripeProvider: StripeProvider,
     @inject(PayPalProvider) private paypalProvider: PayPalProvider,
-    @inject(DI_TOKENS.Pool) private pool: Pool,
     @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {
     this.providers = new Map<string, IPaymentProvider>([
@@ -42,16 +40,11 @@ export class PaymentService {
     providerName?: PaymentProviderType,
     metadata?: Record<string, string>,
   ): Promise<{ payment: Payment; clientSecret?: string; approvalUrl?: string }> {
-    // Look up order
-    const { rows: orderRows } = await this.pool.query(`SELECT id, grand_total, status FROM orders WHERE id = $1`, [
-      orderId,
-    ]);
+    const order = await this.repo.findOrderById(orderId);
 
-    if (orderRows.length === 0) {
+    if (!order) {
       throw new NotFoundError('Order', orderId);
     }
-
-    const order = orderRows[0];
 
     if (order.status !== 'pending') {
       throw new BadRequestError(`Cannot create payment intent for order with status '${order.status}'`);
@@ -161,15 +154,11 @@ export class PaymentService {
     await this.repo.updateStatus(payment.id, newStatus);
 
     if (orderStatus) {
-      await this.pool.query(`UPDATE orders SET status = $2, updated_at = NOW() WHERE id = $1`, [
+      await this.repo.updateOrderStatus(payment.order_id, orderStatus);
+      await this.repo.insertOrderStatusHistory(
         payment.order_id,
         orderStatus,
-      ]);
-
-      await this.pool.query(
-        `INSERT INTO order_status_history (order_id, from_status, to_status, note)
-         SELECT id, status, $2, $3 FROM orders WHERE id = $1`,
-        [payment.order_id, orderStatus, `Payment ${eventData.type} via ${providerName}`],
+        `Payment ${eventData.type} via ${providerName}`,
       );
     }
 

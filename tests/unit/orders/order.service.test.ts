@@ -2,18 +2,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { OrderService } from '../../../src/modules/orders/order.service';
 import { OrderRepository } from '../../../src/modules/orders/order.repository';
 import { OrderStatus } from '../../../src/modules/orders/order.model';
-import {
-  createMockPoolWithClient,
-  createMockEventBus,
-  mockClientQuerySequence,
-} from '../../helpers/mocks';
+import { createMockEventBus } from '../../helpers/mocks';
 import {
   NotFoundError,
   BadRequestError,
   ForbiddenError,
 } from '../../../src/shared/errors/AppError';
 import { EventTypes } from '../../../src/shared/events/eventTypes';
-import { Pool, PoolClient } from 'pg';
 import { EventBus } from '../../../src/shared/events/eventBus';
 
 // Mock logger
@@ -43,14 +38,16 @@ function createMockRepo(): OrderRepository {
     }),
     getStatusHistory: vi.fn(),
     countByStatus: vi.fn(),
+    getClient: vi.fn(),
+    cancelOrderWithInventoryRelease: vi.fn().mockResolvedValue(undefined),
+    releaseInventoryForItems: vi.fn().mockResolvedValue(undefined),
+    insertRefundPaymentRecord: vi.fn().mockResolvedValue(undefined),
   } as unknown as OrderRepository;
 }
 
 describe('OrderService', () => {
   let service: OrderService;
   let repo: ReturnType<typeof createMockRepo>;
-  let pool: Pool;
-  let client: PoolClient;
   let eventBus: EventBus;
 
   const sampleOrder = {
@@ -89,11 +86,8 @@ describe('OrderService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     repo = createMockRepo();
-    const mocks = createMockPoolWithClient();
-    pool = mocks.pool;
-    client = mocks.client;
     eventBus = createMockEventBus();
-    service = new OrderService(repo as any, pool, eventBus);
+    service = new OrderService(repo as any, eventBus);
   });
 
   describe('getById', () => {
@@ -194,26 +188,24 @@ describe('OrderService', () => {
         .mockResolvedValueOnce(sampleOrder) // first call in cancelOrder
         .mockResolvedValueOnce({ ...sampleOrder, status: OrderStatus.CANCELLED }); // getById after cancel
 
-      mockClientQuerySequence(
-        client,
-        // BEGIN
-        { rows: [] },
-        // UPDATE orders SET status = 'cancelled'
-        { rows: [] },
-        // UPDATE inventory_items (release for item 1)
-        { rows: [] },
-        // COMMIT
-        { rows: [] }
-      );
-
       const result = await service.cancelOrder('order-1', 'cust-1');
 
       expect(result.status).toBe(OrderStatus.CANCELLED);
+      expect(repo.cancelOrderWithInventoryRelease).toHaveBeenCalledWith(
+        'order-1',
+        [{ variant_id: 'var-1', quantity: 2 }],
+      );
+      expect(repo.addStatusHistory).toHaveBeenCalledWith(
+        'order-1',
+        OrderStatus.PENDING,
+        OrderStatus.CANCELLED,
+        'cust-1',
+        'Order cancelled',
+      );
       expect(eventBus.emit).toHaveBeenCalledWith(EventTypes.ORDER_CANCELLED, expect.objectContaining({
         orderId: 'order-1',
         toStatus: OrderStatus.CANCELLED,
       }));
-      expect(client.release).toHaveBeenCalled();
     });
 
     it('should cancel confirmed order', async () => {
@@ -222,17 +214,10 @@ describe('OrderService', () => {
         .mockResolvedValueOnce(confirmedOrder)
         .mockResolvedValueOnce({ ...confirmedOrder, status: OrderStatus.CANCELLED });
 
-      mockClientQuerySequence(
-        client,
-        { rows: [] }, // BEGIN
-        { rows: [] }, // UPDATE orders
-        { rows: [] }, // UPDATE inventory
-        { rows: [] }, // COMMIT
-      );
-
       const result = await service.cancelOrder('order-1');
 
       expect(result.status).toBe(OrderStatus.CANCELLED);
+      expect(repo.cancelOrderWithInventoryRelease).toHaveBeenCalled();
     });
 
     it('should throw BadRequestError for shipped order', async () => {

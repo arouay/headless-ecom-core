@@ -127,19 +127,30 @@ export class AdminRepository {
   }
 
   async getDashboardStats(): Promise<DashboardStats> {
-    const [ordersResult, revenueResult, customersResult, productsResult, recentOrdersResult] =
+    const [ordersResult, revenueResult, customersResult, productsResult, recentOrdersResult, revenueByDayResult] =
       await Promise.all([
         this.pool.query('SELECT COUNT(*) FROM orders'),
-        this.pool.query("SELECT COALESCE(SUM(subtotal), 0) AS revenue FROM orders WHERE status != 'cancelled'"),
+        this.pool.query("SELECT COALESCE(SUM(grand_total), 0) AS revenue FROM orders WHERE status != 'cancelled'"),
         this.pool.query('SELECT COUNT(*) FROM customers'),
         this.pool.query('SELECT COUNT(*) FROM products'),
         this.pool.query<DashboardRecentOrder>(
           `SELECT o.id, o.order_number, c.email AS customer_email,
-                  o.subtotal, o.status, o.created_at
+                  o.grand_total, o.status, o.placed_at
            FROM orders o
            LEFT JOIN customers c ON o.customer_id = c.id
-           ORDER BY o.created_at DESC
+           WHERE o.placed_at IS NOT NULL
+           ORDER BY o.placed_at DESC
            LIMIT 10`
+        ),
+        this.pool.query<{ date: string; revenue: string; orders: string }>(
+          `SELECT DATE(placed_at) AS date,
+                  COALESCE(SUM(grand_total), 0) AS revenue,
+                  COUNT(*) AS orders
+           FROM orders
+           WHERE status != 'cancelled'
+             AND placed_at >= NOW() - INTERVAL '30 days'
+           GROUP BY DATE(placed_at)
+           ORDER BY date ASC`
         ),
       ]);
 
@@ -149,6 +160,11 @@ export class AdminRepository {
       total_customers: parseInt(customersResult.rows[0].count, 10),
       total_products: parseInt(productsResult.rows[0].count, 10),
       recent_orders: recentOrdersResult.rows,
+      revenue_by_day: revenueByDayResult.rows.map((r) => ({
+        date: r.date,
+        revenue: parseFloat(r.revenue),
+        orders: parseInt(r.orders, 10),
+      })),
     };
   }
 }

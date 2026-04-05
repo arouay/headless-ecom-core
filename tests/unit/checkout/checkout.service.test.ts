@@ -1,15 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CheckoutService } from '../../../src/modules/checkout/checkout.service';
-import {
-  createMockPoolWithClient,
-  createMockEventBus,
-  mockQuerySequence,
-  mockClientQuerySequence,
-} from '../../helpers/mocks';
+import { CheckoutRepository } from '../../../src/modules/checkout/checkout.repository';
+import { createMockEventBus } from '../../helpers/mocks';
 import { NotFoundError, BadRequestError } from '../../../src/shared/errors/AppError';
 import { EventTypes } from '../../../src/shared/events/eventTypes';
-import { Pool, PoolClient } from 'pg';
 import { EventBus } from '../../../src/shared/events/eventBus';
+import type { PoolClient } from 'pg';
 
 // Mock crypto utilities
 vi.mock('../../../src/shared/utils/crypto', () => ({
@@ -25,9 +21,40 @@ vi.mock('../../../src/config/logger', () => ({
   },
 }));
 
+function createMockClient(): PoolClient {
+  return {
+    query: vi.fn(),
+    release: vi.fn(),
+  } as unknown as PoolClient;
+}
+
+function createMockRepo(client: PoolClient): CheckoutRepository {
+  return {
+    getClient: vi.fn().mockResolvedValue(client),
+    findShippingZoneIds: vi.fn(),
+    findShippingRatesByZones: vi.fn(),
+    beginTransaction: vi.fn().mockResolvedValue(undefined),
+    commitTransaction: vi.fn().mockResolvedValue(undefined),
+    rollbackTransaction: vi.fn().mockResolvedValue(undefined),
+    findActiveCartById: vi.fn(),
+    findCartItems: vi.fn(),
+    findAddressByIdAndCustomer: vi.fn(),
+    lockInventoryByVariantIds: vi.fn(),
+    findActiveCouponWithPromotion: vi.fn(),
+    findActiveShippingRateById: vi.fn(),
+    insertOrder: vi.fn(),
+    insertOrderItem: vi.fn().mockResolvedValue(undefined),
+    reserveInventory: vi.fn().mockResolvedValue(undefined),
+    insertPaymentRecord: vi.fn().mockResolvedValue(undefined),
+    insertCouponUsage: vi.fn().mockResolvedValue(undefined),
+    incrementCouponUses: vi.fn().mockResolvedValue(undefined),
+    markCartConverted: vi.fn().mockResolvedValue(undefined),
+  } as unknown as CheckoutRepository;
+}
+
 describe('CheckoutService', () => {
   let service: CheckoutService;
-  let pool: Pool;
+  let repo: ReturnType<typeof createMockRepo>;
   let client: PoolClient;
   let eventBus: EventBus;
 
@@ -44,58 +71,36 @@ describe('CheckoutService', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    const mocks = createMockPoolWithClient();
-    pool = mocks.pool;
-    client = mocks.client;
+    client = createMockClient();
+    repo = createMockRepo(client);
     eventBus = createMockEventBus();
-    service = new CheckoutService(pool, eventBus);
+    service = new CheckoutService(repo as any, eventBus);
   });
 
   describe('checkout', () => {
     it('should create order from cart (happy path)', async () => {
-      mockClientQuerySequence(
-        client,
-        // BEGIN
-        { rows: [] },
-        // Get cart
-        { rows: [{ id: 'cart-1', customer_id: 'cust-1', status: 'active', coupon_code: null }] },
-        // Get cart items
+      (repo.findActiveCartById as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'cart-1', customer_id: 'cust-1', status: 'active', coupon_code: null,
+      });
+      (repo.findCartItems as ReturnType<typeof vi.fn>).mockResolvedValue([
         {
-          rows: [
-            {
-              id: 'ci-1',
-              variant_id: 'var-1',
-              quantity: 2,
-              unit_price: '25.00',
-              variant_sku: 'TST-001',
-              variant_name: 'Default',
-              product_id: 'prod-1',
-              product_name: 'Test Product',
-              product_slug: 'test-product',
-            },
-          ],
+          id: 'ci-1', variant_id: 'var-1', quantity: 2, unit_price: '25.00',
+          variant_sku: 'TST-001', variant_name: 'Default',
+          product_id: 'prod-1', product_name: 'Test Product', product_slug: 'test-product',
         },
-        // Shipping address
-        { rows: [{ id: 'addr-1', customer_id: 'cust-1', line1: '123 Main St', city: 'NYC' }] },
-        // Billing address
-        { rows: [{ id: 'addr-2', customer_id: 'cust-1', line1: '456 Elm St', city: 'NYC' }] },
-        // Lock inventory
-        { rows: [{ variant_id: 'var-1', quantity: 10, reserved: 0 }] },
-        // Get shipping rate
-        { rows: [{ id: 'rate-1', name: 'Standard', price: '5.00' }] },
-        // Insert order
-        { rows: [{ id: 'order-1', order_number: 'ORD-20260326-ABC123', grand_total: '55.00' }] },
-        // Insert order item
-        { rows: [] },
-        // Reserve inventory
-        { rows: [] },
-        // Insert payment
-        { rows: [] },
-        // Mark cart converted
-        { rows: [] },
-        // COMMIT
-        { rows: [] }
-      );
+      ]);
+      (repo.findAddressByIdAndCustomer as ReturnType<typeof vi.fn>)
+        .mockResolvedValueOnce({ id: 'addr-1', customer_id: 'cust-1', line1: '123 Main St', city: 'NYC' })
+        .mockResolvedValueOnce({ id: 'addr-2', customer_id: 'cust-1', line1: '456 Elm St', city: 'NYC' });
+      (repo.lockInventoryByVariantIds as ReturnType<typeof vi.fn>).mockResolvedValue([
+        { variant_id: 'var-1', quantity: 10, reserved: 0 },
+      ]);
+      (repo.findActiveShippingRateById as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'rate-1', name: 'Standard', price: '5.00',
+      });
+      (repo.insertOrder as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'order-1', order_number: 'ORD-20260326-ABC123', grand_total: '55.00',
+      });
 
       const result = await service.checkout(checkoutParams);
 
@@ -114,69 +119,39 @@ describe('CheckoutService', () => {
     });
 
     it('should throw BadRequestError for empty cart', async () => {
-      mockClientQuerySequence(
-        client,
-        // BEGIN
-        { rows: [] },
-        // Get cart
-        { rows: [{ id: 'cart-1', customer_id: 'cust-1', status: 'active', coupon_code: null }] },
-        // Get cart items - empty
-        { rows: [] },
-        // ROLLBACK (in catch)
-        { rows: [] }
-      );
+      (repo.findActiveCartById as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'cart-1', customer_id: 'cust-1', status: 'active', coupon_code: null,
+      });
+      (repo.findCartItems as ReturnType<typeof vi.fn>).mockResolvedValue([]);
 
       await expect(service.checkout(checkoutParams)).rejects.toThrow(BadRequestError);
       expect(client.release).toHaveBeenCalled();
     });
 
     it('should throw BadRequestError for insufficient stock', async () => {
-      mockClientQuerySequence(
-        client,
-        // BEGIN
-        { rows: [] },
-        // Get cart
-        { rows: [{ id: 'cart-1', customer_id: 'cust-1', status: 'active', coupon_code: null }] },
-        // Get cart items
+      (repo.findActiveCartById as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'cart-1', customer_id: 'cust-1', status: 'active', coupon_code: null,
+      });
+      (repo.findCartItems as ReturnType<typeof vi.fn>).mockResolvedValue([
         {
-          rows: [
-            {
-              id: 'ci-1',
-              variant_id: 'var-1',
-              quantity: 5,
-              unit_price: '25.00',
-              variant_sku: 'TST-001',
-              variant_name: 'Default',
-              product_id: 'prod-1',
-              product_name: 'Test Product',
-              product_slug: 'test-product',
-            },
-          ],
+          id: 'ci-1', variant_id: 'var-1', quantity: 5, unit_price: '25.00',
+          variant_sku: 'TST-001', variant_name: 'Default',
+          product_id: 'prod-1', product_name: 'Test Product', product_slug: 'test-product',
         },
-        // Shipping address
-        { rows: [{ id: 'addr-1', customer_id: 'cust-1', line1: '123 Main St' }] },
-        // Billing address
-        { rows: [{ id: 'addr-2', customer_id: 'cust-1', line1: '456 Elm St' }] },
-        // Lock inventory - only 2 available
-        { rows: [{ variant_id: 'var-1', quantity: 3, reserved: 1 }] },
-        // ROLLBACK (in catch)
-        { rows: [] }
-      );
+      ]);
+      (repo.findAddressByIdAndCustomer as ReturnType<typeof vi.fn>)
+        .mockResolvedValueOnce({ id: 'addr-1', customer_id: 'cust-1', line1: '123 Main St' })
+        .mockResolvedValueOnce({ id: 'addr-2', customer_id: 'cust-1', line1: '456 Elm St' });
+      (repo.lockInventoryByVariantIds as ReturnType<typeof vi.fn>).mockResolvedValue([
+        { variant_id: 'var-1', quantity: 3, reserved: 1 },
+      ]);
 
       await expect(service.checkout(checkoutParams)).rejects.toThrow(BadRequestError);
       expect(client.release).toHaveBeenCalled();
     });
 
     it('should throw NotFoundError for missing active cart', async () => {
-      mockClientQuerySequence(
-        client,
-        // BEGIN
-        { rows: [] },
-        // Get cart - not found
-        { rows: [] },
-        // ROLLBACK (in catch)
-        { rows: [] }
-      );
+      (repo.findActiveCartById as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       await expect(service.checkout(checkoutParams)).rejects.toThrow(NotFoundError);
       expect(client.release).toHaveBeenCalled();
@@ -190,10 +165,8 @@ describe('CheckoutService', () => {
         { id: 'rate-2', zone_id: 'zone-1', name: 'Express', price: 15.0, estimated_days_min: 1, estimated_days_max: 2 },
       ];
 
-      mockQuerySequence(pool,
-        { rows: [{ id: 'zone-1' }] },
-        { rows: rates }
-      );
+      (repo.findShippingZoneIds as ReturnType<typeof vi.fn>).mockResolvedValue(['zone-1']);
+      (repo.findShippingRatesByZones as ReturnType<typeof vi.fn>).mockResolvedValue(rates);
 
       const result = await service.calculateShippingRates('US', 500);
 
@@ -202,7 +175,7 @@ describe('CheckoutService', () => {
     });
 
     it('should return empty array for unknown country', async () => {
-      mockQuerySequence(pool, { rows: [] });
+      (repo.findShippingZoneIds as ReturnType<typeof vi.fn>).mockResolvedValue([]);
 
       const result = await service.calculateShippingRates('XX', 500);
 

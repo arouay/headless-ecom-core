@@ -115,6 +115,75 @@ export class CartRepository {
     await this.pool.query(`UPDATE carts SET status = 'abandoned', updated_at = NOW() WHERE id = $1`, [guestCartId]);
   }
 
+  async findVariantWithInventory(variantId: UUID): Promise<{
+    id: UUID;
+    price: number;
+    sku: string;
+    stock_quantity: number | null;
+    reserved: number | null;
+  } | null> {
+    const { rows } = await this.pool.query(
+      `SELECT pv.id, pv.price, pv.sku, ii.quantity AS stock_quantity, ii.reserved
+       FROM product_variants pv
+       LEFT JOIN inventory_items ii ON ii.variant_id = pv.id
+       WHERE pv.id = $1`,
+      [variantId],
+    );
+    return rows[0] || null;
+  }
+
+  async findCartItemWithInventory(itemId: UUID, cartId: UUID): Promise<{
+    id: UUID;
+    variant_id: UUID;
+    quantity: number;
+    unit_price: number;
+    stock_quantity: number | null;
+    reserved: number | null;
+  } | null> {
+    const { rows } = await this.pool.query(
+      `SELECT ci.*, ii.quantity AS stock_quantity, ii.reserved
+       FROM cart_items ci
+       LEFT JOIN inventory_items ii ON ii.variant_id = ci.variant_id
+       WHERE ci.id = $1 AND ci.cart_id = $2`,
+      [itemId, cartId],
+    );
+    return rows[0] || null;
+  }
+
+  async findCartItemById(itemId: UUID, cartId: UUID): Promise<{ id: UUID } | null> {
+    const { rows } = await this.pool.query(
+      `SELECT id FROM cart_items WHERE id = $1 AND cart_id = $2`,
+      [itemId, cartId],
+    );
+    return rows[0] || null;
+  }
+
+  async findCouponWithPromotion(code: string): Promise<{
+    id: UUID;
+    code: string;
+    max_uses: number | null;
+    current_uses: number;
+    is_active: boolean;
+    starts_at: string | null;
+    ends_at: string | null;
+  } | null> {
+    const { rows } = await this.pool.query(
+      `SELECT c.id, c.code, c.max_uses, c.current_uses, p.is_active, p.starts_at, p.ends_at
+       FROM coupons c
+       JOIN promotions p ON p.id = c.promotion_id
+       WHERE c.code = $1`,
+      [code],
+    );
+    return rows[0] || null;
+  }
+
+  async assignCartToCustomer(cartId: UUID, customerId: UUID): Promise<void> {
+    await this.pool.query(
+      `UPDATE carts SET customer_id = $1, updated_at = NOW() WHERE id = $2`,
+      [customerId, cartId],
+    );
+  }
+
   async deleteExpiredCarts(): Promise<number> {
     const result = await this.pool.query(
       `DELETE FROM carts WHERE status = 'active' AND expires_at IS NOT NULL AND expires_at < NOW()`,

@@ -1,9 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CartService } from '../../../src/modules/cart/cart.service';
 import { CartRepository } from '../../../src/modules/cart/cart.repository';
-import { createMockPool, createMockEventBus, mockQuerySequence } from '../../helpers/mocks';
+import { createMockEventBus } from '../../helpers/mocks';
 import { NotFoundError, BadRequestError, ValidationError } from '../../../src/shared/errors/AppError';
-import { Pool } from 'pg';
 import { EventBus } from '../../../src/shared/events/eventBus';
 
 function createMockRepo(): CartRepository {
@@ -20,13 +19,17 @@ function createMockRepo(): CartRepository {
     updateStatus: vi.fn(),
     mergeGuestCart: vi.fn(),
     deleteExpiredCarts: vi.fn(),
+    findVariantWithInventory: vi.fn(),
+    findCartItemWithInventory: vi.fn(),
+    findCartItemById: vi.fn(),
+    findCouponWithPromotion: vi.fn(),
+    assignCartToCustomer: vi.fn(),
   } as unknown as CartRepository;
 }
 
 describe('CartService', () => {
   let service: CartService;
   let repo: ReturnType<typeof createMockRepo>;
-  let pool: Pool;
   let eventBus: EventBus;
 
   const sampleCart = {
@@ -58,9 +61,8 @@ describe('CartService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     repo = createMockRepo();
-    pool = createMockPool();
     eventBus = createMockEventBus();
-    service = new CartService(repo as any, pool, eventBus);
+    service = new CartService(repo as any, eventBus);
   });
 
   describe('getOrCreateCart', () => {
@@ -105,8 +107,8 @@ describe('CartService', () => {
 
   describe('addItem', () => {
     it('should validate variant exists and add to cart', async () => {
-      mockQuerySequence(pool, {
-        rows: [{ id: 'var-1', price: 29.99, sku: 'TST-001', stock_quantity: 10, reserved: 0 }],
+      (repo.findVariantWithInventory as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'var-1', price: 29.99, sku: 'TST-001', stock_quantity: 10, reserved: 0,
       });
       (repo.addItem as ReturnType<typeof vi.fn>).mockResolvedValue({
         id: 'ci-1',
@@ -124,14 +126,14 @@ describe('CartService', () => {
     });
 
     it('should throw NotFoundError for invalid variant', async () => {
-      mockQuerySequence(pool, { rows: [] });
+      (repo.findVariantWithInventory as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       await expect(service.addItem('cart-1', 'nonexistent', 1)).rejects.toThrow(NotFoundError);
     });
 
     it('should throw BadRequestError for insufficient stock', async () => {
-      mockQuerySequence(pool, {
-        rows: [{ id: 'var-1', price: 29.99, sku: 'TST-001', stock_quantity: 2, reserved: 1 }],
+      (repo.findVariantWithInventory as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'var-1', price: 29.99, sku: 'TST-001', stock_quantity: 2, reserved: 1,
       });
 
       await expect(service.addItem('cart-1', 'var-1', 5)).rejects.toThrow(BadRequestError);
@@ -140,16 +142,14 @@ describe('CartService', () => {
 
   describe('updateItem', () => {
     it('should update quantity', async () => {
-      mockQuerySequence(pool, {
-        rows: [{
-          id: 'ci-1',
-          cart_id: 'cart-1',
-          variant_id: 'var-1',
-          quantity: 2,
-          unit_price: 29.99,
-          stock_quantity: 10,
-          reserved: 0,
-        }],
+      (repo.findCartItemWithInventory as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'ci-1',
+        cart_id: 'cart-1',
+        variant_id: 'var-1',
+        quantity: 2,
+        unit_price: 29.99,
+        stock_quantity: 10,
+        reserved: 0,
       });
       (repo.updateItemQuantity as ReturnType<typeof vi.fn>).mockResolvedValue({
         id: 'ci-1',
@@ -167,7 +167,7 @@ describe('CartService', () => {
     });
 
     it('should throw NotFoundError when item not in cart', async () => {
-      mockQuerySequence(pool, { rows: [] });
+      (repo.findCartItemWithInventory as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       await expect(service.updateItem('cart-1', 'nonexistent', 3)).rejects.toThrow(NotFoundError);
     });
@@ -175,7 +175,7 @@ describe('CartService', () => {
 
   describe('removeItem', () => {
     it('should remove item from cart', async () => {
-      mockQuerySequence(pool, { rows: [{ id: 'ci-1' }] });
+      (repo.findCartItemById as ReturnType<typeof vi.fn>).mockResolvedValue({ id: 'ci-1' });
       (repo.removeItem as ReturnType<typeof vi.fn>).mockResolvedValue(undefined);
       (repo.findByIdWithItems as ReturnType<typeof vi.fn>).mockResolvedValue({
         ...sampleCartWithItems,
@@ -190,7 +190,7 @@ describe('CartService', () => {
     });
 
     it('should throw NotFoundError when item not found in cart', async () => {
-      mockQuerySequence(pool, { rows: [] });
+      (repo.findCartItemById as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       await expect(service.removeItem('cart-1', 'nonexistent')).rejects.toThrow(NotFoundError);
     });
@@ -202,16 +202,14 @@ describe('CartService', () => {
       const future = new Date(now.getTime() + 86400000);
       const past = new Date(now.getTime() - 86400000);
 
-      mockQuerySequence(pool, {
-        rows: [{
-          id: 'coup-1',
-          code: 'SAVE10',
-          max_uses: 100,
-          current_uses: 5,
-          is_active: true,
-          starts_at: past.toISOString(),
-          ends_at: future.toISOString(),
-        }],
+      (repo.findCouponWithPromotion as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'coup-1',
+        code: 'SAVE10',
+        max_uses: 100,
+        current_uses: 5,
+        is_active: true,
+        starts_at: past.toISOString(),
+        ends_at: future.toISOString(),
       });
       (repo.applyCoupon as ReturnType<typeof vi.fn>).mockResolvedValue(undefined);
       (repo.findByIdWithItems as ReturnType<typeof vi.fn>).mockResolvedValue({
@@ -226,38 +224,34 @@ describe('CartService', () => {
     });
 
     it('should throw ValidationError for invalid coupon code', async () => {
-      mockQuerySequence(pool, { rows: [] });
+      (repo.findCouponWithPromotion as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
       await expect(service.applyCoupon('cart-1', 'INVALID')).rejects.toThrow(ValidationError);
     });
 
     it('should throw ValidationError for inactive coupon', async () => {
-      mockQuerySequence(pool, {
-        rows: [{
-          id: 'coup-1',
-          code: 'EXPIRED',
-          max_uses: null,
-          current_uses: 0,
-          is_active: false,
-          starts_at: null,
-          ends_at: null,
-        }],
+      (repo.findCouponWithPromotion as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'coup-1',
+        code: 'EXPIRED',
+        max_uses: null,
+        current_uses: 0,
+        is_active: false,
+        starts_at: null,
+        ends_at: null,
       });
 
       await expect(service.applyCoupon('cart-1', 'EXPIRED')).rejects.toThrow(ValidationError);
     });
 
     it('should throw ValidationError for max uses exceeded', async () => {
-      mockQuerySequence(pool, {
-        rows: [{
-          id: 'coup-1',
-          code: 'MAXED',
-          max_uses: 10,
-          current_uses: 10,
-          is_active: true,
-          starts_at: null,
-          ends_at: null,
-        }],
+      (repo.findCouponWithPromotion as ReturnType<typeof vi.fn>).mockResolvedValue({
+        id: 'coup-1',
+        code: 'MAXED',
+        max_uses: 10,
+        current_uses: 10,
+        is_active: true,
+        starts_at: null,
+        ends_at: null,
       });
 
       await expect(service.applyCoupon('cart-1', 'MAXED')).rejects.toThrow(ValidationError);
@@ -296,7 +290,7 @@ describe('CartService', () => {
       const guestCart = { id: 'cart-guest', customer_id: null, session_id: 'sess-1', status: 'active' };
       (repo.findActiveBySessionId as ReturnType<typeof vi.fn>).mockResolvedValue(guestCart);
       (repo.findActiveByCustomerId as ReturnType<typeof vi.fn>).mockResolvedValue(null);
-      mockQuerySequence(pool, { rows: [], rowCount: 1 });
+      (repo.assignCartToCustomer as ReturnType<typeof vi.fn>).mockResolvedValue(undefined);
       (repo.findByIdWithItems as ReturnType<typeof vi.fn>).mockResolvedValue({
         ...sampleCartWithItems,
         id: 'cart-guest',
@@ -306,10 +300,7 @@ describe('CartService', () => {
       const result = await service.mergeOnLogin('cust-1', 'sess-1');
 
       expect(result).toBeDefined();
-      expect(pool.query).toHaveBeenCalledWith(
-        expect.stringContaining('UPDATE carts SET customer_id'),
-        ['cust-1', 'cart-guest']
-      );
+      expect(repo.assignCartToCustomer).toHaveBeenCalledWith('cart-guest', 'cust-1');
     });
 
     it('should return customer cart when no guest cart exists', async () => {

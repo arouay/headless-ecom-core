@@ -1,5 +1,5 @@
 import { injectable, inject } from 'tsyringe';
-import type { Pool } from 'pg';
+import type { Pool, PoolClient } from 'pg';
 import { DI_TOKENS } from '../../container';
 import type { Order, OrderItem, OrderStatusHistory, OrderWithItems, OrderStatus } from './order.model';
 import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
@@ -187,5 +187,64 @@ export class OrderRepository {
       result[row.status] = parseInt(row.count, 10);
     }
     return result;
+  }
+
+  // --- Transactional operations ---
+
+  async getClient(): Promise<PoolClient> {
+    return this.pool.connect();
+  }
+
+  async cancelOrderWithInventoryRelease(
+    orderId: UUID,
+    items: { variant_id: UUID; quantity: number }[],
+  ): Promise<void> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+
+      await client.query(
+        `UPDATE orders SET status = 'cancelled', updated_at = NOW() WHERE id = $1`,
+        [orderId],
+      );
+
+      for (const item of items) {
+        await client.query(
+          `UPDATE inventory_items
+           SET reserved = GREATEST(reserved - $2, 0), updated_at = NOW()
+           WHERE variant_id = $1`,
+          [item.variant_id, item.quantity],
+        );
+      }
+
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  async releaseInventoryForItems(items: { variant_id: UUID; quantity: number }[]): Promise<void> {
+    for (const item of items) {
+      await this.pool.query(
+        `UPDATE inventory_items
+         SET reserved = GREATEST(reserved - $2, 0), updated_at = NOW()
+         WHERE variant_id = $1`,
+        [item.variant_id, item.quantity],
+      );
+    }
+  }
+
+  async insertRefundPaymentRecord(orderId: UUID, refundAmount: number): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO payments (order_id, provider, status, amount, currency)
+       SELECT provider, provider, 'refunded', $2, currency
+       FROM payments
+       WHERE order_id = $1
+       LIMIT 1`,
+      [orderId, -refundAmount],
+    );
   }
 }

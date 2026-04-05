@@ -69,6 +69,29 @@ export class PaymentRepository {
     ]);
   }
 
+  async findOrderById(orderId: UUID): Promise<{ id: UUID; grand_total: string; status: string } | null> {
+    const { rows } = await this.pool.query<{ id: UUID; grand_total: string; status: string }>(
+      `SELECT id, grand_total, status FROM orders WHERE id = $1`,
+      [orderId],
+    );
+    return rows[0] || null;
+  }
+
+  async updateOrderStatus(orderId: UUID, status: string): Promise<void> {
+    await this.pool.query(
+      `UPDATE orders SET status = $2, updated_at = NOW() WHERE id = $1`,
+      [orderId, status],
+    );
+  }
+
+  async insertOrderStatusHistory(orderId: UUID, toStatus: string, note: string): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO order_status_history (order_id, from_status, to_status, note)
+       SELECT id, status, $2, $3 FROM orders WHERE id = $1`,
+      [orderId, toStatus, note],
+    );
+  }
+
   async listAll(
     filters: {
       status?: string;
