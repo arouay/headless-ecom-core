@@ -124,7 +124,8 @@ export class ProductRepository {
       [...values, params.limit, offset],
     );
 
-    return { data: dataResult.rows, total };
+    const enriched = await this.enrichProducts(dataResult.rows);
+    return { data: enriched, total };
   }
 
   async findAll(params: ProductSearchParams): Promise<{ data: Product[]; total: number }> {
@@ -231,7 +232,8 @@ export class ProductRepository {
       [...values, params.limit, offset],
     );
 
-    return { data: dataResult.rows, total };
+    const enriched = await this.enrichProducts(dataResult.rows);
+    return { data: enriched, total };
   }
 
   async findBySlug(slug: string): Promise<ProductDetail | null> {
@@ -526,6 +528,72 @@ export class ProductRepository {
       [slug],
     );
     return rows;
+  }
+
+  private async enrichProducts(products: Product[]): Promise<ProductDetail[]> {
+    if (products.length === 0) return [];
+
+    const ids = products.map((p) => p.id);
+    const brandIds = [...new Set(products.map((p) => p.brand_id).filter(Boolean))] as string[];
+
+    const [variants, images, categories, brands] = await Promise.all([
+      this.pool.query<ProductVariant>(
+        `SELECT * FROM product_variants WHERE product_id = ANY($1) ORDER BY sort_order ASC, name ASC`,
+        [ids],
+      ),
+      this.pool.query<ProductImage>(
+        `SELECT * FROM product_images WHERE product_id = ANY($1) ORDER BY sort_order ASC`,
+        [ids],
+      ),
+      this.pool.query<{ product_id: string; id: string; name: string; slug: string }>(
+        `SELECT pc.product_id, c.id, c.name, c.slug FROM categories c
+         INNER JOIN product_categories pc ON c.id = pc.category_id
+         WHERE pc.product_id = ANY($1)
+         ORDER BY c.name ASC`,
+        [ids],
+      ),
+      brandIds.length > 0
+        ? this.pool.query<{ id: string; name: string; slug: string }>(
+            `SELECT id, name, slug FROM brands WHERE id = ANY($1)`,
+            [brandIds],
+          )
+        : Promise.resolve({ rows: [] as { id: string; name: string; slug: string }[] }),
+    ]);
+
+    const variantsByProduct = new Map<string, ProductVariant[]>();
+    for (const v of variants.rows) {
+      const arr = variantsByProduct.get(v.product_id) ?? [];
+      arr.push(v);
+      variantsByProduct.set(v.product_id, arr);
+    }
+
+    const imagesByProduct = new Map<string, ProductImage[]>();
+    for (const img of images.rows) {
+      const arr = imagesByProduct.get(img.product_id) ?? [];
+      arr.push(img);
+      imagesByProduct.set(img.product_id, arr);
+    }
+
+    const categoriesByProduct = new Map<string, { id: string; name: string; slug: string }[]>();
+    for (const row of categories.rows) {
+      const arr = categoriesByProduct.get(row.product_id) ?? [];
+      arr.push({ id: row.id, name: row.name, slug: row.slug });
+      categoriesByProduct.set(row.product_id, arr);
+    }
+
+    const brandsById = new Map<string, { id: string; name: string; slug: string }>();
+    for (const b of brands.rows) {
+      brandsById.set(b.id, b);
+    }
+
+    return products.map((p) => ({
+      ...p,
+      variants: variantsByProduct.get(p.id) ?? [],
+      images: imagesByProduct.get(p.id) ?? [],
+      attributes: [],
+      categories: categoriesByProduct.get(p.id) ?? [],
+      brand: p.brand_id ? brandsById.get(p.brand_id) ?? null : null,
+    }));
   }
 
   private async loadProductDetail(product: Product): Promise<ProductDetail> {
