@@ -127,6 +127,18 @@ export const createImageSchema = z.object({
   }),
 });
 
+export const updateImageSchema = z.object({
+  params: z.object({
+    id: z.string().uuid(),
+    imageId: z.string().uuid(),
+  }),
+  body: z.object({
+    alt_text: z.string().max(500).optional().nullable(),
+    sort_order: z.number().int().min(0).optional(),
+    is_primary: z.boolean().optional(),
+  }),
+});
+
 export const deleteImageSchema = z.object({
   params: z.object({
     id: z.string().uuid(),
@@ -139,3 +151,4 @@ export type UpdateProductInput = z.infer<typeof updateProductSchema>['body'];
 export type CreateVariantInput = z.infer<typeof createVariantSchema>['body'];
 export type UpdateVariantInput = z.infer<typeof updateVariantSchema>['body'];
 export type CreateImageInput = z.infer<typeof createImageSchema>['body'];
+export type UpdateImageInput = z.infer<typeof updateImageSchema>['body'];

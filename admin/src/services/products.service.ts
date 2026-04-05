@@ -3,7 +3,7 @@ import type { ApiResponse, PaginatedResponse } from '@/types/api';
 import type {
   Product, CreateProductInput, UpdateProductInput,
   ProductVariant, CreateVariantInput, UpdateVariantInput,
-  ProductImage, CreateImageInput, ProductSearchParams,
+  ProductImage, CreateImageInput, UpdateImageInput, ProductSearchParams,
 } from '@/types/product';
 
 export const productsService = {
@@ -35,6 +35,9 @@ export const productsService = {
   // Images
   addImage: (productId: string, data: CreateImageInput) =>
     api.post<ApiResponse<ProductImage>>(`/products/${productId}/images`, data).then((r) => r.data.data),
+
+  updateImage: (productId: string, imageId: string, data: UpdateImageInput) =>
+    api.patch<ApiResponse<ProductImage>>(`/products/${productId}/images/${imageId}`, data).then((r) => r.data.data),
 
   deleteImage: (productId: string, imageId: string) =>
     api.delete(`/products/${productId}/images/${imageId}`),

@@ -13,6 +13,7 @@ import {
   updateVariantSchema,
   deleteVariantSchema,
   createImageSchema,
+  updateImageSchema,
   deleteImageSchema,
 } from './product.validation';
 
@@ -42,6 +43,8 @@ router.delete('/:id/variants/:variantId', validate(deleteVariantSchema), asyncHa
 
 // Image management
 router.post('/:id/images', validate(createImageSchema), asyncHandler(ctrl.addImage));
+
+router.patch('/:id/images/:imageId', validate(updateImageSchema), asyncHandler(ctrl.updateImage));
 
 router.delete('/:id/images/:imageId', validate(deleteImageSchema), asyncHandler(ctrl.deleteImage));
 

@@ -14,6 +14,7 @@ import type {
   CreateVariantInput,
   UpdateVariantInput,
   CreateImageInput,
+  UpdateImageInput,
 } from './product.validation';
 
 const CACHE_TTL = 1800; // 30 minutes
@@ -175,6 +176,22 @@ export class ProductService {
     }
 
     const image = await this.repository.addImage(productId, data);
+    await this.invalidateProductCache(product.slug, productId);
+
+    return image;
+  }
+
+  async updateImage(productId: string, imageId: string, data: UpdateImageInput): Promise<ProductImage> {
+    const product = await this.repository.findById(productId);
+    if (!product) {
+      throw new NotFoundError('Product', productId);
+    }
+
+    const image = await this.repository.updateImage(productId, imageId, data);
+    if (!image) {
+      throw new NotFoundError('Image', imageId);
+    }
+
     await this.invalidateProductCache(product.slug, productId);
 
     return image;

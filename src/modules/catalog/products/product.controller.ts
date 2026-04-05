@@ -99,6 +99,11 @@ export class ProductController {
     sendCreated(res, image);
   };
 
+  updateImage = async (req: Request, res: Response): Promise<void> => {
+    const image = await this.service.updateImage(req.params.id as string, req.params.imageId as string, req.body);
+    sendSuccess(res, image);
+  };
+
   deleteImage = async (req: Request, res: Response): Promise<void> => {
     await this.service.deleteImage(req.params.id as string, req.params.imageId as string);
     sendNoContent(res);

@@ -11,6 +11,7 @@ import {
   useUpdateVariant,
   useDeleteVariant,
   useAddImage,
+  useUpdateImage,
   useDeleteImage,
 } from '@/hooks/use-products';
 import { useCategories } from '@/hooks/use-categories';
@@ -42,7 +43,7 @@ import {
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
-import { Trash2, Plus, Pencil, X } from 'lucide-react';
+import { Trash2, Plus, Pencil, X, Star, ArrowUp, ArrowDown } from 'lucide-react';
 import { format } from 'date-fns';
 
 // ─── Schemas ─────────────────────────────────────────────────────────────────
@@ -77,6 +78,7 @@ type VariantForm = z.infer<typeof variantSchema>;
 const imageSchema = z.object({
   url: z.string().url('Must be a valid URL'),
   alt_text: z.string().optional(),
+  is_primary: z.boolean(),
 });
 
 type ImageForm = z.infer<typeof imageSchema>;
@@ -526,16 +528,18 @@ function ImagesTab({ product }: { product: Product }) {
   const [deleteTarget, setDeleteTarget] = useState<ProductImage | null>(null);
 
   const addImage = useAddImage();
+  const updateImage = useUpdateImage();
   const deleteImage = useDeleteImage();
 
   const {
     register,
     handleSubmit,
+    control,
     reset,
     formState: { errors },
   } = useForm<ImageForm>({
     resolver: zodResolver(imageSchema),
-    defaultValues: { url: '', alt_text: '' },
+    defaultValues: { url: '', alt_text: '', is_primary: false },
   });
 
   const onSubmit = (values: ImageForm) => {
@@ -544,7 +548,7 @@ function ImagesTab({ product }: { product: Product }) {
       {
         onSuccess: () => {
           setDialogOpen(false);
-          reset({ url: '', alt_text: '' });
+          reset({ url: '', alt_text: '', is_primary: false });
         },
       },
     );
@@ -558,43 +562,133 @@ function ImagesTab({ product }: { product: Product }) {
     );
   };
 
+  const handleSetPrimary = (img: ProductImage) => {
+    updateImage.mutate({
+      productId: product.id,
+      imageId: img.id,
+      data: { is_primary: true },
+    });
+  };
+
+  const handleMoveUp = (img: ProductImage, index: number) => {
+    if (index === 0) return;
+    const prev = sorted[index - 1];
+    // Swap sort_order values
+    updateImage.mutate({
+      productId: product.id,
+      imageId: img.id,
+      data: { sort_order: prev.sort_order },
+    });
+    updateImage.mutate({
+      productId: product.id,
+      imageId: prev.id,
+      data: { sort_order: img.sort_order },
+    });
+  };
+
+  const handleMoveDown = (img: ProductImage, index: number) => {
+    if (index === sorted.length - 1) return;
+    const next = sorted[index + 1];
+    updateImage.mutate({
+      productId: product.id,
+      imageId: img.id,
+      data: { sort_order: next.sort_order },
+    });
+    updateImage.mutate({
+      productId: product.id,
+      imageId: next.id,
+      data: { sort_order: img.sort_order },
+    });
+  };
+
   const images = product.images ?? [];
+  const sorted = [...images].sort((a, b) => a.sort_order - b.sort_order);
 
   return (
     <>
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>Images</CardTitle>
-          <Button size="sm" onClick={() => { reset({ url: '', alt_text: '' }); setDialogOpen(true); }}>
+          <div>
+            <CardTitle>Images</CardTitle>
+            <p className="text-sm text-muted-foreground mt-1">
+              The primary image is used on product listing pages. Use arrows to reorder gallery images.
+            </p>
+          </div>
+          <Button size="sm" onClick={() => { reset({ url: '', alt_text: '', is_primary: false }); setDialogOpen(true); }}>
             <Plus className="mr-2 h-4 w-4" />
             Add Image
           </Button>
         </CardHeader>
         <CardContent>
-          {images.length === 0 ? (
+          {sorted.length === 0 ? (
             <p className="text-center py-8 text-muted-foreground">No images yet</p>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {images.map((img) => (
-                <div key={img.id} className="relative group rounded-md border overflow-hidden">
+            <div className="space-y-3">
+              {sorted.map((img, idx) => (
+                <div
+                  key={img.id}
+                  className={`flex items-center gap-4 p-3 rounded-lg border ${img.is_primary ? 'border-primary bg-primary/5' : ''}`}
+                >
                   <img
                     src={img.url}
                     alt={img.alt_text || 'Product image'}
-                    className="w-full aspect-square object-cover"
+                    className="h-20 w-20 rounded-md object-cover shrink-0"
                   />
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      {img.is_primary && (
+                        <Badge variant="default" className="gap-1">
+                          <Star className="h-3 w-3" />
+                          Primary
+                        </Badge>
+                      )}
+                      <span className="text-xs text-muted-foreground">Order: {img.sort_order}</span>
+                    </div>
+                    {img.alt_text && (
+                      <p className="text-sm text-muted-foreground truncate">{img.alt_text}</p>
+                    )}
+                    <p className="text-xs text-muted-foreground truncate mt-0.5">{img.url}</p>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    {!img.is_primary && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleSetPrimary(img)}
+                        disabled={updateImage.isPending}
+                        title="Set as primary image"
+                      >
+                        <Star className="h-4 w-4" />
+                      </Button>
+                    )}
                     <Button
-                      variant="destructive"
-                      size="sm"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleMoveUp(img, idx)}
+                      disabled={idx === 0 || updateImage.isPending}
+                      title="Move up"
+                    >
+                      <ArrowUp className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => handleMoveDown(img, idx)}
+                      disabled={idx === sorted.length - 1 || updateImage.isPending}
+                      title="Move down"
+                    >
+                      <ArrowDown className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
                       onClick={() => setDeleteTarget(img)}
                     >
-                      <Trash2 className="mr-2 h-4 w-4" />
-                      Delete
+                      <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
                   </div>
-                  {img.alt_text && (
-                    <p className="text-xs text-muted-foreground p-2 truncate">{img.alt_text}</p>
-                  )}
                 </div>
               ))}
             </div>
@@ -618,6 +712,21 @@ function ImagesTab({ product }: { product: Product }) {
             <div className="space-y-2">
               <Label htmlFor="img-alt">Alt Text</Label>
               <Input id="img-alt" {...register('alt_text')} />
+            </div>
+
+            <div className="flex items-center justify-between">
+              <Label htmlFor="img-primary">Set as primary image</Label>
+              <Controller
+                control={control}
+                name="is_primary"
+                render={({ field }) => (
+                  <Switch
+                    id="img-primary"
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                  />
+                )}
+              />
             </div>
 
             <DialogFooter>

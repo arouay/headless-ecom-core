@@ -18,6 +18,7 @@ import type {
   CreateVariantInput,
   UpdateVariantInput,
   CreateImageInput,
+  UpdateImageInput,
 } from './product.validation';
 
 @injectable()
@@ -454,6 +455,41 @@ export class ProductRepository {
       [productId, data.url, data.alt_text || null, data.sort_order ?? 0, data.is_primary ?? false],
     );
     return rows[0];
+  }
+
+  async updateImage(productId: UUID, imageId: UUID, data: UpdateImageInput): Promise<ProductImage | null> {
+    if (data.is_primary) {
+      await this.pool.query('UPDATE product_images SET is_primary = false WHERE product_id = $1', [productId]);
+    }
+
+    const fields: string[] = [];
+    const values: unknown[] = [];
+    let paramIndex = 1;
+
+    if (data.alt_text !== undefined) {
+      fields.push(`alt_text = $${paramIndex++}`);
+      values.push(data.alt_text);
+    }
+    if (data.sort_order !== undefined) {
+      fields.push(`sort_order = $${paramIndex++}`);
+      values.push(data.sort_order);
+    }
+    if (data.is_primary !== undefined) {
+      fields.push(`is_primary = $${paramIndex++}`);
+      values.push(data.is_primary);
+    }
+
+    if (fields.length === 0) {
+      const { rows } = await this.pool.query<ProductImage>('SELECT * FROM product_images WHERE id = $1', [imageId]);
+      return rows[0] || null;
+    }
+
+    values.push(imageId);
+    const { rows } = await this.pool.query<ProductImage>(
+      `UPDATE product_images SET ${fields.join(', ')} WHERE id = $${paramIndex} RETURNING *`,
+      values,
+    );
+    return rows[0] || null;
   }
 
   async deleteImage(imageId: UUID): Promise<boolean> {

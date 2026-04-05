@@ -40,6 +40,7 @@ export interface ProductImage {
   url: string;
   alt_text?: string;
   sort_order: number;
+  is_primary: boolean;
   created_at: string;
 }
 
@@ -81,6 +82,13 @@ export interface CreateImageInput {
   url: string;
   alt_text?: string;
   sort_order?: number;
+  is_primary?: boolean;
+}
+
+export interface UpdateImageInput {
+  alt_text?: string | null;
+  sort_order?: number;
+  is_primary?: boolean;
 }
 
 export interface ProductSearchParams {

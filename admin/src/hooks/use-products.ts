@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { productsService } from '@/services/products.service';
-import type { CreateProductInput, UpdateProductInput, CreateVariantInput, UpdateVariantInput, CreateImageInput, ProductSearchParams } from '@/types/product';
+import type { CreateProductInput, UpdateProductInput, CreateVariantInput, UpdateVariantInput, CreateImageInput, UpdateImageInput, ProductSearchParams } from '@/types/product';
 
 export function useProducts(params?: ProductSearchParams) {
   return useQuery({
@@ -67,6 +67,15 @@ export function useDeleteVariant() {
   return useMutation({
     mutationFn: ({ productId, variantId }: { productId: string; variantId: string }) =>
       productsService.deleteVariant(productId, variantId),
+    onSuccess: (_, { productId }) => qc.invalidateQueries({ queryKey: ['products', productId] }),
+  });
+}
+
+export function useUpdateImage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ productId, imageId, data }: { productId: string; imageId: string; data: UpdateImageInput }) =>
+      productsService.updateImage(productId, imageId, data),
     onSuccess: (_, { productId }) => qc.invalidateQueries({ queryKey: ['products', productId] }),
   });
 }

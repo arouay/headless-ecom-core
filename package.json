@@ -20,6 +20,8 @@
     "test": "vitest",
     "test:unit": "vitest run tests/unit",
     "test:e2e": "vitest run tests/e2e",
+    "test:db:create": "tsx scripts/create-test-db.ts",
+    "test:db:migrate": "cross-env DATABASE_URL=postgres://postgres:mysecret@localhost:5432/headless-ecom-core-test node-pg-migrate up --migrations-dir migrations --migration-file-language sql",
     "test:coverage": "vitest run --coverage",
     "docker:build": "docker build -t headless-ecom-core .",
     "docker:up": "docker-compose up -d"
@@ -61,6 +63,7 @@
     "@types/uuid": "^10.0.0",
     "@typescript-eslint/eslint-plugin": "^8.7.0",
     "@typescript-eslint/parser": "^8.7.0",
+    "cross-env": "^10.1.0",
     "eslint": "^9.11.0",
     "globals": "^17.4.0",
     "pino-pretty": "^11.2.2",
