@@ -11,7 +11,7 @@ export const createAddressSchema = z.object({
     city: z.string().min(1, 'City is required').max(200),
     province: z.string().min(1, 'Province is required').max(200),
     postal_code: z.string().min(1, 'Postal code is required').max(20),
-    country_code: z.string().length(2).default('MA'),
+    country_code: z.string().length(2),
     phone: z.string().max(30).optional(),
     is_default: z.boolean().default(false),
   }),
