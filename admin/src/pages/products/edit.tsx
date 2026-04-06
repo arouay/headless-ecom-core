@@ -45,6 +45,7 @@ import {
 } from '@/components/ui/table';
 import { Trash2, Plus, Pencil, X, Star, ArrowUp, ArrowDown } from 'lucide-react';
 import { format } from 'date-fns';
+import { formatCurrency } from '@/lib/utils';
 
 // ─── Schemas ─────────────────────────────────────────────────────────────────
 
@@ -375,8 +376,6 @@ function VariantsTab({ product }: { product: Product }) {
     );
   };
 
-  const formatMAD = (value: number) =>
-    new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(value);
 
   const variants = product.variants ?? [];
   const isSaving = addVariant.isPending || updateVariant.isPending;
@@ -414,7 +413,7 @@ function VariantsTab({ product }: { product: Product }) {
                   <TableRow key={v.id}>
                     <TableCell className="font-medium">{v.name}</TableCell>
                     <TableCell>{v.sku}</TableCell>
-                    <TableCell>{formatMAD(v.price)}</TableCell>
+                    <TableCell>{formatCurrency(v.price)}</TableCell>
                     <TableCell>
                       <Badge variant={v.is_active ? 'default' : 'secondary'}>
                         {v.is_active ? 'Yes' : 'No'}

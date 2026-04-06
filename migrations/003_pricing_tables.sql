@@ -4,7 +4,7 @@ CREATE TABLE pricebooks (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name            VARCHAR(200) NOT NULL,
   description     TEXT,
-  currency        VARCHAR(3) DEFAULT 'MAD',
+  currency        VARCHAR(3) DEFAULT 'EUR',
   is_default      BOOLEAN DEFAULT false,
   is_active       BOOLEAN DEFAULT true,
   priority        INTEGER DEFAULT 0,

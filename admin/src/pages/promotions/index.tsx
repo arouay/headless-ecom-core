@@ -39,9 +39,7 @@ import {
 } from '@/components/ui/table';
 import { Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
-
-const formatMAD = (amount: number) =>
-  new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(amount);
+import { formatCurrency } from '@/lib/utils';
 
 // ─── Schemas ──────────────────────────────────────────────
 
@@ -165,11 +163,11 @@ function PromotionsTab() {
       },
       {
         key: 'discount_value', header: 'Value',
-        render: (item) => item.discount_type === 'percentage_off' ? `${item.discount_value}%` : formatMAD(item.discount_value),
+        render: (item) => item.discount_type === 'percentage_off' ? `${item.discount_value}%` : formatCurrency(item.discount_value),
       },
       {
         key: 'max_discount_amount', header: 'Max Discount',
-        render: (item) => item.max_discount_amount ? formatMAD(item.max_discount_amount) : '—',
+        render: (item) => item.max_discount_amount ? formatCurrency(item.max_discount_amount) : '—',
       },
       {
         key: 'is_active', header: 'Active',
@@ -265,7 +263,7 @@ function PromotionsTab() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Max Discount Amount (MAD)</Label>
+              <Label>Max Discount Amount</Label>
               <Input type="number" step="0.01" {...form.register('max_discount_amount')} placeholder="Optional" />
             </div>
             <div className="grid grid-cols-2 gap-4">

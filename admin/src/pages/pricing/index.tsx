@@ -69,12 +69,12 @@ function PricingPage() {
     formState: { errors },
   } = useForm<PricebookForm>({
     resolver: zodResolver(pricebookSchema) as any,
-    defaultValues: { name: '', description: '', currency: 'MAD', priority: 0, is_active: true },
+    defaultValues: { name: '', description: '', currency: 'EUR', priority: 0, is_active: true },
   });
 
   const openCreate = () => {
     setEditingPricebook(null);
-    reset({ name: '', description: '', currency: 'MAD', priority: 0, is_active: true });
+    reset({ name: '', description: '', currency: 'EUR', priority: 0, is_active: true });
     setDialogOpen(true);
   };
 
@@ -202,9 +202,11 @@ function PricingPage() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="MAD">MAD</SelectItem>
-                      <SelectItem value="USD">USD</SelectItem>
                       <SelectItem value="EUR">EUR</SelectItem>
+                      <SelectItem value="USD">USD</SelectItem>
+                      <SelectItem value="GBP">GBP</SelectItem>
+                      <SelectItem value="CHF">CHF</SelectItem>
+                      <SelectItem value="CAD">CAD</SelectItem>
                     </SelectContent>
                   </Select>
                 )}

@@ -10,13 +10,11 @@ import {
 import { DollarSign, ShoppingCart, Users, Package } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { format } from 'date-fns';
-
-const formatMAD = (value: number) =>
-  new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(value);
+import { formatCurrency } from '@/lib/utils';
 
 function StatsCards({ stats }: { stats: DashboardStats }) {
   const cards = [
-    { title: 'Total Revenue', value: formatMAD(stats.total_revenue), icon: DollarSign },
+    { title: 'Total Revenue', value: formatCurrency(stats.total_revenue), icon: DollarSign },
     { title: 'Total Orders', value: stats.total_orders.toLocaleString(), icon: ShoppingCart },
     { title: 'Total Customers', value: stats.total_customers.toLocaleString(), icon: Users },
     { title: 'Total Products', value: stats.total_products.toLocaleString(), icon: Package },
@@ -55,9 +53,9 @@ function RevenueChart({ data }: { data: RevenueDataPoint[] }) {
                 tickFormatter={(val) => format(new Date(val), 'MMM d')}
                 className="text-xs"
               />
-              <YAxis tickFormatter={(val) => formatMAD(val)} className="text-xs" />
+              <YAxis tickFormatter={(val) => formatCurrency(val)} className="text-xs" />
               <Tooltip
-                formatter={(value) => [formatMAD(Number(value)), 'Revenue']}
+                formatter={(value) => [formatCurrency(Number(value)), 'Revenue']}
                 labelFormatter={(label) => format(new Date(label), 'MMM d, yyyy')}
               />
               <Bar dataKey="revenue" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
@@ -99,7 +97,7 @@ function RecentOrdersTable({ orders }: { orders: DashboardOrder[] }) {
                   <TableCell className="font-medium">{order.order_number}</TableCell>
                   <TableCell>{order.customer_email}</TableCell>
                   <TableCell><StatusBadge status={order.status} /></TableCell>
-                  <TableCell className="text-right">{formatMAD(order.grand_total)}</TableCell>
+                  <TableCell className="text-right">{formatCurrency(order.grand_total)}</TableCell>
                   <TableCell>{format(new Date(order.placed_at), 'MMM d, yyyy')}</TableCell>
                 </TableRow>
               ))

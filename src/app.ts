@@ -18,7 +18,7 @@ app.use(
     origin: config.cors.origins,
     credentials: true,
     methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Session-Id'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'X-Session-Id', 'X-Market'],
   }),
 );
 

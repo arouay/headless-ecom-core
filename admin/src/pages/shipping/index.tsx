@@ -41,9 +41,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
-
-const formatMAD = (amount: number) =>
-  new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(amount);
+import { formatCurrency } from '@/lib/utils';
 
 // ─── Schemas ──────────────────────────────────────────────
 
@@ -439,7 +437,7 @@ function RatesTab() {
       { key: 'name', header: 'Name' },
       { key: 'carrier', header: 'Carrier', render: (item) => <Badge variant="outline" className="capitalize">{item.carrier.replace(/_/g, ' ')}</Badge> },
       { key: 'weight', header: 'Weight Range', render: (item) => `${item.min_weight_grams}g – ${item.max_weight_grams ? `${item.max_weight_grams}g` : '∞'}` },
-      { key: 'price', header: 'Price', render: (item) => formatMAD(item.price) },
+      { key: 'price', header: 'Price', render: (item) => formatCurrency(item.price) },
       { key: 'days', header: 'Delivery Days', render: (item) => `${item.estimated_days_min}–${item.estimated_days_max} days` },
       { key: 'is_active', header: 'Active', render: (item) => <Badge variant={item.is_active ? 'default' : 'secondary'}>{item.is_active ? 'Active' : 'Inactive'}</Badge> },
       {
@@ -523,7 +521,7 @@ function RatesTab() {
               </div>
             </div>
             <div className="space-y-2">
-              <Label>Price (MAD)</Label>
+              <Label>Price (EUR)</Label>
               <Input type="number" step="0.01" {...form.register('price')} />
             </div>
             <div className="grid grid-cols-2 gap-4">

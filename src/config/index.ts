@@ -39,9 +39,9 @@ export const config = {
   },
 
   shipping: {
-    originPostalCode: process.env.SHIPPING_ORIGIN_POSTAL_CODE || '20000',
-    originCity: process.env.SHIPPING_ORIGIN_CITY || 'Casablanca',
-    originCountry: process.env.SHIPPING_ORIGIN_COUNTRY || 'MA',
+    originPostalCode: process.env.SHIPPING_ORIGIN_POSTAL_CODE || '75001',
+    originCity: process.env.SHIPPING_ORIGIN_CITY || 'Paris',
+    originCountry: process.env.SHIPPING_ORIGIN_COUNTRY || 'FR',
   },
 
   cors: {

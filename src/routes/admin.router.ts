@@ -20,6 +20,7 @@ import { reviewAdminRoutes } from '../modules/reviews/review.admin.routes';
 import { webhookAdminRoutes } from '../modules/webhooks/webhook.admin.routes';
 import { notificationAdminRoutes } from '../modules/notifications/notification.admin.routes';
 import { dashboardAdminRoutes } from '../modules/admin/dashboard.routes';
+import { marketAdminRoutes } from '../modules/markets/market.admin.routes';
 
 export const adminRouter = Router();
 
@@ -47,3 +48,4 @@ adminRouter.use('/customers', customerAdminRoutes);
 adminRouter.use('/reviews', reviewAdminRoutes);
 adminRouter.use('/webhooks', webhookAdminRoutes);
 adminRouter.use('/notifications', notificationAdminRoutes);
+adminRouter.use('/markets', marketAdminRoutes);

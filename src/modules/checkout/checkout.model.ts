@@ -9,6 +9,7 @@ export interface CheckoutParams {
   paymentProvider: string;
   customerEmail: string;
   customerPhone?: string;
+  currency: string;
 }
 
 export interface CheckoutResult {

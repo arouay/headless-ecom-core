@@ -103,7 +103,7 @@ export class PayPalProvider implements IPaymentProvider {
   }
 
   async createPaymentIntent(params: CreatePaymentIntentParams): Promise<PaymentIntentResult> {
-    // PayPal amounts are in MAD (not centimes)
+    // PayPal amounts are in the order currency (not centimes)
     const amountStr = params.amount.toFixed(2);
 
     const order = await this.request<PayPalOrderResponse>('POST', '/v2/checkout/orders', {
@@ -112,7 +112,7 @@ export class PayPalProvider implements IPaymentProvider {
         {
           reference_id: params.orderId,
           amount: {
-            currency_code: 'MAD',
+            currency_code: params.currency,
             value: amountStr,
           },
           description: `Order ${params.orderId}`,
@@ -150,7 +150,7 @@ export class PayPalProvider implements IPaymentProvider {
     };
   }
 
-  async refundPayment(providerPaymentId: string, amountCentimes?: number): Promise<RefundResult> {
+  async refundPayment(providerPaymentId: string, amountCentimes?: number, currency?: string): Promise<RefundResult> {
     // First retrieve the order to get the capture ID
     const order = await this.request<PayPalCaptureResponse>('GET', `/v2/checkout/orders/${providerPaymentId}`);
 
@@ -161,10 +161,9 @@ export class PayPalProvider implements IPaymentProvider {
 
     const refundBody: Record<string, unknown> = {};
     if (amountCentimes) {
-      // Convert centimes back to MAD for PayPal
       refundBody.amount = {
         value: (amountCentimes / 100).toFixed(2),
-        currency_code: 'MAD',
+        currency_code: currency ?? 'EUR',
       };
     }
 

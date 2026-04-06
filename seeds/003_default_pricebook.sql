@@ -4,8 +4,8 @@ INSERT INTO pricebooks (id, name, description, currency, is_default, is_active, 
 VALUES (
   'b0000000-0000-0000-0000-000000000001',
   'Default Price List',
-  'Default MAD price list for all products',
-  'MAD',
+  'Default EUR price list for all products',
+  'EUR',
   true,
   true,
   0
@@ -14,7 +14,7 @@ VALUES (
 INSERT INTO inventory_locations (id, name, address, is_active)
 VALUES (
   'c0000000-0000-0000-0000-000000000001',
-  'Main Warehouse - Casablanca',
-  'Zone Industrielle, Ain Sebaa, Casablanca, Morocco',
+  'Main Warehouse',
+  'Europe',
   true
 ) ON CONFLICT DO NOTHING;

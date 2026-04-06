@@ -9,9 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
-
-const formatMAD = (amount: number) =>
-  new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(amount);
+import { formatCurrency } from '@/lib/utils';
 
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -69,7 +67,7 @@ function PaymentDetailPage() {
           <Separator />
           <DetailRow label="Status"><StatusBadge status={payment.status} /></DetailRow>
           <Separator />
-          <DetailRow label="Amount">{formatMAD(payment.amount)}</DetailRow>
+          <DetailRow label="Amount">{formatCurrency(payment.amount)}</DetailRow>
           <Separator />
           <DetailRow label="Currency">{payment.currency.toUpperCase()}</DetailRow>
           <Separator />

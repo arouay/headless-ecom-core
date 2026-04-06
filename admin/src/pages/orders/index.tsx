@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { format } from 'date-fns';
+import { formatCurrency } from '@/lib/utils';
 
 const ORDER_STATUSES: OrderStatus[] = [
   'pending',
@@ -23,9 +24,6 @@ const ORDER_STATUSES: OrderStatus[] = [
   'cancelled',
   'refunded',
 ];
-
-const formatMAD = (amount: number) =>
-  new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(amount);
 
 function OrdersPage() {
   const navigate = useNavigate();
@@ -55,7 +53,7 @@ function OrdersPage() {
       {
         key: 'grand_total',
         header: 'Grand Total',
-        render: (item) => formatMAD(item.grand_total),
+        render: (item) => formatCurrency(item.grand_total),
       },
       {
         key: 'placed_at',

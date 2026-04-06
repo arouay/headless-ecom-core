@@ -55,6 +55,7 @@ export interface CreatedOrderRow {
 export interface InsertOrderParams {
   customerId: UUID;
   orderNumber: string;
+  currency: string;
   shippingAddress: string;
   billingAddress: string;
   subtotal: number;
@@ -201,14 +202,15 @@ export class CheckoutRepository {
          subtotal, discount_total, shipping_total, tax_total, grand_total,
          coupon_code, customer_email, customer_phone, notes, placed_at
        ) VALUES (
-         $1, $2, 'pending', 'MAD',
-         $3, $4,
-         $5, $6, $7, 0, $8,
-         $9, $10, $11, NULL, NOW()
+         $1, $2, 'pending', $3,
+         $4, $5,
+         $6, $7, $8, 0, $9,
+         $10, $11, $12, NULL, NOW()
        ) RETURNING id, order_number, grand_total`,
       [
         params.customerId,
         params.orderNumber,
+        params.currency,
         params.shippingAddress,
         params.billingAddress,
         params.subtotal,
@@ -253,12 +255,12 @@ export class CheckoutRepository {
     );
   }
 
-  async insertPaymentRecord(client: PoolClient, orderId: UUID, provider: string, amount: number): Promise<void> {
+  async insertPaymentRecord(client: PoolClient, orderId: UUID, provider: string, amount: number, currency: string): Promise<void> {
     await client.query(
       `INSERT INTO payments (
          order_id, provider, status, amount, currency
-       ) VALUES ($1, $2, 'pending', $3, 'MAD')`,
-      [orderId, provider, amount],
+       ) VALUES ($1, $2, 'pending', $3, $4)`,
+      [orderId, provider, amount, currency],
     );
   }
 

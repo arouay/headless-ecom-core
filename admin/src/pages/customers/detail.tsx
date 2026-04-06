@@ -15,9 +15,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { ArrowLeft, ShoppingCart, DollarSign } from 'lucide-react';
 import { format } from 'date-fns';
-
-const formatMAD = (amount: number) =>
-  new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(amount);
+import { formatCurrency } from '@/lib/utils';
 
 function CustomerDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -79,7 +77,7 @@ function CustomerDetailPage() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Total Spent</p>
-              <p className="text-2xl font-semibold">{formatMAD(customer.total_spent ?? 0)}</p>
+              <p className="text-2xl font-semibold">{formatCurrency(customer.total_spent ?? 0)}</p>
             </div>
           </CardContent>
         </Card>

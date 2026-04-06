@@ -40,6 +40,7 @@ export class CheckoutController {
       paymentProvider: payment_provider,
       customerEmail: customer_email,
       customerPhone: customer_phone,
+      currency: req.market?.currency_code ?? 'EUR',
     });
 
     sendCreated(res, result);

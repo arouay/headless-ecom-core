@@ -61,14 +61,14 @@ export class PaymentService {
         provider: selectedProvider,
         status: 'pending',
         amount: Number(order.grand_total),
-        currency: 'MAD',
+        currency: order.currency,
       });
     }
 
     const result = await provider.createPaymentIntent({
       orderId,
       amount: Number(order.grand_total),
-      currency: 'MAD',
+      currency: order.currency,
       metadata,
     });
 
@@ -208,7 +208,7 @@ export class PaymentService {
     }
 
     const provider = this.getProvider(payment.provider);
-    const result = await provider.refundPayment(payment.provider_payment_id, amountCentimes);
+    const result = await provider.refundPayment(payment.provider_payment_id, amountCentimes, payment.currency);
 
     const refundedTotal = Number(payment.refunded_amount || 0) + result.amount;
     const isFullRefund = refundedTotal >= Number(payment.amount);

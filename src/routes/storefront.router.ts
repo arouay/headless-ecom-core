@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { storefrontRateLimiter } from '../shared/middleware/rateLimiter';
+import { resolveMarket } from '../shared/middleware/resolveMarket';
 
 // Module routes — imported as they are built
 import { authStorefrontRoutes } from '../modules/auth/auth.routes';
@@ -17,10 +18,12 @@ import { wishlistRoutes } from '../modules/wishlists/wishlist.routes';
 import { reviewStorefrontRoutes } from '../modules/reviews/review.routes';
 import { campaignStorefrontRoutes } from '../modules/campaigns/campaign.routes';
 import { promotionStorefrontRoutes } from '../modules/promotions/promotion.routes';
+import { marketStorefrontRoutes } from '../modules/markets/market.routes';
 
 export const storefrontRouter = Router();
 
 storefrontRouter.use(storefrontRateLimiter);
+storefrontRouter.use(resolveMarket);
 
 storefrontRouter.use('/auth', authStorefrontRoutes);
 storefrontRouter.use('/products', productStorefrontRoutes);
@@ -37,3 +40,4 @@ storefrontRouter.use('/wishlists', wishlistRoutes);
 storefrontRouter.use('/reviews', reviewStorefrontRoutes);
 storefrontRouter.use('/campaigns', campaignStorefrontRoutes);
 storefrontRouter.use('/promotions', promotionStorefrontRoutes);
+storefrontRouter.use('/markets', marketStorefrontRoutes);

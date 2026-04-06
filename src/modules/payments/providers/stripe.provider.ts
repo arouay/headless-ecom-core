@@ -27,7 +27,7 @@ export class StripeProvider implements IPaymentProvider {
 
     const intent = await this.stripe.paymentIntents.create({
       amount: amountCentimes,
-      currency: 'mad',
+      currency: params.currency.toLowerCase(),
       metadata: {
         orderId: params.orderId,
         ...params.metadata,

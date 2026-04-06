@@ -15,6 +15,12 @@ declare global {
         type: 'admin';
       };
       sessionId?: string;
+      market?: {
+        id: string;
+        code: string;
+        country_code: string;
+        currency_code: string;
+      };
     }
   }
 }

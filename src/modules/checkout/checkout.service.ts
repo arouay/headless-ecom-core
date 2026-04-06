@@ -111,6 +111,7 @@ export class CheckoutService {
       const order = await this.repo.insertOrder(client, {
         customerId: params.customerId,
         orderNumber,
+        currency: params.currency,
         shippingAddress: JSON.stringify(shippingAddress),
         billingAddress: JSON.stringify(billingAddress),
         subtotal,
@@ -143,7 +144,7 @@ export class CheckoutService {
       }
 
       // 12. Insert payment record
-      await this.repo.insertPaymentRecord(client, order.id, params.paymentProvider, grandTotal);
+      await this.repo.insertPaymentRecord(client, order.id, params.paymentProvider, grandTotal, params.currency);
 
       // 13. Handle coupon usage
       if (couponId && cart.coupon_code) {

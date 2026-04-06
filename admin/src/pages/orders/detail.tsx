@@ -41,6 +41,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { ArrowLeft } from 'lucide-react';
 import { format } from 'date-fns';
+import { formatCurrency } from '@/lib/utils';
 
 const ORDER_STATUSES: OrderStatus[] = [
   'pending',
@@ -51,9 +52,6 @@ const ORDER_STATUSES: OrderStatus[] = [
   'cancelled',
   'refunded',
 ];
-
-const formatMAD = (amount: number) =>
-  new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(amount);
 
 function renderAddress(address: Record<string, unknown>) {
   if (!address || Object.keys(address).length === 0) {
@@ -194,24 +192,24 @@ function OrderDetailPage() {
           <CardContent className="space-y-3">
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">Subtotal</span>
-              <span className="text-sm">{formatMAD(order.subtotal)}</span>
+              <span className="text-sm">{formatCurrency(order.subtotal)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">Discount</span>
-              <span className="text-sm text-red-600">-{formatMAD(order.discount_total)}</span>
+              <span className="text-sm text-red-600">-{formatCurrency(order.discount_total)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">Shipping</span>
-              <span className="text-sm">{formatMAD(order.shipping_total)}</span>
+              <span className="text-sm">{formatCurrency(order.shipping_total)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-sm text-muted-foreground">Tax</span>
-              <span className="text-sm">{formatMAD(order.tax_total)}</span>
+              <span className="text-sm">{formatCurrency(order.tax_total)}</span>
             </div>
             <Separator />
             <div className="flex justify-between">
               <span className="text-sm font-semibold">Grand Total</span>
-              <span className="text-sm font-semibold">{formatMAD(order.grand_total)}</span>
+              <span className="text-sm font-semibold">{formatCurrency(order.grand_total)}</span>
             </div>
           </CardContent>
         </Card>
@@ -244,8 +242,8 @@ function OrderDetailPage() {
                       <TableCell>{item.variant_name}</TableCell>
                       <TableCell className="font-mono text-sm">{item.sku}</TableCell>
                       <TableCell className="text-right">{item.quantity}</TableCell>
-                      <TableCell className="text-right">{formatMAD(item.unit_price)}</TableCell>
-                      <TableCell className="text-right">{formatMAD(item.total)}</TableCell>
+                      <TableCell className="text-right">{formatCurrency(item.unit_price)}</TableCell>
+                      <TableCell className="text-right">{formatCurrency(item.total)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -362,14 +360,14 @@ function OrderDetailPage() {
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="refund-amount">Amount (MAD)</Label>
+              <Label htmlFor="refund-amount">Amount ({order.currency})</Label>
               <Input
                 id="refund-amount"
                 type="number"
                 step="0.01"
                 min="0"
                 max={order.grand_total}
-                placeholder={`Max ${formatMAD(order.grand_total)}`}
+                placeholder={`Max ${formatCurrency(order.grand_total)}`}
                 value={refundAmount}
                 onChange={(e) => setRefundAmount(e.target.value)}
               />

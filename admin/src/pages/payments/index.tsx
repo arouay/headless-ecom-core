@@ -6,9 +6,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import { DataTable, type Column } from '@/components/shared/data-table';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { format } from 'date-fns';
-
-const formatMAD = (amount: number) =>
-  new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(amount);
+import { formatCurrency } from '@/lib/utils';
 
 function PaymentsPage() {
   const navigate = useNavigate();
@@ -24,7 +22,7 @@ function PaymentsPage() {
       { key: 'order_number', header: 'Order Number', render: (item) => item.order_number ?? item.order_id },
       { key: 'provider', header: 'Provider', render: (item) => <span className="capitalize">{item.provider}</span> },
       { key: 'status', header: 'Status', render: (item) => <StatusBadge status={item.status} /> },
-      { key: 'amount', header: 'Amount', render: (item) => formatMAD(item.amount) },
+      { key: 'amount', header: 'Amount', render: (item) => formatCurrency(item.amount) },
       { key: 'currency', header: 'Currency', render: (item) => item.currency.toUpperCase() },
       { key: 'created_at', header: 'Created', render: (item) => format(new Date(item.created_at), 'MMM d, yyyy') },
     ],

@@ -32,9 +32,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ArrowLeft, Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
-
-const formatMAD = (amount: number) =>
-  new Intl.NumberFormat('fr-MA', { style: 'currency', currency: 'MAD' }).format(amount);
+import { formatCurrency } from '@/lib/utils';
 
 const entrySchema = z.object({
   variant_id: z.string().min(1, 'Variant ID is required'),
@@ -129,7 +127,7 @@ function PricebookEntriesPage() {
       {
         key: 'price',
         header: 'Price',
-        render: (item) => formatMAD(item.price),
+        render: (item) => formatCurrency(item.price),
       },
       { key: 'min_quantity', header: 'Min Qty', render: (item) => String(item.min_quantity) },
       {
@@ -219,7 +217,7 @@ function PricebookEntriesPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="entry-price">Price (MAD)</Label>
+              <Label htmlFor="entry-price">Price</Label>
               <Input
                 id="entry-price"
                 type="number"
