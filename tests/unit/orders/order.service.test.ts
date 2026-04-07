@@ -59,7 +59,7 @@ describe('OrderService', () => {
     billing_address: {},
     subtotal: 50,
     discount_amount: 0,
-    shipping_cost: 5,
+    shipping_total: 5,
     tax_amount: 0,
     grand_total: 55,
     coupon_code: null,
@@ -78,7 +78,7 @@ describe('OrderService', () => {
         sku: 'TST-001',
         quantity: 2,
         unit_price: 25,
-        total_price: 50,
+        total: 50,
       },
     ],
   };
