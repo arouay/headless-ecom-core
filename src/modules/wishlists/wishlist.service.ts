@@ -8,7 +8,7 @@ import { NotFoundError, ForbiddenError } from '../../shared/errors/AppError';
 export class WishlistService {
   constructor(@inject(WishlistRepository) private repo: WishlistRepository) {}
 
-  async getWishlists(customerId: UUID): Promise<Wishlist[]> {
+  async getWishlists(customerId: UUID): Promise<WishlistWithItems[]> {
     return this.repo.findByCustomerId(customerId);
   }
 

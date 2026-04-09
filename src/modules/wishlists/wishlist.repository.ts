@@ -2,17 +2,46 @@ import { injectable, inject } from 'tsyringe';
 import type { Pool } from 'pg';
 import { DI_TOKENS } from '../../container';
 import type { UUID } from '../../shared/types/common';
-import type { Wishlist, WishlistWithItems, WishlistItem } from './wishlist.model';
+import type { Wishlist, WishlistWithItems, WishlistItem, WishlistItemWithProduct } from './wishlist.model';
 
 @injectable()
 export class WishlistRepository {
   constructor(@inject(DI_TOKENS.Pool) private pool: Pool) {}
 
-  async findByCustomerId(customerId: UUID): Promise<Wishlist[]> {
-    const { rows } = await this.pool.query(`SELECT * FROM wishlists WHERE customer_id = $1 ORDER BY created_at DESC`, [
-      customerId,
-    ]);
-    return rows;
+  async findByCustomerId(customerId: UUID): Promise<WishlistWithItems[]> {
+    const { rows: wishlists } = await this.pool.query(
+      `SELECT * FROM wishlists WHERE customer_id = $1 ORDER BY created_at DESC`,
+      [customerId],
+    );
+    if (wishlists.length === 0) return [];
+
+    const wishlistIds = wishlists.map((w: Wishlist) => w.id);
+    const { rows: items } = await this.pool.query(
+      `SELECT wi.*,
+              p.name AS product_name,
+              p.slug AS product_slug,
+              pi.url AS primary_image_url,
+              pv.price AS variant_price
+       FROM wishlist_items wi
+       JOIN products p ON p.id = wi.product_id
+       LEFT JOIN product_images pi ON pi.product_id = p.id AND pi.is_primary = true
+       LEFT JOIN product_variants pv ON pv.id = wi.variant_id
+       WHERE wi.wishlist_id = ANY($1)
+       ORDER BY wi.created_at DESC`,
+      [wishlistIds],
+    );
+
+    const itemsByWishlist = new Map<string, WishlistItemWithProduct[]>();
+    for (const item of items) {
+      const list = itemsByWishlist.get(item.wishlist_id) ?? [];
+      list.push(item);
+      itemsByWishlist.set(item.wishlist_id, list);
+    }
+
+    return wishlists.map((w: Wishlist) => ({
+      ...w,
+      items: itemsByWishlist.get(w.id) ?? [],
+    }));
   }
 
   async findByIdWithItems(id: UUID): Promise<WishlistWithItems | null> {
