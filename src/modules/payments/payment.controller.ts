@@ -21,6 +21,7 @@ export class PaymentController {
 
     const result = await this.service.createPaymentIntent(
       orderId,
+      req.customer!.id,
       provider as PaymentProvider | undefined,
       Object.keys(metadata).length > 0 ? metadata : undefined,
     );
@@ -30,6 +31,12 @@ export class PaymentController {
       clientSecret: result.clientSecret,
       approvalUrl: result.approvalUrl,
     });
+  }
+
+  async capture(req: Request, res: Response): Promise<void> {
+    const orderId = req.params.orderId as string;
+    const payment = await this.service.capturePayment(orderId, req.customer!.id);
+    sendSuccess(res, payment);
   }
 
   async handleStripeWebhook(req: Request, res: Response): Promise<void> {

@@ -69,9 +69,9 @@ export class PaymentRepository {
     ]);
   }
 
-  async findOrderById(orderId: UUID): Promise<{ id: UUID; grand_total: string; status: string; currency: string } | null> {
-    const { rows } = await this.pool.query<{ id: UUID; grand_total: string; status: string; currency: string }>(
-      `SELECT id, grand_total, status, currency FROM orders WHERE id = $1`,
+  async findOrderById(orderId: UUID): Promise<{ id: UUID; customer_id: UUID; grand_total: string; status: string; currency: string } | null> {
+    const { rows } = await this.pool.query<{ id: UUID; customer_id: UUID; grand_total: string; status: string; currency: string }>(
+      `SELECT id, customer_id, grand_total, status, currency FROM orders WHERE id = $1`,
       [orderId],
     );
     return rows[0] || null;

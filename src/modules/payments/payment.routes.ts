@@ -30,4 +30,11 @@ router.post(
   asyncHandler((req, res) => ctrl().createIntent(req, res)),
 );
 
+// POST /:orderId/capture — Capture payment after provider approval (not for stripe because it is on automatic mode)
+router.post(
+  '/:orderId/capture',
+  authenticateCustomer,
+  asyncHandler((req, res) => ctrl().capture(req, res)),
+);
+
 export { router as paymentWebhookRoutes };

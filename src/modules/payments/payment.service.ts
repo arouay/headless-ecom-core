@@ -7,7 +7,7 @@ import type { IPaymentProvider } from './providers/paymentProvider.interface';
 import type { Payment, PaymentStatus, PaymentProvider as PaymentProviderType } from './payment.model';
 import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
-import { NotFoundError, BadRequestError } from '../../shared/errors/AppError';
+import { NotFoundError, BadRequestError, ForbiddenError } from '../../shared/errors/AppError';
 import type { UUID, PaginationParams, PaginatedResult } from '../../shared/types/common';
 import { logger } from '../../config/logger';
 
@@ -35,16 +35,24 @@ export class PaymentService {
     return provider;
   }
 
-  async createPaymentIntent(
-    orderId: UUID,
-    providerName?: PaymentProviderType,
-    metadata?: Record<string, string>,
-  ): Promise<{ payment: Payment; clientSecret?: string; approvalUrl?: string }> {
+  private async findOrderAndVerifyOwnership(orderId: UUID, customerId: UUID) {
     const order = await this.repo.findOrderById(orderId);
-
     if (!order) {
       throw new NotFoundError('Order', orderId);
     }
+    if (order.customer_id !== customerId) {
+      throw new ForbiddenError('You do not have access to this order');
+    }
+    return order;
+  }
+
+  async createPaymentIntent(
+    orderId: UUID,
+    customerId: UUID,
+    providerName?: PaymentProviderType,
+    metadata?: Record<string, string>,
+  ): Promise<{ payment: Payment; clientSecret?: string; approvalUrl?: string }> {
+    const order = await this.findOrderAndVerifyOwnership(orderId, customerId);
 
     if (order.status !== 'pending') {
       throw new BadRequestError(`Cannot create payment intent for order with status '${order.status}'`);
@@ -175,6 +183,47 @@ export class PaymentService {
       { paymentId: payment.id, orderId: payment.order_id, type: eventData.type, provider: providerName },
       'Webhook event processed',
     );
+  }
+
+  async capturePayment(orderId: UUID, customerId: UUID): Promise<Payment> {
+    await this.findOrderAndVerifyOwnership(orderId, customerId);
+
+    const payment = await this.repo.findByOrderId(orderId);
+
+    if (!payment) {
+      throw new NotFoundError('Payment for order', orderId);
+    }
+
+    if (!payment.provider_payment_id) {
+      throw new BadRequestError('Payment has no provider payment ID');
+    }
+
+    if (payment.status === 'succeeded') {
+      return payment;
+    }
+
+    if (payment.provider === 'stripe') {
+      throw new BadRequestError('Stripe payments are captured automatically. Manual capture is not supported.');
+    }
+
+    const provider = this.getProvider(payment.provider);
+
+    const result = await provider.capturePayment(payment.provider_payment_id);
+
+    await this.repo.updateStatus(payment.id, 'succeeded');
+    await this.repo.updateOrderStatus(orderId, 'confirmed');
+    await this.repo.insertOrderStatusHistory(orderId, 'confirmed', `Payment captured via ${payment.provider}`);
+
+    this.eventBus.emit(EventTypes.PAYMENT_SUCCEEDED, {
+      paymentId: payment.id,
+      orderId,
+      provider: payment.provider,
+      amount: result.amount,
+    });
+
+    logger.info({ paymentId: payment.id, orderId, provider: payment.provider }, 'Payment captured');
+
+    return (await this.repo.findById(payment.id))!;
   }
 
   async getByOrderId(orderId: UUID): Promise<Payment> {

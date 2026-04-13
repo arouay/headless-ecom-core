@@ -9,7 +9,8 @@ import type {
   RefundResult,
   WebhookEventData,
 } from '../payment.model';
-import { BadRequestError } from '../../../shared/errors/AppError';
+import { BadRequestError, AppError } from '../../../shared/errors/AppError';
+import { logger } from '../../../config/logger';
 
 @injectable()
 export class StripeProvider implements IPaymentProvider {
@@ -22,52 +23,84 @@ export class StripeProvider implements IPaymentProvider {
     });
   }
 
+  private handleStripeError(err: unknown, context: string): never {
+    if (err instanceof Stripe.errors.StripeAuthenticationError) {
+      logger.error({ err, context }, 'Stripe authentication failed — check STRIPE_SECRET_KEY');
+      throw new AppError(
+        'Payment provider configuration error. Please contact support.',
+        502,
+        'PAYMENT_PROVIDER_ERROR',
+      );
+    }
+    if (err instanceof Stripe.errors.StripeError) {
+      logger.error({ err, context }, 'Stripe API error');
+      throw new AppError(
+        err.message || 'Payment provider error',
+        502,
+        'PAYMENT_PROVIDER_ERROR',
+      );
+    }
+    throw err;
+  }
+
   async createPaymentIntent(params: CreatePaymentIntentParams): Promise<PaymentIntentResult> {
     const amountCentimes = Math.round(params.amount * 100);
 
-    const intent = await this.stripe.paymentIntents.create({
-      amount: amountCentimes,
-      currency: params.currency.toLowerCase(),
-      metadata: {
-        orderId: params.orderId,
-        ...params.metadata,
-      },
-      capture_method: 'automatic',
-    });
+    try {
+      const intent = await this.stripe.paymentIntents.create({
+        amount: amountCentimes,
+        currency: params.currency.toLowerCase(),
+        metadata: {
+          orderId: params.orderId,
+          ...params.metadata,
+        },
+        capture_method: 'automatic',
+      });
 
-    return {
-      providerPaymentId: intent.id,
-      clientSecret: intent.client_secret || undefined,
-      status: intent.status,
-    };
+      return {
+        providerPaymentId: intent.id,
+        clientSecret: intent.client_secret || undefined,
+        status: intent.status,
+      };
+    } catch (err) {
+      this.handleStripeError(err, 'createPaymentIntent');
+    }
   }
 
   async capturePayment(providerPaymentId: string): Promise<CaptureResult> {
-    const intent = await this.stripe.paymentIntents.capture(providerPaymentId);
+    try {
+      const intent = await this.stripe.paymentIntents.capture(providerPaymentId);
 
-    return {
-      providerPaymentId: intent.id,
-      status: intent.status,
-      amount: intent.amount / 100,
-    };
+      return {
+        providerPaymentId: intent.id,
+        status: intent.status,
+        amount: intent.amount / 100,
+      };
+    } catch (err) {
+      this.handleStripeError(err, 'capturePayment');
+    }
   }
 
   async refundPayment(providerPaymentId: string, amountCentimes?: number): Promise<RefundResult> {
-    const refundParams: Stripe.RefundCreateParams = {
-      payment_intent: providerPaymentId,
-    };
+    try {
+      const refundParams: Stripe.RefundCreateParams = {
+        payment_intent: providerPaymentId,
+      };
 
-    if (amountCentimes) {
-      refundParams.amount = amountCentimes;
+      if (amountCentimes) {
+        refundParams.amount = amountCentimes;
+      }
+
+      const refund = await this.stripe.refunds.create(refundParams);
+
+      return {
+        providerRefundId: refund.id,
+        status: refund.status || 'succeeded',
+        amount: (refund.amount || 0) / 100,
+      };
+    } catch (err) {
+      this.handleStripeError(err, 'refundPayment');
     }
-
-    const refund = await this.stripe.refunds.create(refundParams);
-
-    return {
-      providerRefundId: refund.id,
-      status: refund.status || 'succeeded',
-      amount: (refund.amount || 0) / 100,
-    };
   }
 
   verifyWebhookSignature(payload: Buffer, signature: string): boolean {
