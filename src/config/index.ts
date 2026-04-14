@@ -44,6 +44,12 @@ export const config = {
     originCountry: process.env.SHIPPING_ORIGIN_COUNTRY || 'FR',
   },
 
+  email: {
+    resendApiKey: process.env.RESEND_API_KEY || '',
+    fromAddress: process.env.EMAIL_FROM_ADDRESS || 'onboarding@resend.dev',
+    fromName: process.env.EMAIL_FROM_NAME || 'My Store',
+  },
+
   cors: {
     origins: (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:3001,http://localhost:5173').split(
       ',',

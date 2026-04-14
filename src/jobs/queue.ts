@@ -11,6 +11,7 @@ const connection = {
 export const webhookQueue = new Queue('webhook-delivery', { connection });
 export const cartCleanupQueue = new Queue('cart-cleanup', { connection });
 export const campaignSchedulerQueue = new Queue('campaign-scheduler', { connection });
+export const emailQueue = new Queue('email-delivery', { connection });
 
 export function createWorker(queueName: string, processor: (job: Job) => Promise<void>, concurrency = 5): Worker {
   const worker = new Worker(queueName, processor, {

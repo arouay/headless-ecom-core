@@ -9,9 +9,11 @@ import { testRedisConnection, closeRedisConnection } from './config/redis';
 import { container } from './container';
 import { CacheInvalidationHandler } from './shared/events/handlers/cacheInvalidationHandler';
 import { WebhookEventHandler } from './shared/events/handlers/webhookHandler';
+import { EmailEventHandler } from './shared/events/handlers/emailEventHandler';
 import { startWebhookDeliveryWorker } from './jobs/webhookDelivery.job';
 import { startCartCleanupWorker, scheduleCartCleanup } from './jobs/cartCleanup.job';
 import { startCampaignSchedulerWorker, scheduleCampaignScheduler } from './jobs/campaignScheduler.job';
+import { startEmailDeliveryWorker } from './jobs/emailDelivery.job';
 
 async function bootstrap(): Promise<void> {
   try {
@@ -26,10 +28,14 @@ async function bootstrap(): Promise<void> {
     const webhookHandler = container.resolve(WebhookEventHandler);
     webhookHandler.register();
 
+    const emailHandler = container.resolve(EmailEventHandler);
+    emailHandler.register();
+
     // Start BullMQ workers
     startWebhookDeliveryWorker();
     startCartCleanupWorker();
     startCampaignSchedulerWorker();
+    startEmailDeliveryWorker();
 
     // Schedule recurring jobs
     await scheduleCartCleanup();
