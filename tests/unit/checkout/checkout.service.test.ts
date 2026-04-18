@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { CheckoutService } from '../../../src/modules/checkout/checkout.service';
 import { CheckoutRepository } from '../../../src/modules/checkout/checkout.repository';
+import { TaxRateRepository } from '../../../src/modules/markets/tax-rate.repository';
 import { createMockEventBus } from '../../helpers/mocks';
 import { NotFoundError, BadRequestError } from '../../../src/shared/errors/AppError';
 import { EventTypes } from '../../../src/shared/events/eventTypes';
@@ -52,9 +53,21 @@ function createMockRepo(client: PoolClient): CheckoutRepository {
   } as unknown as CheckoutRepository;
 }
 
+function createMockTaxRateRepo(): TaxRateRepository {
+  return {
+    findByMarketId: vi.fn().mockResolvedValue([]),
+    findById: vi.fn().mockResolvedValue(null),
+    findDefaultByMarketId: vi.fn().mockResolvedValue(null),
+    create: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+  } as unknown as TaxRateRepository;
+}
+
 describe('CheckoutService', () => {
   let service: CheckoutService;
   let repo: ReturnType<typeof createMockRepo>;
+  let taxRateRepo: ReturnType<typeof createMockTaxRateRepo>;
   let client: PoolClient;
   let eventBus: EventBus;
 
@@ -73,8 +86,9 @@ describe('CheckoutService', () => {
     vi.clearAllMocks();
     client = createMockClient();
     repo = createMockRepo(client);
+    taxRateRepo = createMockTaxRateRepo();
     eventBus = createMockEventBus();
-    service = new CheckoutService(repo as any, eventBus);
+    service = new CheckoutService(repo as any, taxRateRepo as any, eventBus);
   });
 
   describe('checkout', () => {

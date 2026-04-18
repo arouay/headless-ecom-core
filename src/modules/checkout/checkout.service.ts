@@ -3,6 +3,7 @@ import { DI_TOKENS } from '../../container';
 import type { EventBus } from '../../shared/events/eventBus';
 import { EventTypes } from '../../shared/events/eventTypes';
 import { CheckoutRepository } from './checkout.repository';
+import { TaxRateRepository } from '../markets/tax-rate.repository';
 import type { CheckoutParams, CheckoutResult, ShippingRateResponse } from './checkout.model';
 import { NotFoundError, BadRequestError } from '../../shared/errors/AppError';
 import { generateOrderNumber } from '../../shared/utils/crypto';
@@ -12,6 +13,7 @@ import { logger } from '../../config/logger';
 export class CheckoutService {
   constructor(
     @inject(CheckoutRepository) private repo: CheckoutRepository,
+    @inject(TaxRateRepository) private taxRateRepo: TaxRateRepository,
     @inject(DI_TOKENS.EventBus) private eventBus: EventBus,
   ) {}
 
@@ -102,11 +104,22 @@ export class CheckoutService {
 
       const shippingCost = Number(shippingRate.price);
 
-      // 8. Calculate grand total
+      // 8. Calculate VAT
       discountAmount = Math.round(discountAmount * 100) / 100;
-      const grandTotal = Math.round((subtotal - discountAmount + shippingCost) * 100) / 100;
+      const taxableAmount = subtotal - discountAmount + shippingCost;
+      let taxAmount = 0;
 
-      // 9. Create order
+      if (params.marketId) {
+        const taxRate = await this.taxRateRepo.findDefaultByMarketId(params.marketId, client);
+        if (taxRate) {
+          taxAmount = Math.round(taxableAmount * (Number(taxRate.rate) / 100) * 100) / 100;
+        }
+      }
+
+      // 9. Calculate grand total
+      const grandTotal = Math.round((taxableAmount + taxAmount) * 100) / 100;
+
+      // 10. Create order
       const orderNumber = generateOrderNumber();
       const order = await this.repo.insertOrder(client, {
         customerId: params.customerId,
@@ -117,6 +130,7 @@ export class CheckoutService {
         subtotal,
         discountAmount,
         shippingCost,
+        taxAmount,
         grandTotal,
         couponCode: cart.coupon_code || null,
         customerEmail: params.customerEmail,

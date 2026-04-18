@@ -41,6 +41,7 @@ export class CheckoutController {
       customerEmail: customer_email,
       customerPhone: customer_phone,
       currency: req.market?.currency_code ?? 'EUR',
+      marketId: req.market?.id,
     });
 
     sendCreated(res, result);

@@ -1,4 +1,4 @@
--- Up
+-- Up migration
 CREATE TABLE markets (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   code VARCHAR(5) NOT NULL UNIQUE,          -- e.g. 'fr', 'de', 'us', 'ch'
@@ -29,6 +29,6 @@ CREATE UNIQUE INDEX idx_markets_single_default ON markets (is_default) WHERE is_
 -- Ensure only one default language per market
 CREATE UNIQUE INDEX idx_market_languages_single_default ON market_languages (market_id) WHERE is_default = true;
 
--- Down
+-- Down migration
 DROP TABLE IF EXISTS market_languages;
 DROP TABLE IF EXISTS markets;

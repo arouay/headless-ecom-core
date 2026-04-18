@@ -61,6 +61,7 @@ export interface InsertOrderParams {
   subtotal: number;
   discountAmount: number;
   shippingCost: number;
+  taxAmount: number;
   grandTotal: number;
   couponCode: string | null;
   customerEmail: string;
@@ -204,8 +205,8 @@ export class CheckoutRepository {
        ) VALUES (
          $1, $2, 'pending', $3,
          $4, $5,
-         $6, $7, $8, 0, $9,
-         $10, $11, $12, NULL, NOW()
+         $6, $7, $8, $9, $10,
+         $11, $12, $13, NULL, NOW()
        ) RETURNING id, order_number, grand_total`,
       [
         params.customerId,
@@ -216,6 +217,7 @@ export class CheckoutRepository {
         params.subtotal,
         params.discountAmount,
         params.shippingCost,
+        params.taxAmount,
         params.grandTotal,
         params.couponCode,
         params.customerEmail,

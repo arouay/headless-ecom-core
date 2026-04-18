@@ -28,6 +28,7 @@ const Payments = lazy(() => import('@/pages/payments/index'));
 const PaymentDetail = lazy(() => import('@/pages/payments/detail'));
 const Webhooks = lazy(() => import('@/pages/webhooks/index'));
 const Notifications = lazy(() => import('@/pages/notifications/index'));
+const Markets = lazy(() => import('@/pages/markets/index'));
 const AdminUsers = lazy(() => import('@/pages/admin-users/index'));
 
 function SuspenseWrapper({ children }: { children: React.ReactNode }) {
@@ -66,6 +67,7 @@ export const router = createBrowserRouter([
           { path: 'payments/:id', element: <SuspenseWrapper><PaymentDetail /></SuspenseWrapper> },
           { path: 'webhooks', element: <SuspenseWrapper><Webhooks /></SuspenseWrapper> },
           { path: 'notifications', element: <SuspenseWrapper><Notifications /></SuspenseWrapper> },
+          { path: 'markets', element: <SuspenseWrapper><Markets /></SuspenseWrapper> },
           {
             element: <RoleGuard allowedRoles={['super_admin']} />,
             children: [

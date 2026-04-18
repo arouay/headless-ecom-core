@@ -10,6 +10,7 @@ export interface CheckoutParams {
   customerEmail: string;
   customerPhone?: string;
   currency: string;
+  marketId?: UUID;
 }
 
 export interface CheckoutResult {
