@@ -122,6 +122,13 @@ export class EmailEventHandler {
       orderNumber: order.order_number,
       grandTotal: this.formatCurrency(order.grand_total, order.currency),
       currency: order.currency,
+      itemsHtml: this.buildOrderItemsHtml(order.items, order.currency),
+      subtotal: this.formatCurrency(order.subtotal, order.currency),
+      shippingTotal: this.formatCurrency(order.shipping_total, order.currency),
+      taxAmount: this.formatCurrency(order.tax_amount, order.currency),
+      discountAmount: this.formatCurrency(order.discount_amount, order.currency),
+      shippingAddress: this.formatAddress(order.shipping_address),
+      invoiceUrl: `/account/orders/${data.orderId}`,
     });
   }
 

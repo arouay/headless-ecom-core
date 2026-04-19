@@ -25,6 +25,13 @@ router.get(
   asyncHandler((req, res) => ctrl.getOrder(req, res)),
 );
 
+// GET /:id/invoice — download invoice PDF (admin)
+router.get(
+  '/:id/invoice',
+  validate(getOrderSchema),
+  asyncHandler((req, res) => ctrl.downloadInvoiceAdmin(req, res)),
+);
+
 // PATCH /:id/status — update order status
 router.patch(
   '/:id/status',

@@ -25,6 +25,13 @@ router.get(
   asyncHandler((req, res) => ctrl.getMyOrder(req, res)),
 );
 
+// GET /:id/invoice — download invoice PDF
+router.get(
+  '/:id/invoice',
+  validate(getOrderSchema),
+  asyncHandler((req, res) => ctrl.downloadInvoice(req, res)),
+);
+
 // POST /:id/cancel — cancel my order
 router.post(
   '/:id/cancel',

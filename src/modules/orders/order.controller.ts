@@ -1,6 +1,7 @@
 import { injectable, inject } from 'tsyringe';
 import type { Request, Response } from 'express';
 import { OrderService } from './order.service';
+import { InvoiceService } from './invoice.service';
 import type { OrderStatus } from './order.model';
 import { sendSuccess, sendPaginated } from '../../shared/utils/response';
 import { parsePagination } from '../../shared/utils/pagination';
@@ -8,7 +9,10 @@ import { UnauthorizedError } from '../../shared/errors/AppError';
 
 @injectable()
 export class OrderController {
-  constructor(@inject(OrderService) private service: OrderService) {}
+  constructor(
+    @inject(OrderService) private service: OrderService,
+    @inject(InvoiceService) private invoiceService: InvoiceService,
+  ) {}
 
   // --- Storefront ---
 
@@ -28,6 +32,22 @@ export class OrderController {
     const id = req.params.id as string;
     const order = await this.service.getById(id, req.customer.id);
     sendSuccess(res, order);
+  }
+
+  async downloadInvoice(req: Request, res: Response): Promise<void> {
+    if (!req.customer) {
+      throw new UnauthorizedError();
+    }
+    const id = req.params.id as string;
+    const order = await this.service.getById(id, req.customer.id);
+    const locale = req.query.locale as string | undefined;
+    const currency = req.market?.currency_code;
+    const pdf = await this.invoiceService.generateInvoicePdf(id, req.customer.id, locale, currency);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="invoice-${order.order_number}.pdf"`);
+    res.setHeader('Content-Length', pdf.length);
+    res.end(pdf);
   }
 
   async cancelMyOrder(req: Request, res: Response): Promise<void> {
@@ -65,6 +85,19 @@ export class OrderController {
     const changedBy = req.admin?.id;
     const order = await this.service.updateStatus(id, status as OrderStatus, changedBy, note);
     sendSuccess(res, order);
+  }
+
+  async downloadInvoiceAdmin(req: Request, res: Response): Promise<void> {
+    const id = req.params.id as string;
+    const order = await this.service.getById(id);
+    const locale = req.query.locale as string | undefined;
+    const currency = req.market?.currency_code;
+    const pdf = await this.invoiceService.generateInvoicePdf(id, undefined, locale, currency);
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="invoice-${order.order_number}.pdf"`);
+    res.setHeader('Content-Length', pdf.length);
+    res.end(pdf);
   }
 
   async refundOrder(req: Request, res: Response): Promise<void> {
