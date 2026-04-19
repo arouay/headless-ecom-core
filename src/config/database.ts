@@ -1,6 +1,9 @@
-import { Pool } from 'pg';
+import { Pool, types } from 'pg';
 import { config } from './index';
 import { logger } from './logger';
+
+// PostgreSQL NUMERIC/DECIMAL → JavaScript number (OID 1700)
+types.setTypeParser(1700, (val) => parseFloat(val));
 
 export const pool = new Pool({
   connectionString: config.database.url,
