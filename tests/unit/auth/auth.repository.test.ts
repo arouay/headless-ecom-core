@@ -27,10 +27,7 @@ describe('AuthRepository', () => {
       const result = await repo.findCustomerByEmail('john@example.com');
 
       expect(result).toEqual(customer);
-      expect(pool.query).toHaveBeenCalledWith(
-        'SELECT * FROM customers WHERE email = $1',
-        ['john@example.com']
-      );
+      expect(pool.query).toHaveBeenCalledWith('SELECT * FROM customers WHERE email = $1', ['john@example.com']);
     });
 
     it('should return null when customer not found', async () => {
@@ -57,10 +54,13 @@ describe('AuthRepository', () => {
       const result = await repo.createCustomer(input);
 
       expect(result).toEqual(created);
-      expect(pool.query).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO customers'),
-        [input.email, input.password_hash, input.first_name, input.last_name, input.phone]
-      );
+      expect(pool.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO customers'), [
+        input.email,
+        input.password_hash,
+        input.first_name,
+        input.last_name,
+        input.phone,
+      ]);
     });
 
     it('should pass null for missing phone', async () => {
@@ -76,10 +76,13 @@ describe('AuthRepository', () => {
       const result = await repo.createCustomer(input);
 
       expect(result).toEqual(created);
-      expect(pool.query).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO customers'),
-        [input.email, input.password_hash, input.first_name, input.last_name, null]
-      );
+      expect(pool.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO customers'), [
+        input.email,
+        input.password_hash,
+        input.first_name,
+        input.last_name,
+        null,
+      ]);
     });
   });
 
@@ -100,7 +103,7 @@ describe('AuthRepository', () => {
       expect(result).toEqual(token);
       expect(pool.query).toHaveBeenCalledWith(
         expect.stringContaining('WHERE token_hash = $1 AND revoked = false AND expires_at > NOW()'),
-        ['abc123']
+        ['abc123'],
       );
     });
 
@@ -119,10 +122,7 @@ describe('AuthRepository', () => {
 
       await repo.revokeRefreshToken('tok-1');
 
-      expect(pool.query).toHaveBeenCalledWith(
-        'UPDATE refresh_tokens SET revoked = true WHERE id = $1',
-        ['tok-1']
-      );
+      expect(pool.query).toHaveBeenCalledWith('UPDATE refresh_tokens SET revoked = true WHERE id = $1', ['tok-1']);
     });
   });
 
@@ -141,10 +141,7 @@ describe('AuthRepository', () => {
       const result = await repo.findCustomerById('cust-1');
 
       expect(result).toEqual(customer);
-      expect(pool.query).toHaveBeenCalledWith(
-        'SELECT * FROM customers WHERE id = $1',
-        ['cust-1']
-      );
+      expect(pool.query).toHaveBeenCalledWith('SELECT * FROM customers WHERE id = $1', ['cust-1']);
     });
 
     it('should return null when id not found', async () => {
@@ -172,10 +169,12 @@ describe('AuthRepository', () => {
       const result = await repo.createRefreshToken('cust-1', 'customer', 'hash123', expiresAt);
 
       expect(result).toEqual(token);
-      expect(pool.query).toHaveBeenCalledWith(
-        expect.stringContaining('INSERT INTO refresh_tokens'),
-        ['cust-1', 'customer', 'hash123', expiresAt]
-      );
+      expect(pool.query).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO refresh_tokens'), [
+        'cust-1',
+        'customer',
+        'hash123',
+        expiresAt,
+      ]);
     });
   });
 
@@ -187,7 +186,7 @@ describe('AuthRepository', () => {
 
       expect(pool.query).toHaveBeenCalledWith(
         'UPDATE refresh_tokens SET revoked = true WHERE user_id = $1 AND user_type = $2 AND revoked = false',
-        ['cust-1', 'customer']
+        ['cust-1', 'customer'],
       );
     });
   });

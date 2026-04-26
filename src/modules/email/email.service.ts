@@ -28,10 +28,7 @@ export class EmailService {
     } catch (err) {
       await this.notificationRepo.updateNotificationStatus(data.notificationId, 'failed');
 
-      logger.error(
-        { err, notificationId: data.notificationId, to: data.to },
-        'Email delivery failed',
-      );
+      logger.error({ err, notificationId: data.notificationId, to: data.to }, 'Email delivery failed');
 
       throw err;
     }

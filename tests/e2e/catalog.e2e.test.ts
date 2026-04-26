@@ -1,8 +1,13 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import {
-  getTestPool, cleanDatabase, closeTestPool,
-  createTestAdmin, createTestBrand, createTestCategory, createTestProduct,
+  getTestPool,
+  cleanDatabase,
+  closeTestPool,
+  createTestAdmin,
+  createTestBrand,
+  createTestCategory,
+  createTestProduct,
   generateAccessToken,
 } from '../helpers/e2e-setup';
 import { Pool } from 'pg';
@@ -12,9 +17,16 @@ vi.mock('../../src/config/redis', () => {
   const store = new Map<string, string>();
   const mockRedis = {
     get: vi.fn(async (key: string) => store.get(key) || null),
-    setex: vi.fn(async (key: string, _ttl: number, val: string) => { store.set(key, val); }),
-    set: vi.fn(async (key: string, val: string) => { store.set(key, val); }),
-    del: vi.fn(async (...keys: string[]) => { keys.forEach(k => store.delete(k)); return keys.length; }),
+    setex: vi.fn(async (key: string, _ttl: number, val: string) => {
+      store.set(key, val);
+    }),
+    set: vi.fn(async (key: string, val: string) => {
+      store.set(key, val);
+    }),
+    del: vi.fn(async (...keys: string[]) => {
+      keys.forEach((k) => store.delete(k));
+      return keys.length;
+    }),
     incr: vi.fn(async (key: string) => {
       const v = parseInt(store.get(key) || '0', 10) + 1;
       store.set(key, String(v));
@@ -87,10 +99,7 @@ describe('Catalog E2E - Brands', () => {
       await createTestBrand(pool, 'Adidas');
       await createTestBrand(pool, 'Puma');
 
-      const res = await request(app)
-        .get('/api/admin/brands')
-        .set('Authorization', `Bearer ${adminToken}`)
-        .expect(200);
+      const res = await request(app).get('/api/admin/brands').set('Authorization', `Bearer ${adminToken}`).expect(200);
 
       expect(res.body.data.length).toBeGreaterThanOrEqual(2);
     });
@@ -121,9 +130,7 @@ describe('Catalog E2E - Brands', () => {
     it('should list active brands', async () => {
       await createTestBrand(pool, 'ActiveBrand');
 
-      const res = await request(app)
-        .get('/api/storefront/brands')
-        .expect(200);
+      const res = await request(app).get('/api/storefront/brands').expect(200);
 
       expect(res.body.data.length).toBeGreaterThanOrEqual(1);
     });
@@ -131,9 +138,7 @@ describe('Catalog E2E - Brands', () => {
     it('should get brand by slug', async () => {
       const brand = await createTestBrand(pool, 'TestBrand');
 
-      const res = await request(app)
-        .get(`/api/storefront/brands/${brand.slug}`)
-        .expect(200);
+      const res = await request(app).get(`/api/storefront/brands/${brand.slug}`).expect(200);
 
       expect(res.body.data.id).toBe(brand.id);
     });
@@ -171,9 +176,7 @@ describe('Catalog E2E - Categories', () => {
       await createTestCategory(pool, 'Cat1');
       await createTestCategory(pool, 'Cat2');
 
-      const res = await request(app)
-        .get('/api/storefront/categories')
-        .expect(200);
+      const res = await request(app).get('/api/storefront/categories').expect(200);
 
       expect(res.body.data.length).toBeGreaterThanOrEqual(2);
     });
@@ -181,9 +184,7 @@ describe('Catalog E2E - Categories', () => {
     it('should get category by slug', async () => {
       const cat = await createTestCategory(pool, 'TestCat');
 
-      const res = await request(app)
-        .get(`/api/storefront/categories/${cat.slug}`)
-        .expect(200);
+      const res = await request(app).get(`/api/storefront/categories/${cat.slug}`).expect(200);
 
       expect(res.body.data.id).toBe(cat.id);
     });
@@ -259,9 +260,7 @@ describe('Catalog E2E - Products', () => {
       await createTestProduct(pool, { status: 'active', name: 'Active2' });
       await createTestProduct(pool, { status: 'draft', name: 'Draft1' });
 
-      const res = await request(app)
-        .get('/api/storefront/products')
-        .expect(200);
+      const res = await request(app).get('/api/storefront/products').expect(200);
 
       // Only active products
       const names = res.body.data.map((p: any) => p.status);
@@ -271,9 +270,7 @@ describe('Catalog E2E - Products', () => {
     it('should get product by slug', async () => {
       const { product } = await createTestProduct(pool, { name: 'SlugTest Product' });
 
-      const res = await request(app)
-        .get(`/api/storefront/products/${product.slug}`)
-        .expect(200);
+      const res = await request(app).get(`/api/storefront/products/${product.slug}`).expect(200);
 
       expect(res.body.data.id).toBe(product.id);
       expect(res.body.data).toHaveProperty('variants');
@@ -283,18 +280,14 @@ describe('Catalog E2E - Products', () => {
       await createTestProduct(pool, { name: 'Wireless Headphones', status: 'active' });
       await createTestProduct(pool, { name: 'USB Cable', status: 'active' });
 
-      const res = await request(app)
-        .get('/api/storefront/products?q=headphones')
-        .expect(200);
+      const res = await request(app).get('/api/storefront/products?q=headphones').expect(200);
 
       expect(res.body.data.length).toBeGreaterThanOrEqual(1);
       expect(res.body.data[0].name).toContain('Headphones');
     });
 
     it('should return 404 for non-existent slug', async () => {
-      await request(app)
-        .get('/api/storefront/products/non-existent-slug')
-        .expect(404);
+      await request(app).get('/api/storefront/products/non-existent-slug').expect(404);
     });
   });
 
@@ -311,9 +304,7 @@ describe('Catalog E2E - Products', () => {
     });
 
     it('should reject admin routes without auth', async () => {
-      await request(app)
-        .get('/api/admin/products')
-        .expect(401);
+      await request(app).get('/api/admin/products').expect(401);
     });
   });
 });

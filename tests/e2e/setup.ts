@@ -11,9 +11,16 @@ vi.mock('../../src/config/redis', () => {
   const store = new Map<string, string>();
   const mockRedis = {
     get: vi.fn(async (key: string) => store.get(key) || null),
-    setex: vi.fn(async (key: string, _ttl: number, val: string) => { store.set(key, val); }),
-    set: vi.fn(async (key: string, val: string) => { store.set(key, val); }),
-    del: vi.fn(async (...keys: string[]) => { keys.forEach(k => store.delete(k)); return keys.length; }),
+    setex: vi.fn(async (key: string, _ttl: number, val: string) => {
+      store.set(key, val);
+    }),
+    set: vi.fn(async (key: string, val: string) => {
+      store.set(key, val);
+    }),
+    del: vi.fn(async (...keys: string[]) => {
+      keys.forEach((k) => store.delete(k));
+      return keys.length;
+    }),
     incr: vi.fn(async (key: string) => {
       const v = parseInt(store.get(key) || '0', 10) + 1;
       store.set(key, String(v));

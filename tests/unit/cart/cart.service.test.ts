@@ -108,7 +108,11 @@ describe('CartService', () => {
   describe('addItem', () => {
     it('should validate variant exists and add to cart', async () => {
       (repo.findVariantWithInventory as ReturnType<typeof vi.fn>).mockResolvedValue({
-        id: 'var-1', price: 29.99, sku: 'TST-001', stock_quantity: 10, reserved: 0,
+        id: 'var-1',
+        price: 29.99,
+        sku: 'TST-001',
+        stock_quantity: 10,
+        reserved: 0,
       });
       (repo.addItem as ReturnType<typeof vi.fn>).mockResolvedValue({
         id: 'ci-1',
@@ -133,7 +137,11 @@ describe('CartService', () => {
 
     it('should throw BadRequestError for insufficient stock', async () => {
       (repo.findVariantWithInventory as ReturnType<typeof vi.fn>).mockResolvedValue({
-        id: 'var-1', price: 29.99, sku: 'TST-001', stock_quantity: 2, reserved: 1,
+        id: 'var-1',
+        price: 29.99,
+        sku: 'TST-001',
+        stock_quantity: 2,
+        reserved: 1,
       });
 
       await expect(service.addItem('cart-1', 'var-1', 5)).rejects.toThrow(BadRequestError);

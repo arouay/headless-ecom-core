@@ -185,14 +185,10 @@ export class CategoryRepository {
     const brandIds = [...new Set(products.map((p: any) => p.brand_id).filter(Boolean))] as string[];
 
     const [variants, images, categories, brands] = await Promise.all([
-      this.pool.query(
-        `SELECT * FROM product_variants WHERE product_id = ANY($1) ORDER BY sort_order ASC, name ASC`,
-        [ids],
-      ),
-      this.pool.query(
-        `SELECT * FROM product_images WHERE product_id = ANY($1) ORDER BY sort_order ASC`,
-        [ids],
-      ),
+      this.pool.query(`SELECT * FROM product_variants WHERE product_id = ANY($1) ORDER BY sort_order ASC, name ASC`, [
+        ids,
+      ]),
+      this.pool.query(`SELECT * FROM product_images WHERE product_id = ANY($1) ORDER BY sort_order ASC`, [ids]),
       this.pool.query(
         `SELECT pc.product_id, c.id, c.name, c.slug FROM categories c
          INNER JOIN product_categories pc ON c.id = pc.category_id
@@ -235,7 +231,7 @@ export class CategoryRepository {
       variants: variantsByProduct.get(p.id) ?? [],
       images: imagesByProduct.get(p.id) ?? [],
       categories: categoriesByProduct.get(p.id) ?? [],
-      brand: p.brand_id ? brandsById.get(p.brand_id) ?? null : null,
+      brand: p.brand_id ? (brandsById.get(p.brand_id) ?? null) : null,
     }));
 
     return { data: enriched, total };

@@ -195,18 +195,12 @@ export class OrderRepository {
     return this.pool.connect();
   }
 
-  async cancelOrderWithInventoryRelease(
-    orderId: UUID,
-    items: { variant_id: UUID; quantity: number }[],
-  ): Promise<void> {
+  async cancelOrderWithInventoryRelease(orderId: UUID, items: { variant_id: UUID; quantity: number }[]): Promise<void> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
 
-      await client.query(
-        `UPDATE orders SET status = 'cancelled', updated_at = NOW() WHERE id = $1`,
-        [orderId],
-      );
+      await client.query(`UPDATE orders SET status = 'cancelled', updated_at = NOW() WHERE id = $1`, [orderId]);
 
       for (const item of items) {
         await client.query(

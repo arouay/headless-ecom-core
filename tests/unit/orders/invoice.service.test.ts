@@ -89,30 +89,27 @@ describe('InvoiceService', () => {
       expect(orderService.getById).toHaveBeenCalledWith('order-1', undefined);
     });
 
-    it.each([
-      OrderStatus.CONFIRMED,
-      OrderStatus.PROCESSING,
-      OrderStatus.SHIPPED,
-      OrderStatus.DELIVERED,
-    ])('should allow invoice for %s status', async (status) => {
-      const order = { ...sampleOrder, status };
-      (orderService.getById as ReturnType<typeof vi.fn>).mockResolvedValue(order);
+    it.each([OrderStatus.CONFIRMED, OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.DELIVERED])(
+      'should allow invoice for %s status',
+      async (status) => {
+        const order = { ...sampleOrder, status };
+        (orderService.getById as ReturnType<typeof vi.fn>).mockResolvedValue(order);
 
-      const pdf = await service.generateInvoicePdf('order-1');
+        const pdf = await service.generateInvoicePdf('order-1');
 
-      expect(pdf).toBeInstanceOf(Buffer);
-    });
+        expect(pdf).toBeInstanceOf(Buffer);
+      },
+    );
 
-    it.each([
-      OrderStatus.PENDING,
-      OrderStatus.CANCELLED,
-      OrderStatus.REFUNDED,
-    ])('should throw BadRequestError for %s status', async (status) => {
-      const order = { ...sampleOrder, status };
-      (orderService.getById as ReturnType<typeof vi.fn>).mockResolvedValue(order);
+    it.each([OrderStatus.PENDING, OrderStatus.CANCELLED, OrderStatus.REFUNDED])(
+      'should throw BadRequestError for %s status',
+      async (status) => {
+        const order = { ...sampleOrder, status };
+        (orderService.getById as ReturnType<typeof vi.fn>).mockResolvedValue(order);
 
-      await expect(service.generateInvoicePdf('order-1')).rejects.toThrow(BadRequestError);
-    });
+        await expect(service.generateInvoicePdf('order-1')).rejects.toThrow(BadRequestError);
+      },
+    );
 
     it('should pass locale to PDF generation', async () => {
       (orderService.getById as ReturnType<typeof vi.fn>).mockResolvedValue(sampleOrder);
@@ -138,17 +135,14 @@ describe('InvoiceService', () => {
       expect(header).toBe('%PDF-');
     });
 
-    it.each(['fr', 'de', 'es', 'it', 'nl'])(
-      'should generate valid PDF for %s locale',
-      async (locale) => {
-        (orderService.getById as ReturnType<typeof vi.fn>).mockResolvedValue(sampleOrder);
+    it.each(['fr', 'de', 'es', 'it', 'nl'])('should generate valid PDF for %s locale', async (locale) => {
+      (orderService.getById as ReturnType<typeof vi.fn>).mockResolvedValue(sampleOrder);
 
-        const pdf = await service.generateInvoicePdf('order-1', undefined, locale);
+      const pdf = await service.generateInvoicePdf('order-1', undefined, locale);
 
-        expect(pdf).toBeInstanceOf(Buffer);
-        expect(pdf.length).toBeGreaterThan(0);
-      },
-    );
+      expect(pdf).toBeInstanceOf(Buffer);
+      expect(pdf.length).toBeGreaterThan(0);
+    });
 
     it('should handle order with discount', async () => {
       const order = { ...sampleOrder, discount_amount: 20, grand_total: 312.5 };
@@ -235,16 +229,13 @@ describe('InvoiceService', () => {
       expect(pdfEur).toBeInstanceOf(Buffer);
     });
 
-    it.each(['USD', 'GBP', 'CHF', 'CAD'])(
-      'should generate valid PDF for %s currency',
-      async (currency) => {
-        (orderService.getById as ReturnType<typeof vi.fn>).mockResolvedValue(sampleOrder);
+    it.each(['USD', 'GBP', 'CHF', 'CAD'])('should generate valid PDF for %s currency', async (currency) => {
+      (orderService.getById as ReturnType<typeof vi.fn>).mockResolvedValue(sampleOrder);
 
-        const pdf = await service.generateInvoicePdf('order-1', undefined, 'en', currency);
+      const pdf = await service.generateInvoicePdf('order-1', undefined, 'en', currency);
 
-        expect(pdf).toBeInstanceOf(Buffer);
-        expect(pdf.length).toBeGreaterThan(0);
-      },
-    );
+      expect(pdf).toBeInstanceOf(Buffer);
+      expect(pdf.length).toBeGreaterThan(0);
+    });
   });
 });

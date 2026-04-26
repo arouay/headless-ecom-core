@@ -1,9 +1,15 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach, vi } from 'vitest';
 import request from 'supertest';
 import {
-  getTestPool, cleanDatabase, closeTestPool,
-  createTestCustomer, createTestAdmin, createTestProduct,
-  createTestInventory, createTestAddress, createTestShippingZone,
+  getTestPool,
+  cleanDatabase,
+  closeTestPool,
+  createTestCustomer,
+  createTestAdmin,
+  createTestProduct,
+  createTestInventory,
+  createTestAddress,
+  createTestShippingZone,
   generateAccessToken,
 } from '../helpers/e2e-setup';
 import { Pool } from 'pg';
@@ -13,9 +19,16 @@ vi.mock('../../src/config/redis', () => {
   const store = new Map<string, string>();
   const mockRedis = {
     get: vi.fn(async (key: string) => store.get(key) || null),
-    setex: vi.fn(async (key: string, _ttl: number, val: string) => { store.set(key, val); }),
-    set: vi.fn(async (key: string, val: string) => { store.set(key, val); }),
-    del: vi.fn(async (...keys: string[]) => { keys.forEach(k => store.delete(k)); return keys.length; }),
+    setex: vi.fn(async (key: string, _ttl: number, val: string) => {
+      store.set(key, val);
+    }),
+    set: vi.fn(async (key: string, val: string) => {
+      store.set(key, val);
+    }),
+    del: vi.fn(async (...keys: string[]) => {
+      keys.forEach((k) => store.delete(k));
+      return keys.length;
+    }),
     incr: vi.fn(async (key: string) => {
       const v = parseInt(store.get(key) || '0', 10) + 1;
       store.set(key, String(v));
@@ -101,12 +114,10 @@ describe('Commerce E2E - Cart', () => {
   });
 
   it('should update item quantity', async () => {
-    const { variant } = await createTestProduct(pool, { price: 50.00 });
+    const { variant } = await createTestProduct(pool, { price: 50.0 });
     await createTestInventory(pool, variant.id, 50);
 
-    await request(app)
-      .post('/api/storefront/cart')
-      .set('Authorization', `Bearer ${customerToken}`);
+    await request(app).post('/api/storefront/cart').set('Authorization', `Bearer ${customerToken}`);
 
     const addRes = await request(app)
       .post('/api/storefront/cart/items')
@@ -127,12 +138,10 @@ describe('Commerce E2E - Cart', () => {
   });
 
   it('should remove item from cart', async () => {
-    const { variant } = await createTestProduct(pool, { price: 25.00 });
+    const { variant } = await createTestProduct(pool, { price: 25.0 });
     await createTestInventory(pool, variant.id, 50);
 
-    await request(app)
-      .post('/api/storefront/cart')
-      .set('Authorization', `Bearer ${customerToken}`);
+    await request(app).post('/api/storefront/cart').set('Authorization', `Bearer ${customerToken}`);
 
     const addRes = await request(app)
       .post('/api/storefront/cart/items')
@@ -150,13 +159,10 @@ describe('Commerce E2E - Cart', () => {
 
   it('should work with guest cart via session ID', async () => {
     const sessionId = 'test-session-' + Date.now();
-    const { variant } = await createTestProduct(pool, { price: 30.00 });
+    const { variant } = await createTestProduct(pool, { price: 30.0 });
     await createTestInventory(pool, variant.id, 50);
 
-    const cartRes = await request(app)
-      .post('/api/storefront/cart')
-      .set('X-Session-Id', sessionId)
-      .expect(201);
+    const cartRes = await request(app).post('/api/storefront/cart').set('X-Session-Id', sessionId).expect(201);
 
     expect(cartRes.body.data.id).toBeDefined();
 
@@ -180,15 +186,13 @@ describe('Commerce E2E - Full Checkout Flow', () => {
 
   it('should complete the full checkout flow: cart → checkout → order', async () => {
     // 1. Setup: product, inventory, address, shipping
-    const { product, variant } = await createTestProduct(pool, { price: 150.00 });
+    const { product, variant } = await createTestProduct(pool, { price: 150.0 });
     await createTestInventory(pool, variant.id, 100);
     const address = await createTestAddress(pool, customerId);
     const { zone, rate } = await createTestShippingZone(pool);
 
     // 2. Create cart & add item
-    await request(app)
-      .post('/api/storefront/cart')
-      .set('Authorization', `Bearer ${customerToken}`);
+    await request(app).post('/api/storefront/cart').set('Authorization', `Bearer ${customerToken}`);
 
     const addRes = await request(app)
       .post('/api/storefront/cart/items')
@@ -238,10 +242,9 @@ describe('Commerce E2E - Full Checkout Flow', () => {
     expect(orderRes.body.data.items[0].quantity).toBe(2);
 
     // 6. Verify inventory was reserved
-    const invResult = await pool.query(
-      'SELECT quantity, reserved FROM inventory_items WHERE variant_id = $1',
-      [variant.id]
-    );
+    const invResult = await pool.query('SELECT quantity, reserved FROM inventory_items WHERE variant_id = $1', [
+      variant.id,
+    ]);
     expect(invResult.rows[0].reserved).toBe(2);
 
     // 7. Verify cart was converted
@@ -254,9 +257,7 @@ describe('Commerce E2E - Full Checkout Flow', () => {
     const { rate } = await createTestShippingZone(pool);
 
     // Create empty cart
-    const cartRes = await request(app)
-      .post('/api/storefront/cart')
-      .set('Authorization', `Bearer ${customerToken}`);
+    const cartRes = await request(app).post('/api/storefront/cart').set('Authorization', `Bearer ${customerToken}`);
 
     await request(app)
       .post('/api/storefront/checkout')
@@ -287,7 +288,7 @@ describe('Commerce E2E - Orders', () => {
   });
 
   async function createOrderForCustomer() {
-    const { variant } = await createTestProduct(pool, { price: 100.00 });
+    const { variant } = await createTestProduct(pool, { price: 100.0 });
     await createTestInventory(pool, variant.id, 50);
     const address = await createTestAddress(pool, customerId);
     const { rate } = await createTestShippingZone(pool);
@@ -349,10 +350,7 @@ describe('Commerce E2E - Orders', () => {
   it('admin should list all orders', async () => {
     await createOrderForCustomer();
 
-    const res = await request(app)
-      .get('/api/admin/orders')
-      .set('Authorization', `Bearer ${adminToken}`)
-      .expect(200);
+    const res = await request(app).get('/api/admin/orders').set('Authorization', `Bearer ${adminToken}`).expect(200);
 
     expect(res.body.data.length).toBeGreaterThanOrEqual(1);
   });
@@ -372,9 +370,7 @@ describe('Commerce E2E - Orders', () => {
 
 describe('Health Check', () => {
   it('should return healthy status', async () => {
-    const res = await request(app)
-      .get('/health')
-      .expect(200);
+    const res = await request(app).get('/health').expect(200);
 
     expect(res.body.status).toBe('healthy');
     expect(res.body.services.database).toBe('connected');

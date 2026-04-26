@@ -25,9 +25,7 @@ export class MarketService {
   }
 
   async resolve(marketCode?: string): Promise<ResolvedMarket> {
-    const market = marketCode
-      ? await this.repo.findByCode(marketCode)
-      : await this.repo.findDefault();
+    const market = marketCode ? await this.repo.findByCode(marketCode) : await this.repo.findDefault();
 
     if (!market) {
       const fallback = await this.repo.findDefault();

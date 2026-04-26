@@ -10,10 +10,7 @@ async function createTestDatabase() {
   try {
     await client.connect();
 
-    const result = await client.query(
-      `SELECT 1 FROM pg_database WHERE datname = $1`,
-      [DB_NAME],
-    );
+    const result = await client.query(`SELECT 1 FROM pg_database WHERE datname = $1`, [DB_NAME]);
 
     if (result.rowCount === 0) {
       await client.query(`CREATE DATABASE "${DB_NAME}"`);

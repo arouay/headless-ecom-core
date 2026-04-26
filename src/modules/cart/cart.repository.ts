@@ -132,7 +132,10 @@ export class CartRepository {
     return rows[0] || null;
   }
 
-  async findCartItemWithInventory(itemId: UUID, cartId: UUID): Promise<{
+  async findCartItemWithInventory(
+    itemId: UUID,
+    cartId: UUID,
+  ): Promise<{
     id: UUID;
     variant_id: UUID;
     quantity: number;
@@ -151,10 +154,10 @@ export class CartRepository {
   }
 
   async findCartItemById(itemId: UUID, cartId: UUID): Promise<{ id: UUID } | null> {
-    const { rows } = await this.pool.query(
-      `SELECT id FROM cart_items WHERE id = $1 AND cart_id = $2`,
-      [itemId, cartId],
-    );
+    const { rows } = await this.pool.query(`SELECT id FROM cart_items WHERE id = $1 AND cart_id = $2`, [
+      itemId,
+      cartId,
+    ]);
     return rows[0] || null;
   }
 
@@ -178,10 +181,7 @@ export class CartRepository {
   }
 
   async assignCartToCustomer(cartId: UUID, customerId: UUID): Promise<void> {
-    await this.pool.query(
-      `UPDATE carts SET customer_id = $1, updated_at = NOW() WHERE id = $2`,
-      [customerId, cartId],
-    );
+    await this.pool.query(`UPDATE carts SET customer_id = $1, updated_at = NOW() WHERE id = $2`, [customerId, cartId]);
   }
 
   async deleteExpiredCarts(): Promise<number> {

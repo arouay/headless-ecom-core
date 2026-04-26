@@ -52,37 +52,21 @@ export class EmailEventHandler {
       this.onCustomerRegistered(data),
     );
 
-    this.eventBus.onEvent(EventTypes.ORDER_PLACED, (data: OrderEvent) =>
-      this.onOrderPlaced(data),
-    );
+    this.eventBus.onEvent(EventTypes.ORDER_PLACED, (data: OrderEvent) => this.onOrderPlaced(data));
 
-    this.eventBus.onEvent(EventTypes.ORDER_CONFIRMED, (data: OrderEvent) =>
-      this.onOrderConfirmed(data),
-    );
+    this.eventBus.onEvent(EventTypes.ORDER_CONFIRMED, (data: OrderEvent) => this.onOrderConfirmed(data));
 
-    this.eventBus.onEvent(EventTypes.ORDER_SHIPPED, (data: OrderEvent) =>
-      this.onOrderShipped(data),
-    );
+    this.eventBus.onEvent(EventTypes.ORDER_SHIPPED, (data: OrderEvent) => this.onOrderShipped(data));
 
-    this.eventBus.onEvent(EventTypes.ORDER_DELIVERED, (data: OrderEvent) =>
-      this.onOrderDelivered(data),
-    );
+    this.eventBus.onEvent(EventTypes.ORDER_DELIVERED, (data: OrderEvent) => this.onOrderDelivered(data));
 
-    this.eventBus.onEvent(EventTypes.ORDER_CANCELLED, (data: OrderEvent) =>
-      this.onOrderCancelled(data),
-    );
+    this.eventBus.onEvent(EventTypes.ORDER_CANCELLED, (data: OrderEvent) => this.onOrderCancelled(data));
 
-    this.eventBus.onEvent(EventTypes.PAYMENT_FAILED, (data: PaymentEvent) =>
-      this.onPaymentFailed(data),
-    );
+    this.eventBus.onEvent(EventTypes.PAYMENT_FAILED, (data: PaymentEvent) => this.onPaymentFailed(data));
 
-    this.eventBus.onEvent(EventTypes.PAYMENT_REFUNDED, (data: PaymentEvent) =>
-      this.onPaymentRefunded(data),
-    );
+    this.eventBus.onEvent(EventTypes.PAYMENT_REFUNDED, (data: PaymentEvent) => this.onPaymentRefunded(data));
 
-    this.eventBus.onEvent(EventTypes.SHIPMENT_CREATED, (data: ShipmentEvent) =>
-      this.onShipmentCreated(data),
-    );
+    this.eventBus.onEvent(EventTypes.SHIPMENT_CREATED, (data: ShipmentEvent) => this.onShipmentCreated(data));
 
     logger.info('Email event handlers registered');
   }
@@ -228,10 +212,7 @@ export class EmailEventHandler {
         html: notification.body,
       });
 
-      logger.info(
-        { templateName, customerId, recipient, notificationId: notification.id },
-        'Email enqueued',
-      );
+      logger.info({ templateName, customerId, recipient, notificationId: notification.id }, 'Email enqueued');
     } catch (err) {
       logger.error({ err, templateName, customerId, recipient }, 'Failed to enqueue email');
     }

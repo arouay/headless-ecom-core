@@ -124,12 +124,7 @@ const INVOICEABLE_STATUSES = [
 export class InvoiceService {
   constructor(@inject(OrderService) private orderService: OrderService) {}
 
-  async generateInvoicePdf(
-    orderId: UUID,
-    customerId?: UUID,
-    locale?: string,
-    currency?: string,
-  ): Promise<Buffer> {
+  async generateInvoicePdf(orderId: UUID, customerId?: UUID, locale?: string, currency?: string): Promise<Buffer> {
     const order = await this.orderService.getById(orderId, customerId);
 
     if (!INVOICEABLE_STATUSES.includes(order.status as OrderStatus)) {
@@ -157,40 +152,59 @@ export class InvoiceService {
       };
 
       const dateLocaleMap: Record<SupportedLocale, string> = {
-        en: 'en-GB', fr: 'fr-FR', de: 'de-DE', es: 'es-ES', it: 'it-IT', nl: 'nl-NL',
+        en: 'en-GB',
+        fr: 'fr-FR',
+        de: 'de-DE',
+        es: 'es-ES',
+        it: 'it-IT',
+        nl: 'nl-NL',
       };
 
       // -- Header --
       doc.fontSize(24).font('Helvetica-Bold').text('ZOWEVI', 50, 50);
-      doc.fontSize(8).font('Helvetica').fillColor('#888888')
-        .text('TIMELESS ELEGANCE', 50, 78);
+      doc.fontSize(8).font('Helvetica').fillColor('#888888').text('TIMELESS ELEGANCE', 50, 78);
 
       doc.fillColor('#000000');
-      doc.fontSize(20).font('Helvetica-Bold')
-        .text(l.invoice, 400, 50, { align: 'right' });
+      doc.fontSize(20).font('Helvetica-Bold').text(l.invoice, 400, 50, { align: 'right' });
 
       // -- Invoice meta --
       const metaTop = 110;
       doc.fontSize(9).font('Helvetica').fillColor('#666666');
       doc.text(l.invoiceNumber, 400, metaTop, { align: 'right' });
-      doc.font('Helvetica-Bold').fillColor('#000000')
+      doc
+        .font('Helvetica-Bold')
+        .fillColor('#000000')
         .text(`INV-${order.order_number}`, 400, metaTop + 14, { align: 'right' });
 
-      doc.font('Helvetica').fillColor('#666666')
+      doc
+        .font('Helvetica')
+        .fillColor('#666666')
         .text(l.date, 400, metaTop + 34, { align: 'right' });
-      doc.font('Helvetica-Bold').fillColor('#000000')
-        .text(new Date(order.created_at).toLocaleDateString(dateLocaleMap[locale], {
-          day: '2-digit', month: 'long', year: 'numeric',
-        }), 400, metaTop + 48, { align: 'right' });
+      doc
+        .font('Helvetica-Bold')
+        .fillColor('#000000')
+        .text(
+          new Date(order.created_at).toLocaleDateString(dateLocaleMap[locale], {
+            day: '2-digit',
+            month: 'long',
+            year: 'numeric',
+          }),
+          400,
+          metaTop + 48,
+          { align: 'right' },
+        );
 
-      doc.font('Helvetica').fillColor('#666666')
+      doc
+        .font('Helvetica')
+        .fillColor('#666666')
         .text(l.orderNumber, 400, metaTop + 68, { align: 'right' });
-      doc.font('Helvetica-Bold').fillColor('#000000')
+      doc
+        .font('Helvetica-Bold')
+        .fillColor('#000000')
         .text(`#${order.order_number}`, 400, metaTop + 82, { align: 'right' });
 
       // -- Billing address --
-      doc.fontSize(9).font('Helvetica-Bold').fillColor('#666666')
-        .text(l.billTo, 50, metaTop);
+      doc.fontSize(9).font('Helvetica-Bold').fillColor('#666666').text(l.billTo, 50, metaTop);
       doc.fillColor('#000000').fontSize(10).font('Helvetica');
 
       const ba = order.billing_address as any;
@@ -210,12 +224,19 @@ export class InvoiceService {
       }
 
       if (order.customer_email) {
-        doc.fontSize(9).fillColor('#666666').text(order.customer_email, 50, addressY + 4);
+        doc
+          .fontSize(9)
+          .fillColor('#666666')
+          .text(order.customer_email, 50, addressY + 4);
       }
 
       // -- Divider --
       const tableTop = 240;
-      doc.moveTo(50, tableTop - 10).lineTo(545, tableTop - 10).strokeColor('#e0e0e0').stroke();
+      doc
+        .moveTo(50, tableTop - 10)
+        .lineTo(545, tableTop - 10)
+        .strokeColor('#e0e0e0')
+        .stroke();
 
       // -- Table header --
       doc.fontSize(8).font('Helvetica-Bold').fillColor('#666666');
@@ -224,16 +245,18 @@ export class InvoiceService {
       doc.text(l.unitPrice, 390, tableTop, { width: 70, align: 'right' });
       doc.text(l.total, 475, tableTop, { width: 70, align: 'right' });
 
-      doc.moveTo(50, tableTop + 16).lineTo(545, tableTop + 16).strokeColor('#e0e0e0').stroke();
+      doc
+        .moveTo(50, tableTop + 16)
+        .lineTo(545, tableTop + 16)
+        .strokeColor('#e0e0e0')
+        .stroke();
 
       // -- Table rows --
       let rowY = tableTop + 26;
       doc.font('Helvetica').fillColor('#000000').fontSize(9);
 
       for (const item of order.items) {
-        const name = item.variant_name
-          ? `${item.product_name} — ${item.variant_name}`
-          : item.product_name;
+        const name = item.variant_name ? `${item.product_name} — ${item.variant_name}` : item.product_name;
 
         doc.text(name, 50, rowY, { width: 270 });
         doc.text(String(item.quantity), 330, rowY, { width: 50, align: 'center' });
@@ -286,8 +309,7 @@ export class InvoiceService {
 
       // -- Payment status --
       totalY += 30;
-      doc.fontSize(9).font('Helvetica').fillColor('#16a34a')
-        .text(l.paid, 475, totalY, { width: 70, align: 'right' });
+      doc.fontSize(9).font('Helvetica').fillColor('#16a34a').text(l.paid, 475, totalY, { width: 70, align: 'right' });
 
       // -- Footer --
       const footerY = 760;

@@ -36,10 +36,9 @@ export class MarketRepository {
   }
 
   async findByCode(code: string): Promise<MarketWithLanguages | null> {
-    const { rows } = await this.pool.query<Market>(
-      `SELECT * FROM markets WHERE code = $1 AND is_active = true`,
-      [code],
-    );
+    const { rows } = await this.pool.query<Market>(`SELECT * FROM markets WHERE code = $1 AND is_active = true`, [
+      code,
+    ]);
     if (rows.length === 0) return null;
 
     const market = rows[0];
@@ -67,10 +66,7 @@ export class MarketRepository {
   }
 
   async findById(id: UUID): Promise<MarketWithLanguages | null> {
-    const { rows } = await this.pool.query<Market>(
-      `SELECT * FROM markets WHERE id = $1`,
-      [id],
-    );
+    const { rows } = await this.pool.query<Market>(`SELECT * FROM markets WHERE id = $1`, [id]);
     if (rows.length === 0) return null;
 
     const market = rows[0];
@@ -122,12 +118,30 @@ export class MarketRepository {
     const params: unknown[] = [];
     let paramIndex = 1;
 
-    if (data.code !== undefined) { fields.push(`code = $${paramIndex++}`); params.push(data.code); }
-    if (data.name !== undefined) { fields.push(`name = $${paramIndex++}`); params.push(data.name); }
-    if (data.country_code !== undefined) { fields.push(`country_code = $${paramIndex++}`); params.push(data.country_code); }
-    if (data.currency_code !== undefined) { fields.push(`currency_code = $${paramIndex++}`); params.push(data.currency_code); }
-    if (data.is_default !== undefined) { fields.push(`is_default = $${paramIndex++}`); params.push(data.is_default); }
-    if (data.is_active !== undefined) { fields.push(`is_active = $${paramIndex++}`); params.push(data.is_active); }
+    if (data.code !== undefined) {
+      fields.push(`code = $${paramIndex++}`);
+      params.push(data.code);
+    }
+    if (data.name !== undefined) {
+      fields.push(`name = $${paramIndex++}`);
+      params.push(data.name);
+    }
+    if (data.country_code !== undefined) {
+      fields.push(`country_code = $${paramIndex++}`);
+      params.push(data.country_code);
+    }
+    if (data.currency_code !== undefined) {
+      fields.push(`currency_code = $${paramIndex++}`);
+      params.push(data.currency_code);
+    }
+    if (data.is_default !== undefined) {
+      fields.push(`is_default = $${paramIndex++}`);
+      params.push(data.is_default);
+    }
+    if (data.is_active !== undefined) {
+      fields.push(`is_active = $${paramIndex++}`);
+      params.push(data.is_active);
+    }
 
     if (fields.length === 0) return this.findById(id);
 

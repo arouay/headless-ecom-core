@@ -50,46 +50,67 @@ export async function closeTestPool(): Promise<void> {
 
 // --- Factory helpers ---
 
-export async function createTestCustomer(pool: Pool, overrides: Partial<{
-  email: string; firstName: string; lastName: string; password: string;
-}> = {}) {
+export async function createTestCustomer(
+  pool: Pool,
+  overrides: Partial<{
+    email: string;
+    firstName: string;
+    lastName: string;
+    password: string;
+  }> = {},
+) {
   const email = overrides.email || `test-${Date.now()}@example.com`;
   const passwordHash = await hashPassword(overrides.password || 'Test@12345');
   const result = await pool.query(
     `INSERT INTO customers (email, password_hash, first_name, last_name, is_active, email_verified)
      VALUES ($1, $2, $3, $4, true, true) RETURNING *`,
-    [email, passwordHash, overrides.firstName || 'Test', overrides.lastName || 'User']
+    [email, passwordHash, overrides.firstName || 'Test', overrides.lastName || 'User'],
   );
   return result.rows[0];
 }
 
-export async function createTestAdmin(pool: Pool, overrides: Partial<{
-  email: string; firstName: string; lastName: string; role: string; password: string;
-}> = {}) {
+export async function createTestAdmin(
+  pool: Pool,
+  overrides: Partial<{
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    password: string;
+  }> = {},
+) {
   const email = overrides.email || `admin-${Date.now()}@example.com`;
   const passwordHash = await hashPassword(overrides.password || 'Admin@12345');
   const result = await pool.query(
     `INSERT INTO admin_users (email, password_hash, first_name, last_name, role, is_active)
      VALUES ($1, $2, $3, $4, $5, true) RETURNING *`,
-    [email, passwordHash, overrides.firstName || 'Admin', overrides.lastName || 'User', overrides.role || 'super_admin']
+    [
+      email,
+      passwordHash,
+      overrides.firstName || 'Admin',
+      overrides.lastName || 'User',
+      overrides.role || 'super_admin',
+    ],
   );
   return result.rows[0];
 }
 
-export function generateAccessToken(userId: string, type: 'customer' | 'admin', extra: Record<string, string> = {}): string {
-  return jwt.sign(
-    { sub: userId, email: `${type}@test.com`, type, ...extra },
-    config.jwt.accessSecret,
-    { expiresIn: '15m' }
-  );
+export function generateAccessToken(
+  userId: string,
+  type: 'customer' | 'admin',
+  extra: Record<string, string> = {},
+): string {
+  return jwt.sign({ sub: userId, email: `${type}@test.com`, type, ...extra }, config.jwt.accessSecret, {
+    expiresIn: '15m',
+  });
 }
 
 export async function createTestBrand(pool: Pool, name = 'Test Brand') {
   const slug = name.toLowerCase().replace(/\s+/g, '-') + '-' + Date.now();
-  const result = await pool.query(
-    `INSERT INTO brands (name, slug, is_active) VALUES ($1, $2, true) RETURNING *`,
-    [name, slug]
-  );
+  const result = await pool.query(`INSERT INTO brands (name, slug, is_active) VALUES ($1, $2, true) RETURNING *`, [
+    name,
+    slug,
+  ]);
   return result.rows[0];
 }
 
@@ -97,15 +118,22 @@ export async function createTestCategory(pool: Pool, name = 'Test Category', par
   const slug = name.toLowerCase().replace(/\s+/g, '-') + '-' + Date.now();
   const result = await pool.query(
     `INSERT INTO categories (name, slug, parent_id, is_active) VALUES ($1, $2, $3, true) RETURNING *`,
-    [name, slug, parentId || null]
+    [name, slug, parentId || null],
   );
   return result.rows[0];
 }
 
 let productCounter = 0;
-export async function createTestProduct(pool: Pool, overrides: Partial<{
-  name: string; brandId: string; status: string; price: number; sku: string;
-}> = {}) {
+export async function createTestProduct(
+  pool: Pool,
+  overrides: Partial<{
+    name: string;
+    brandId: string;
+    status: string;
+    price: number;
+    sku: string;
+  }> = {},
+) {
   productCounter++;
   const name = overrides.name || `Test Product ${Date.now()}`;
   const slug = name.toLowerCase().replace(/\s+/g, '-') + '-' + productCounter;
@@ -114,13 +142,13 @@ export async function createTestProduct(pool: Pool, overrides: Partial<{
   const product = await pool.query(
     `INSERT INTO products (name, slug, sku, brand_id, status, description, short_description)
      VALUES ($1, $2, $3, $4, $5, 'Test description', 'Short desc') RETURNING *`,
-    [name, slug, sku, overrides.brandId || null, overrides.status || 'active']
+    [name, slug, sku, overrides.brandId || null, overrides.status || 'active'],
   );
 
   const variant = await pool.query(
     `INSERT INTO product_variants (product_id, name, sku, price, is_active, weight_grams)
      VALUES ($1, 'Default', $2, $3, true, 500) RETURNING *`,
-    [product.rows[0].id, `${sku}-VAR`, overrides.price || 100.00]
+    [product.rows[0].id, `${sku}-VAR`, overrides.price || 100.0],
   );
 
   return { product: product.rows[0], variant: variant.rows[0] };
@@ -131,13 +159,13 @@ export async function createTestInventory(pool: Pool, variantId: string, quantit
   let location = await pool.query(`SELECT * FROM inventory_locations LIMIT 1`);
   if (location.rowCount === 0) {
     location = await pool.query(
-      `INSERT INTO inventory_locations (name, is_active) VALUES ('Test Warehouse', true) RETURNING *`
+      `INSERT INTO inventory_locations (name, is_active) VALUES ('Test Warehouse', true) RETURNING *`,
     );
   }
   const result = await pool.query(
     `INSERT INTO inventory_items (variant_id, location_id, quantity, reserved, low_stock_threshold)
      VALUES ($1, $2, $3, 0, 5) RETURNING *`,
-    [variantId, location.rows[0].id, quantity]
+    [variantId, location.rows[0].id, quantity],
   );
   return result.rows[0];
 }
@@ -146,7 +174,7 @@ export async function createTestAddress(pool: Pool, customerId: string) {
   const result = await pool.query(
     `INSERT INTO addresses (customer_id, type, first_name, last_name, address_line1, city, province, postal_code, country_code, phone, is_default)
      VALUES ($1, 'shipping', 'Test', 'User', '123 Rue Mohammed V', 'Casablanca', 'Casablanca-Settat', '20000', 'MA', '+212600000000', true) RETURNING *`,
-    [customerId]
+    [customerId],
   );
   return result.rows[0];
 }
@@ -155,7 +183,7 @@ export async function createTestShippingZone(pool: Pool) {
   let zone = await pool.query(`SELECT * FROM shipping_zones WHERE 'MA' = ANY(countries) LIMIT 1`);
   if (zone.rowCount === 0) {
     zone = await pool.query(
-      `INSERT INTO shipping_zones (name, countries, is_active) VALUES ('Morocco Domestic', '{MA}', true) RETURNING *`
+      `INSERT INTO shipping_zones (name, countries, is_active) VALUES ('Morocco Domestic', '{MA}', true) RETURNING *`,
     );
   }
   let rate = await pool.query(`SELECT * FROM shipping_rates WHERE zone_id = $1 LIMIT 1`, [zone.rows[0].id]);
@@ -163,7 +191,7 @@ export async function createTestShippingZone(pool: Pool) {
     rate = await pool.query(
       `INSERT INTO shipping_rates (zone_id, name, carrier, min_weight_grams, max_weight_grams, price, estimated_days_min, estimated_days_max, is_active)
        VALUES ($1, 'Standard', 'barid_al_maghrib', 0, 10000, 25.00, 2, 4, true) RETURNING *`,
-      [zone.rows[0].id]
+      [zone.rows[0].id],
     );
   }
   return { zone: zone.rows[0], rate: rate.rows[0] };

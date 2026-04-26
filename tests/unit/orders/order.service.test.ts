@@ -3,11 +3,7 @@ import { OrderService } from '../../../src/modules/orders/order.service';
 import { OrderRepository } from '../../../src/modules/orders/order.repository';
 import { OrderStatus } from '../../../src/modules/orders/order.model';
 import { createMockEventBus } from '../../helpers/mocks';
-import {
-  NotFoundError,
-  BadRequestError,
-  ForbiddenError,
-} from '../../../src/shared/errors/AppError';
+import { NotFoundError, BadRequestError, ForbiddenError } from '../../../src/shared/errors/AppError';
 import { EventTypes } from '../../../src/shared/events/eventTypes';
 import { EventBus } from '../../../src/shared/events/eventBus';
 
@@ -135,12 +131,15 @@ describe('OrderService', () => {
         OrderStatus.PENDING,
         OrderStatus.CONFIRMED,
         'admin-1',
-        'Confirmed by admin'
+        'Confirmed by admin',
       );
-      expect(eventBus.emit).toHaveBeenCalledWith(EventTypes.ORDER_CONFIRMED, expect.objectContaining({
-        orderId: 'order-1',
-        toStatus: OrderStatus.CONFIRMED,
-      }));
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        EventTypes.ORDER_CONFIRMED,
+        expect.objectContaining({
+          orderId: 'order-1',
+          toStatus: OrderStatus.CONFIRMED,
+        }),
+      );
       expect(result.status).toBe(OrderStatus.CONFIRMED);
     });
 
@@ -148,17 +147,13 @@ describe('OrderService', () => {
       const shippedOrder = { ...sampleOrder, status: OrderStatus.SHIPPED };
       (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(shippedOrder);
 
-      await expect(
-        service.updateStatus('order-1', OrderStatus.PENDING)
-      ).rejects.toThrow(BadRequestError);
+      await expect(service.updateStatus('order-1', OrderStatus.PENDING)).rejects.toThrow(BadRequestError);
     });
 
     it('should throw NotFoundError when order not found', async () => {
       (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
-      await expect(
-        service.updateStatus('nonexistent', OrderStatus.CONFIRMED)
-      ).rejects.toThrow(NotFoundError);
+      await expect(service.updateStatus('nonexistent', OrderStatus.CONFIRMED)).rejects.toThrow(NotFoundError);
     });
 
     it('should allow transition from confirmed to processing', async () => {
@@ -176,9 +171,7 @@ describe('OrderService', () => {
       const processingOrder = { ...sampleOrder, status: OrderStatus.PROCESSING };
       (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(processingOrder);
 
-      await expect(
-        service.updateStatus('order-1', OrderStatus.CANCELLED)
-      ).rejects.toThrow(BadRequestError);
+      await expect(service.updateStatus('order-1', OrderStatus.CANCELLED)).rejects.toThrow(BadRequestError);
     });
   });
 
@@ -191,10 +184,9 @@ describe('OrderService', () => {
       const result = await service.cancelOrder('order-1', 'cust-1');
 
       expect(result.status).toBe(OrderStatus.CANCELLED);
-      expect(repo.cancelOrderWithInventoryRelease).toHaveBeenCalledWith(
-        'order-1',
-        [{ variant_id: 'var-1', quantity: 2 }],
-      );
+      expect(repo.cancelOrderWithInventoryRelease).toHaveBeenCalledWith('order-1', [
+        { variant_id: 'var-1', quantity: 2 },
+      ]);
       expect(repo.addStatusHistory).toHaveBeenCalledWith(
         'order-1',
         OrderStatus.PENDING,
@@ -202,10 +194,13 @@ describe('OrderService', () => {
         'cust-1',
         'Order cancelled',
       );
-      expect(eventBus.emit).toHaveBeenCalledWith(EventTypes.ORDER_CANCELLED, expect.objectContaining({
-        orderId: 'order-1',
-        toStatus: OrderStatus.CANCELLED,
-      }));
+      expect(eventBus.emit).toHaveBeenCalledWith(
+        EventTypes.ORDER_CANCELLED,
+        expect.objectContaining({
+          orderId: 'order-1',
+          toStatus: OrderStatus.CANCELLED,
+        }),
+      );
     });
 
     it('should cancel confirmed order', async () => {

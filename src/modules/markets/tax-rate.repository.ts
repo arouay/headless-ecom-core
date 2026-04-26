@@ -17,10 +17,7 @@ export class TaxRateRepository {
   }
 
   async findById(id: UUID): Promise<TaxRate | null> {
-    const { rows } = await this.pool.query<TaxRate>(
-      `SELECT * FROM market_tax_rates WHERE id = $1`,
-      [id],
-    );
+    const { rows } = await this.pool.query<TaxRate>(`SELECT * FROM market_tax_rates WHERE id = $1`, [id]);
     return rows[0] || null;
   }
 
@@ -74,10 +71,22 @@ export class TaxRateRepository {
     const params: unknown[] = [];
     let idx = 1;
 
-    if (data.name !== undefined) { fields.push(`name = $${idx++}`); params.push(data.name); }
-    if (data.rate !== undefined) { fields.push(`rate = $${idx++}`); params.push(data.rate); }
-    if (data.is_default !== undefined) { fields.push(`is_default = $${idx++}`); params.push(data.is_default); }
-    if (data.is_active !== undefined) { fields.push(`is_active = $${idx++}`); params.push(data.is_active); }
+    if (data.name !== undefined) {
+      fields.push(`name = $${idx++}`);
+      params.push(data.name);
+    }
+    if (data.rate !== undefined) {
+      fields.push(`rate = $${idx++}`);
+      params.push(data.rate);
+    }
+    if (data.is_default !== undefined) {
+      fields.push(`is_default = $${idx++}`);
+      params.push(data.is_default);
+    }
+    if (data.is_active !== undefined) {
+      fields.push(`is_active = $${idx++}`);
+      params.push(data.is_active);
+    }
 
     if (fields.length === 0) return existing;
 

@@ -155,10 +155,10 @@ export class CheckoutRepository {
     addressId: UUID,
     customerId: UUID,
   ): Promise<Record<string, unknown> | null> {
-    const { rows } = await client.query(
-      `SELECT * FROM addresses WHERE id = $1 AND customer_id = $2`,
-      [addressId, customerId],
-    );
+    const { rows } = await client.query(`SELECT * FROM addresses WHERE id = $1 AND customer_id = $2`, [
+      addressId,
+      customerId,
+    ]);
     return rows[0] || null;
   }
 
@@ -257,7 +257,13 @@ export class CheckoutRepository {
     );
   }
 
-  async insertPaymentRecord(client: PoolClient, orderId: UUID, provider: string, amount: number, currency: string): Promise<void> {
+  async insertPaymentRecord(
+    client: PoolClient,
+    orderId: UUID,
+    provider: string,
+    amount: number,
+    currency: string,
+  ): Promise<void> {
     await client.query(
       `INSERT INTO payments (
          order_id, provider, status, amount, currency
@@ -283,9 +289,6 @@ export class CheckoutRepository {
   }
 
   async markCartConverted(client: PoolClient, cartId: UUID): Promise<void> {
-    await client.query(
-      `UPDATE carts SET status = 'converted', updated_at = NOW() WHERE id = $1`,
-      [cartId],
-    );
+    await client.query(`UPDATE carts SET status = 'converted', updated_at = NOW() WHERE id = $1`, [cartId]);
   }
 }

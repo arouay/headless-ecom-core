@@ -11,7 +11,8 @@ async function seed(): Promise<void> {
   });
 
   const seedsDir = path.join(__dirname, '..', 'seeds');
-  const files = fs.readdirSync(seedsDir)
+  const files = fs
+    .readdirSync(seedsDir)
     .filter((f) => f.endsWith('.sql'))
     .sort();
 

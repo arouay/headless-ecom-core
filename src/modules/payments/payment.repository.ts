@@ -69,19 +69,21 @@ export class PaymentRepository {
     ]);
   }
 
-  async findOrderById(orderId: UUID): Promise<{ id: UUID; customer_id: UUID; grand_total: string; status: string; currency: string } | null> {
-    const { rows } = await this.pool.query<{ id: UUID; customer_id: UUID; grand_total: string; status: string; currency: string }>(
-      `SELECT id, customer_id, grand_total, status, currency FROM orders WHERE id = $1`,
-      [orderId],
-    );
+  async findOrderById(
+    orderId: UUID,
+  ): Promise<{ id: UUID; customer_id: UUID; grand_total: string; status: string; currency: string } | null> {
+    const { rows } = await this.pool.query<{
+      id: UUID;
+      customer_id: UUID;
+      grand_total: string;
+      status: string;
+      currency: string;
+    }>(`SELECT id, customer_id, grand_total, status, currency FROM orders WHERE id = $1`, [orderId]);
     return rows[0] || null;
   }
 
   async updateOrderStatus(orderId: UUID, status: string): Promise<void> {
-    await this.pool.query(
-      `UPDATE orders SET status = $2, updated_at = NOW() WHERE id = $1`,
-      [orderId, status],
-    );
+    await this.pool.query(`UPDATE orders SET status = $2, updated_at = NOW() WHERE id = $1`, [orderId, status]);
   }
 
   async insertOrderStatusHistory(orderId: UUID, toStatus: string, note: string): Promise<void> {

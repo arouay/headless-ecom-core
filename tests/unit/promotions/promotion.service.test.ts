@@ -95,18 +95,14 @@ describe('PromotionService', () => {
     it('should throw for invalid coupon code', async () => {
       (repo.findCouponByCode as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
-      await expect(
-        service.validateCoupon('INVALID', 'cust-1', 100)
-      ).rejects.toThrow(BadRequestError);
+      await expect(service.validateCoupon('INVALID', 'cust-1', 100)).rejects.toThrow(BadRequestError);
     });
 
     it('should throw for inactive coupon', async () => {
       const inactiveCoupon = { ...sampleCoupon, is_active: false };
       (repo.findCouponByCode as ReturnType<typeof vi.fn>).mockResolvedValue(inactiveCoupon);
 
-      await expect(
-        service.validateCoupon('SAVE10', 'cust-1', 100)
-      ).rejects.toThrow(BadRequestError);
+      await expect(service.validateCoupon('SAVE10', 'cust-1', 100)).rejects.toThrow(BadRequestError);
     });
 
     it('should throw for expired promotion', async () => {
@@ -115,36 +111,28 @@ describe('PromotionService', () => {
       (repo.countUsageByCustomer as ReturnType<typeof vi.fn>).mockResolvedValue(0);
       (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(expiredPromotion);
 
-      await expect(
-        service.validateCoupon('SAVE10', 'cust-1', 100)
-      ).rejects.toThrow(BadRequestError);
+      await expect(service.validateCoupon('SAVE10', 'cust-1', 100)).rejects.toThrow(BadRequestError);
     });
 
     it('should throw for max uses exceeded', async () => {
       const maxedCoupon = { ...sampleCoupon, current_uses: 100 };
       (repo.findCouponByCode as ReturnType<typeof vi.fn>).mockResolvedValue(maxedCoupon);
 
-      await expect(
-        service.validateCoupon('SAVE10', 'cust-1', 100)
-      ).rejects.toThrow(BadRequestError);
+      await expect(service.validateCoupon('SAVE10', 'cust-1', 100)).rejects.toThrow(BadRequestError);
     });
 
     it('should throw for expired coupon', async () => {
       const expiredCoupon = { ...sampleCoupon, expires_at: pastDate };
       (repo.findCouponByCode as ReturnType<typeof vi.fn>).mockResolvedValue(expiredCoupon);
 
-      await expect(
-        service.validateCoupon('SAVE10', 'cust-1', 100)
-      ).rejects.toThrow(BadRequestError);
+      await expect(service.validateCoupon('SAVE10', 'cust-1', 100)).rejects.toThrow(BadRequestError);
     });
 
     it('should throw when per-customer usage limit exceeded', async () => {
       (repo.findCouponByCode as ReturnType<typeof vi.fn>).mockResolvedValue(sampleCoupon);
       (repo.countUsageByCustomer as ReturnType<typeof vi.fn>).mockResolvedValue(1); // max_uses_per_customer is 1
 
-      await expect(
-        service.validateCoupon('SAVE10', 'cust-1', 100)
-      ).rejects.toThrow(BadRequestError);
+      await expect(service.validateCoupon('SAVE10', 'cust-1', 100)).rejects.toThrow(BadRequestError);
     });
 
     it('should throw for inactive promotion', async () => {
@@ -153,9 +141,7 @@ describe('PromotionService', () => {
       (repo.countUsageByCustomer as ReturnType<typeof vi.fn>).mockResolvedValue(0);
       (repo.findById as ReturnType<typeof vi.fn>).mockResolvedValue(inactivePromo);
 
-      await expect(
-        service.validateCoupon('SAVE10', 'cust-1', 100)
-      ).rejects.toThrow(BadRequestError);
+      await expect(service.validateCoupon('SAVE10', 'cust-1', 100)).rejects.toThrow(BadRequestError);
     });
   });
 

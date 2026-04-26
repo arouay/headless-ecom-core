@@ -8,9 +8,16 @@ vi.mock('../../src/config/redis', () => {
   const store = new Map<string, string>();
   const mockRedis = {
     get: vi.fn(async (key: string) => store.get(key) || null),
-    setex: vi.fn(async (key: string, _ttl: number, val: string) => { store.set(key, val); }),
-    set: vi.fn(async (key: string, val: string) => { store.set(key, val); }),
-    del: vi.fn(async (...keys: string[]) => { keys.forEach(k => store.delete(k)); return keys.length; }),
+    setex: vi.fn(async (key: string, _ttl: number, val: string) => {
+      store.set(key, val);
+    }),
+    set: vi.fn(async (key: string, val: string) => {
+      store.set(key, val);
+    }),
+    del: vi.fn(async (...keys: string[]) => {
+      keys.forEach((k) => store.delete(k));
+      return keys.length;
+    }),
     incr: vi.fn(async (key: string) => {
       const v = parseInt(store.get(key) || '0', 10) + 1;
       store.set(key, String(v));
@@ -72,10 +79,7 @@ describe('Auth E2E - Customer', () => {
 
   describe('POST /api/storefront/auth/register', () => {
     it('should register a new customer', async () => {
-      const res = await request(app)
-        .post('/api/storefront/auth/register')
-        .send(customerData)
-        .expect(201);
+      const res = await request(app).post('/api/storefront/auth/register').send(customerData).expect(201);
 
       expect(res.body.data).toHaveProperty('tokens');
       expect(res.body.data.tokens).toHaveProperty('accessToken');
@@ -86,15 +90,9 @@ describe('Auth E2E - Customer', () => {
     });
 
     it('should reject duplicate email', async () => {
-      await request(app)
-        .post('/api/storefront/auth/register')
-        .send(customerData)
-        .expect(201);
+      await request(app).post('/api/storefront/auth/register').send(customerData).expect(201);
 
-      const res = await request(app)
-        .post('/api/storefront/auth/register')
-        .send(customerData)
-        .expect(409);
+      const res = await request(app).post('/api/storefront/auth/register').send(customerData).expect(409);
 
       expect(res.body.error.code).toBe('CONFLICT');
     });
@@ -120,9 +118,7 @@ describe('Auth E2E - Customer', () => {
 
   describe('POST /api/storefront/auth/login', () => {
     beforeEach(async () => {
-      await request(app)
-        .post('/api/storefront/auth/register')
-        .send(customerData);
+      await request(app).post('/api/storefront/auth/register').send(customerData);
     });
 
     it('should login with valid credentials', async () => {
@@ -156,10 +152,7 @@ describe('Auth E2E - Customer', () => {
 
   describe('POST /api/storefront/auth/refresh', () => {
     it('should refresh tokens', async () => {
-      const registerRes = await request(app)
-        .post('/api/storefront/auth/register')
-        .send(customerData)
-        .expect(201);
+      const registerRes = await request(app).post('/api/storefront/auth/register').send(customerData).expect(201);
 
       const refreshToken = registerRes.body.data.tokens.refreshToken;
 
@@ -175,18 +168,12 @@ describe('Auth E2E - Customer', () => {
     });
 
     it('should reject used refresh token (rotation)', async () => {
-      const registerRes = await request(app)
-        .post('/api/storefront/auth/register')
-        .send(customerData)
-        .expect(201);
+      const registerRes = await request(app).post('/api/storefront/auth/register').send(customerData).expect(201);
 
       const refreshToken = registerRes.body.data.tokens.refreshToken;
 
       // Use it once
-      await request(app)
-        .post('/api/storefront/auth/refresh')
-        .send({ refresh_token: refreshToken })
-        .expect(200);
+      await request(app).post('/api/storefront/auth/refresh').send({ refresh_token: refreshToken }).expect(200);
 
       // Try to use the same token again (should be revoked)
       const res = await request(app)
@@ -200,10 +187,7 @@ describe('Auth E2E - Customer', () => {
 
   describe('POST /api/storefront/auth/logout', () => {
     it('should logout and invalidate refresh token', async () => {
-      const registerRes = await request(app)
-        .post('/api/storefront/auth/register')
-        .send(customerData)
-        .expect(201);
+      const registerRes = await request(app).post('/api/storefront/auth/register').send(customerData).expect(201);
 
       const accessToken = registerRes.body.data.tokens.accessToken;
       const refreshToken = registerRes.body.data.tokens.refreshToken;
@@ -215,25 +199,17 @@ describe('Auth E2E - Customer', () => {
         .expect(204);
 
       // Refresh token should no longer work
-      await request(app)
-        .post('/api/storefront/auth/refresh')
-        .send({ refresh_token: refreshToken })
-        .expect(401);
+      await request(app).post('/api/storefront/auth/refresh').send({ refresh_token: refreshToken }).expect(401);
     });
   });
 
   describe('Protected routes', () => {
     it('should reject requests without token', async () => {
-      await request(app)
-        .get('/api/storefront/me')
-        .expect(401);
+      await request(app).get('/api/storefront/me').expect(401);
     });
 
     it('should reject invalid token', async () => {
-      await request(app)
-        .get('/api/storefront/me')
-        .set('Authorization', 'Bearer invalid-token')
-        .expect(401);
+      await request(app).get('/api/storefront/me').set('Authorization', 'Bearer invalid-token').expect(401);
     });
   });
 });
@@ -246,7 +222,7 @@ describe('Auth E2E - Admin', () => {
     await pool.query(
       `INSERT INTO admin_users (email, password_hash, first_name, last_name, role, is_active)
        VALUES ('admin@test.com', $1, 'Admin', 'User', 'super_admin', true)`,
-      [hash]
+      [hash],
     );
   });
 

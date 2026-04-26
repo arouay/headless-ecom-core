@@ -69,17 +69,13 @@ describe('ProductService', () => {
       const result = await service.getBySlug('test-product');
 
       expect(result).toEqual(sampleProductDetail);
-      expect(cache.getOrSet).toHaveBeenCalledWith(
-        'product:test-product',
-        1800,
-        expect.any(Function)
-      );
+      expect(cache.getOrSet).toHaveBeenCalledWith('product:test-product', 1800, expect.any(Function));
     });
 
     it('should fetch from repo when cache miss', async () => {
       // getOrSet calls the factory function (default mock behavior)
       (cache.getOrSet as ReturnType<typeof vi.fn>).mockImplementation(
-        (_key: string, _ttl: number, factory: () => Promise<any>) => factory()
+        (_key: string, _ttl: number, factory: () => Promise<any>) => factory(),
       );
       (repo.findBySlug as ReturnType<typeof vi.fn>).mockResolvedValue(sampleProductDetail);
 
@@ -91,7 +87,7 @@ describe('ProductService', () => {
 
     it('should throw NotFoundError when not found', async () => {
       (cache.getOrSet as ReturnType<typeof vi.fn>).mockImplementation(
-        (_key: string, _ttl: number, factory: () => Promise<any>) => factory()
+        (_key: string, _ttl: number, factory: () => Promise<any>) => factory(),
       );
       (repo.findBySlug as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
@@ -110,11 +106,7 @@ describe('ProductService', () => {
 
       expect(result).toEqual(searchResult);
       expect(cache.getVersion).toHaveBeenCalledWith('products:list:version');
-      expect(cache.getOrSet).toHaveBeenCalledWith(
-        expect.stringContaining('products:list:'),
-        300,
-        expect.any(Function)
-      );
+      expect(cache.getOrSet).toHaveBeenCalledWith(expect.stringContaining('products:list:'), 300, expect.any(Function));
     });
   });
 

@@ -42,12 +42,20 @@ export class CheckoutService {
       }
 
       // 3. Validate addresses
-      const shippingAddress = await this.repo.findAddressByIdAndCustomer(client, params.shippingAddressId, params.customerId);
+      const shippingAddress = await this.repo.findAddressByIdAndCustomer(
+        client,
+        params.shippingAddressId,
+        params.customerId,
+      );
       if (!shippingAddress) {
         throw new NotFoundError('Shipping address', params.shippingAddressId);
       }
 
-      const billingAddress = await this.repo.findAddressByIdAndCustomer(client, params.billingAddressId, params.customerId);
+      const billingAddress = await this.repo.findAddressByIdAndCustomer(
+        client,
+        params.billingAddressId,
+        params.customerId,
+      );
       if (!billingAddress) {
         throw new NotFoundError('Billing address', params.billingAddressId);
       }

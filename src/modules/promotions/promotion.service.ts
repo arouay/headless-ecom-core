@@ -28,7 +28,10 @@ export class PromotionService {
   // Promotions
   // ========================
 
-  async listPromotions(filters: { is_active?: boolean; discount_type?: string; q?: string }, pagination: PaginationParams) {
+  async listPromotions(
+    filters: { is_active?: boolean; discount_type?: string; q?: string },
+    pagination: PaginationParams,
+  ) {
     return this.repo.findAll(filters, pagination);
   }
 

@@ -541,10 +541,9 @@ export class ProductRepository {
         `SELECT * FROM product_variants WHERE product_id = ANY($1) ORDER BY sort_order ASC, name ASC`,
         [ids],
       ),
-      this.pool.query<ProductImage>(
-        `SELECT * FROM product_images WHERE product_id = ANY($1) ORDER BY sort_order ASC`,
-        [ids],
-      ),
+      this.pool.query<ProductImage>(`SELECT * FROM product_images WHERE product_id = ANY($1) ORDER BY sort_order ASC`, [
+        ids,
+      ]),
       this.pool.query<{ product_id: string; id: string; name: string; slug: string }>(
         `SELECT pc.product_id, c.id, c.name, c.slug FROM categories c
          INNER JOIN product_categories pc ON c.id = pc.category_id
@@ -592,7 +591,7 @@ export class ProductRepository {
       images: imagesByProduct.get(p.id) ?? [],
       attributes: [],
       categories: categoriesByProduct.get(p.id) ?? [],
-      brand: p.brand_id ? brandsById.get(p.brand_id) ?? null : null,
+      brand: p.brand_id ? (brandsById.get(p.brand_id) ?? null) : null,
     }));
   }
 

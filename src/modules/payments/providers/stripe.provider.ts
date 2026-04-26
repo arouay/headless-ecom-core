@@ -34,11 +34,7 @@ export class StripeProvider implements IPaymentProvider {
     }
     if (err instanceof Stripe.errors.StripeError) {
       logger.error({ err, context }, 'Stripe API error');
-      throw new AppError(
-        err.message || 'Payment provider error',
-        502,
-        'PAYMENT_PROVIDER_ERROR',
-      );
+      throw new AppError(err.message || 'Payment provider error', 502, 'PAYMENT_PROVIDER_ERROR');
     }
     throw err;
   }

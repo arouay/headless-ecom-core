@@ -40,7 +40,8 @@ describe('ProductRepository', () => {
 
   describe('search', () => {
     it('should return paginated results with default filters', async () => {
-      mockQuerySequence(pool,
+      mockQuerySequence(
+        pool,
         { rows: [{ count: '2' }] },
         { rows: [sampleProduct, { ...sampleProduct, id: 'prod-2' }] },
         // enrichProducts: variants, images, categories (no brands since brand_id is null)
@@ -58,10 +59,7 @@ describe('ProductRepository', () => {
     });
 
     it('should build query with text search filter', async () => {
-      mockQuerySequence(pool,
-        { rows: [{ count: '1' }] },
-        { rows: [sampleProduct] }
-      );
+      mockQuerySequence(pool, { rows: [{ count: '1' }] }, { rows: [sampleProduct] });
 
       await repo.search({ q: 'test', page: 1, limit: 20 });
 
@@ -72,10 +70,7 @@ describe('ProductRepository', () => {
     });
 
     it('should build query with category filter', async () => {
-      mockQuerySequence(pool,
-        { rows: [{ count: '1' }] },
-        { rows: [sampleProduct] }
-      );
+      mockQuerySequence(pool, { rows: [{ count: '1' }] }, { rows: [sampleProduct] });
 
       await repo.search({ category: 'electronics', page: 1, limit: 20 });
 
@@ -85,10 +80,7 @@ describe('ProductRepository', () => {
     });
 
     it('should build query with brand filter', async () => {
-      mockQuerySequence(pool,
-        { rows: [{ count: '1' }] },
-        { rows: [sampleProduct] }
-      );
+      mockQuerySequence(pool, { rows: [{ count: '1' }] }, { rows: [sampleProduct] });
 
       await repo.search({ brand: 'acme', page: 1, limit: 20 });
 
@@ -98,10 +90,7 @@ describe('ProductRepository', () => {
     });
 
     it('should build query with price range filter', async () => {
-      mockQuerySequence(pool,
-        { rows: [{ count: '1' }] },
-        { rows: [sampleProduct] }
-      );
+      mockQuerySequence(pool, { rows: [{ count: '1' }] }, { rows: [sampleProduct] });
 
       await repo.search({ min_price: 10, max_price: 50, page: 1, limit: 20 });
 
@@ -114,10 +103,7 @@ describe('ProductRepository', () => {
     });
 
     it('should always include active status condition', async () => {
-      mockQuerySequence(pool,
-        { rows: [{ count: '0' }] },
-        { rows: [] }
-      );
+      mockQuerySequence(pool, { rows: [{ count: '0' }] }, { rows: [] });
 
       await repo.search({ page: 1, limit: 20 });
 
@@ -133,7 +119,8 @@ describe('ProductRepository', () => {
       const attributes = [{ id: 'attr-1', product_id: 'prod-1', name: 'Color' }];
       const categories = [{ id: 'cat-1', name: 'Electronics', slug: 'electronics' }];
 
-      mockQuerySequence(pool,
+      mockQuerySequence(
+        pool,
         // findBySlug - product lookup
         { rows: [sampleProduct] },
         // loadProductDetail - variants
@@ -181,17 +168,18 @@ describe('ProductRepository', () => {
       expect(result).toEqual(sampleProduct);
       expect(pool.query).toHaveBeenCalledWith(
         expect.stringContaining('INSERT INTO products'),
-        expect.arrayContaining(['Test Product', 'test-product', 'TST-001'])
+        expect.arrayContaining(['Test Product', 'test-product', 'TST-001']),
       );
     });
 
     it('should set categories when category_ids are provided', async () => {
-      mockQuerySequence(pool,
+      mockQuerySequence(
+        pool,
         { rows: [{ ...sampleProduct, id: 'prod-new' }] },
         // DELETE from product_categories
         { rows: [] },
         // INSERT into product_categories
-        { rows: [] }
+        { rows: [] },
       );
 
       await repo.create({
@@ -211,10 +199,7 @@ describe('ProductRepository', () => {
       const result = await repo.delete('prod-1');
 
       expect(result).toBe(true);
-      expect(pool.query).toHaveBeenCalledWith(
-        'DELETE FROM products WHERE id = $1',
-        ['prod-1']
-      );
+      expect(pool.query).toHaveBeenCalledWith('DELETE FROM products WHERE id = $1', ['prod-1']);
     });
 
     it('should return false when product not found', async () => {

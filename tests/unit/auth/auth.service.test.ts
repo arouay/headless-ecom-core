@@ -140,7 +140,7 @@ describe('AuthService', () => {
           password: 'Password123!',
           first_name: 'John',
           last_name: 'Doe',
-        })
+        }),
       ).rejects.toThrow(ConflictError);
 
       expect(repo.createCustomer).not.toHaveBeenCalled();
@@ -169,26 +169,20 @@ describe('AuthService', () => {
       (repo.findCustomerByEmail as ReturnType<typeof vi.fn>).mockResolvedValue(mockCustomer);
       (verifyPassword as ReturnType<typeof vi.fn>).mockResolvedValue(false);
 
-      await expect(
-        service.loginCustomer('john@example.com', 'wrong-password')
-      ).rejects.toThrow(UnauthorizedError);
+      await expect(service.loginCustomer('john@example.com', 'wrong-password')).rejects.toThrow(UnauthorizedError);
     });
 
     it('should throw UnauthorizedError for nonexistent email', async () => {
       (repo.findCustomerByEmail as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
-      await expect(
-        service.loginCustomer('nobody@example.com', 'Password123!')
-      ).rejects.toThrow(UnauthorizedError);
+      await expect(service.loginCustomer('nobody@example.com', 'Password123!')).rejects.toThrow(UnauthorizedError);
     });
 
     it('should throw UnauthorizedError for inactive customer', async () => {
       const inactiveCustomer = { ...mockCustomer, is_active: false };
       (repo.findCustomerByEmail as ReturnType<typeof vi.fn>).mockResolvedValue(inactiveCustomer);
 
-      await expect(
-        service.loginCustomer('john@example.com', 'Password123!')
-      ).rejects.toThrow(UnauthorizedError);
+      await expect(service.loginCustomer('john@example.com', 'Password123!')).rejects.toThrow(UnauthorizedError);
     });
   });
 
@@ -215,9 +209,7 @@ describe('AuthService', () => {
     it('should throw UnauthorizedError for expired/revoked token', async () => {
       (repo.findRefreshToken as ReturnType<typeof vi.fn>).mockResolvedValue(null);
 
-      await expect(
-        service.refreshToken('invalid-token', 'customer')
-      ).rejects.toThrow(UnauthorizedError);
+      await expect(service.refreshToken('invalid-token', 'customer')).rejects.toThrow(UnauthorizedError);
     });
 
     it('should throw UnauthorizedError for mismatched user type', async () => {
@@ -231,9 +223,7 @@ describe('AuthService', () => {
       };
       (repo.findRefreshToken as ReturnType<typeof vi.fn>).mockResolvedValue(storedToken);
 
-      await expect(
-        service.refreshToken('raw-refresh-token', 'admin')
-      ).rejects.toThrow(UnauthorizedError);
+      await expect(service.refreshToken('raw-refresh-token', 'admin')).rejects.toThrow(UnauthorizedError);
     });
   });
 

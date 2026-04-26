@@ -94,13 +94,22 @@ describe('CheckoutService', () => {
   describe('checkout', () => {
     it('should create order from cart (happy path)', async () => {
       (repo.findActiveCartById as ReturnType<typeof vi.fn>).mockResolvedValue({
-        id: 'cart-1', customer_id: 'cust-1', status: 'active', coupon_code: null,
+        id: 'cart-1',
+        customer_id: 'cust-1',
+        status: 'active',
+        coupon_code: null,
       });
       (repo.findCartItems as ReturnType<typeof vi.fn>).mockResolvedValue([
         {
-          id: 'ci-1', variant_id: 'var-1', quantity: 2, unit_price: '25.00',
-          variant_sku: 'TST-001', variant_name: 'Default',
-          product_id: 'prod-1', product_name: 'Test Product', product_slug: 'test-product',
+          id: 'ci-1',
+          variant_id: 'var-1',
+          quantity: 2,
+          unit_price: '25.00',
+          variant_sku: 'TST-001',
+          variant_name: 'Default',
+          product_id: 'prod-1',
+          product_name: 'Test Product',
+          product_slug: 'test-product',
         },
       ]);
       (repo.findAddressByIdAndCustomer as ReturnType<typeof vi.fn>)
@@ -110,10 +119,14 @@ describe('CheckoutService', () => {
         { variant_id: 'var-1', quantity: 10, reserved: 0 },
       ]);
       (repo.findActiveShippingRateById as ReturnType<typeof vi.fn>).mockResolvedValue({
-        id: 'rate-1', name: 'Standard', price: '5.00',
+        id: 'rate-1',
+        name: 'Standard',
+        price: '5.00',
       });
       (repo.insertOrder as ReturnType<typeof vi.fn>).mockResolvedValue({
-        id: 'order-1', order_number: 'ORD-20260326-ABC123', grand_total: '55.00',
+        id: 'order-1',
+        order_number: 'ORD-20260326-ABC123',
+        grand_total: '55.00',
       });
 
       const result = await service.checkout(checkoutParams);
@@ -134,7 +147,10 @@ describe('CheckoutService', () => {
 
     it('should throw BadRequestError for empty cart', async () => {
       (repo.findActiveCartById as ReturnType<typeof vi.fn>).mockResolvedValue({
-        id: 'cart-1', customer_id: 'cust-1', status: 'active', coupon_code: null,
+        id: 'cart-1',
+        customer_id: 'cust-1',
+        status: 'active',
+        coupon_code: null,
       });
       (repo.findCartItems as ReturnType<typeof vi.fn>).mockResolvedValue([]);
 
@@ -144,13 +160,22 @@ describe('CheckoutService', () => {
 
     it('should throw BadRequestError for insufficient stock', async () => {
       (repo.findActiveCartById as ReturnType<typeof vi.fn>).mockResolvedValue({
-        id: 'cart-1', customer_id: 'cust-1', status: 'active', coupon_code: null,
+        id: 'cart-1',
+        customer_id: 'cust-1',
+        status: 'active',
+        coupon_code: null,
       });
       (repo.findCartItems as ReturnType<typeof vi.fn>).mockResolvedValue([
         {
-          id: 'ci-1', variant_id: 'var-1', quantity: 5, unit_price: '25.00',
-          variant_sku: 'TST-001', variant_name: 'Default',
-          product_id: 'prod-1', product_name: 'Test Product', product_slug: 'test-product',
+          id: 'ci-1',
+          variant_id: 'var-1',
+          quantity: 5,
+          unit_price: '25.00',
+          variant_sku: 'TST-001',
+          variant_name: 'Default',
+          product_id: 'prod-1',
+          product_name: 'Test Product',
+          product_slug: 'test-product',
         },
       ]);
       (repo.findAddressByIdAndCustomer as ReturnType<typeof vi.fn>)
