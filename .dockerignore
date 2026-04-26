@@ -10,5 +10,4 @@ coverage/
 .claude/
 *.log
 tests/
-scripts/
 docker-compose.yml

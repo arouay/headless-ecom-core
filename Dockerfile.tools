@@ -1,0 +1,18 @@
+# ─── Tools image (migrations + seeds) ────────────────────────
+# Includes dev deps (tsx) and full source for running scripts/*.ts
+FROM node:20-alpine
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+RUN npm ci
+
+COPY tsconfig.json ./
+COPY src/ ./src/
+COPY scripts/ ./scripts/
+COPY migrations/ ./migrations/
+COPY seeds/ ./seeds/
+
+ENV NODE_ENV=production
+
+CMD ["node", "--version"]

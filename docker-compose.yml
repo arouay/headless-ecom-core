@@ -1,16 +1,22 @@
 version: '3.8'
 
 services:
+  # ─── Infrastructure ────────────────────────────────────────
   postgres:
     image: postgres:16-alpine
     environment:
       POSTGRES_DB: headless-ecom-core
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: mysecret
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-mysecret}
     ports:
       - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
     image: redis:7-alpine
@@ -18,6 +24,106 @@ services:
       - '6379:6379'
     volumes:
       - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ─── Migrations (opt-in, one-shot) ─────────────────────────
+  # Run with: docker compose --profile tools run --rm migrate
+  migrate:
+    profiles: ['tools']
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+    command: ['npm', 'run', 'migrate:up']
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-mysecret}@postgres:5432/headless-ecom-core
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ─── Seeds (opt-in, one-shot) ──────────────────────────────
+  # Run with: docker compose --profile tools run --rm seed
+  seed:
+    profiles: ['tools']
+    build:
+      context: .
+      dockerfile: Dockerfile.tools
+    command: ['npx', 'tsx', 'scripts/seed.ts']
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-mysecret}@postgres:5432/headless-ecom-core
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ─── Backend API ───────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - '3000:3000'
+    env_file: .env
+    environment:
+      # Override Docker-network values (replaces .env localhost entries)
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:-mysecret}@postgres:5432/headless-ecom-core
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGINS: http://localhost:3001,http://localhost:3002
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ─── Admin Panel ───────────────────────────────────────────
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/admin
+    ports:
+      - '3002:80'
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+
+  # ─── Storefront ────────────────────────────────────────────
+  storefront:
+    build:
+      context: ../headless-ecom-storefront
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: /api/storefront
+        NEXT_PUBLIC_SITE_NAME: ZOWEVI
+        NEXT_PUBLIC_SITE_DESCRIPTION: Timeless Elegance
+        # Reuses backend PAYPAL_CLIENT_ID — same value, public-safe
+        NEXT_PUBLIC_PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+        # Stripe publishable key (pk_test_) — different from STRIPE_SECRET_KEY (sk_test_).
+        # Lives in headless-ecom-storefront/.env.local; pulled in via env_file below.
+        NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
+        # Baked into the Next.js routes manifest at build time (rewrites are evaluated then)
+        BACKEND_INTERNAL_URL: http://backend:3000
+    ports:
+      - '3001:3001'
+    environment:
+      PORT: 3001
+      HOSTNAME: 0.0.0.0
+      BACKEND_INTERNAL_URL: http://backend:3000
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
 
 volumes:
   pgdata:
