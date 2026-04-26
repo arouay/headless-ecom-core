@@ -21,7 +21,7 @@ export class PromotionRepository {
   // ========================
 
   async findAll(
-    filters: { is_active?: boolean; type?: string; q?: string },
+    filters: { is_active?: boolean; discount_type?: string; q?: string },
     pagination: PaginationParams,
   ): Promise<{ data: Promotion[]; total: number }> {
     const conditions: string[] = [];
@@ -32,9 +32,9 @@ export class PromotionRepository {
       conditions.push(`is_active = $${idx++}`);
       values.push(filters.is_active);
     }
-    if (filters.type) {
-      conditions.push(`type = $${idx++}`);
-      values.push(filters.type);
+    if (filters.discount_type) {
+      conditions.push(`discount_type = $${idx++}`);
+      values.push(filters.discount_type);
     }
     if (filters.q) {
       conditions.push(`name ILIKE $${idx++}`);
@@ -75,7 +75,7 @@ export class PromotionRepository {
 
   async create(data: CreatePromotionInput): Promise<Promotion> {
     const { rows } = await this.pool.query<Promotion>(
-      `INSERT INTO promotions (name, description, type, target, value, is_active, starts_at, ends_at, min_purchase_amount, max_discount_amount, usage_limit)
+      `INSERT INTO promotions (name, description, discount_type, target, discount_value, is_active, starts_at, ends_at, min_purchase_amount, max_discount_amount, usage_limit)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        RETURNING *`,
       [
@@ -103,9 +103,9 @@ export class PromotionRepository {
     const updatable = [
       'name',
       'description',
-      'type',
+      'discount_type',
       'target',
-      'value',
+      'discount_value',
       'is_active',
       'starts_at',
       'ends_at',

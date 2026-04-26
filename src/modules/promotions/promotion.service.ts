@@ -28,7 +28,7 @@ export class PromotionService {
   // Promotions
   // ========================
 
-  async listPromotions(filters: { is_active?: boolean; type?: string; q?: string }, pagination: PaginationParams) {
+  async listPromotions(filters: { is_active?: boolean; discount_type?: string; q?: string }, pagination: PaginationParams) {
     return this.repo.findAll(filters, pagination);
   }
 
@@ -198,16 +198,16 @@ export class PromotionService {
     let discountAmount = 0;
     let freeShipping = false;
 
-    switch (promotion.type) {
+    switch (promotion.discount_type) {
       case 'percentage_off': {
-        discountAmount = (subtotal * promotion.value) / 100;
+        discountAmount = (subtotal * promotion.discount_value) / 100;
         if (promotion.max_discount_amount && discountAmount > promotion.max_discount_amount) {
           discountAmount = promotion.max_discount_amount;
         }
         break;
       }
       case 'fixed_amount_off': {
-        discountAmount = Math.min(promotion.value, subtotal);
+        discountAmount = Math.min(promotion.discount_value, subtotal);
         break;
       }
       case 'free_shipping': {
@@ -215,9 +215,9 @@ export class PromotionService {
         break;
       }
       case 'buy_x_get_y': {
-        // For buy_x_get_y, the value represents the discount percentage on the Y item
-        // Simplified: apply value as percentage of subtotal
-        discountAmount = (subtotal * promotion.value) / 100;
+        // For buy_x_get_y, the discount_value represents the discount percentage on the Y item
+        // Simplified: apply discount_value as percentage of subtotal
+        discountAmount = (subtotal * promotion.discount_value) / 100;
         if (promotion.max_discount_amount && discountAmount > promotion.max_discount_amount) {
           discountAmount = promotion.max_discount_amount;
         }

@@ -42,9 +42,9 @@ describe('PromotionService', () => {
     id: 'promo-1',
     name: '10% Off Everything',
     description: 'Save 10%',
-    type: 'percentage_off',
+    discount_type: 'percentage_off',
     target: 'order',
-    value: 10,
+    discount_value: 10,
     is_active: true,
     starts_at: pastDate,
     ends_at: futureDate,
@@ -163,8 +163,8 @@ describe('PromotionService', () => {
     it('should calculate percentage_off correctly', () => {
       const promo: Promotion = {
         ...samplePromotion,
-        type: 'percentage_off',
-        value: 15,
+        discount_type: 'percentage_off',
+        discount_value: 15,
         max_discount_amount: undefined,
       };
 
@@ -177,8 +177,8 @@ describe('PromotionService', () => {
     it('should cap percentage discount at max_discount_amount', () => {
       const promo: Promotion = {
         ...samplePromotion,
-        type: 'percentage_off',
-        value: 50,
+        discount_type: 'percentage_off',
+        discount_value: 50,
         max_discount_amount: 25,
       };
 
@@ -190,8 +190,8 @@ describe('PromotionService', () => {
     it('should calculate fixed_amount_off correctly', () => {
       const promo: Promotion = {
         ...samplePromotion,
-        type: 'fixed_amount_off',
-        value: 20,
+        discount_type: 'fixed_amount_off',
+        discount_value: 20,
       };
 
       const result = service.calculateDiscount(promo, 100);
@@ -203,8 +203,8 @@ describe('PromotionService', () => {
     it('should cap fixed_amount_off at subtotal', () => {
       const promo: Promotion = {
         ...samplePromotion,
-        type: 'fixed_amount_off',
-        value: 50,
+        discount_type: 'fixed_amount_off',
+        discount_value: 50,
       };
 
       const result = service.calculateDiscount(promo, 30);
@@ -215,8 +215,8 @@ describe('PromotionService', () => {
     it('should return free_shipping flag for free_shipping type', () => {
       const promo: Promotion = {
         ...samplePromotion,
-        type: 'free_shipping',
-        value: 0,
+        discount_type: 'free_shipping',
+        discount_value: 0,
       };
 
       const result = service.calculateDiscount(promo, 100);
@@ -228,8 +228,8 @@ describe('PromotionService', () => {
     it('should handle buy_x_get_y type', () => {
       const promo: Promotion = {
         ...samplePromotion,
-        type: 'buy_x_get_y',
-        value: 25,
+        discount_type: 'buy_x_get_y',
+        discount_value: 25,
         max_discount_amount: undefined,
       };
 
@@ -242,8 +242,8 @@ describe('PromotionService', () => {
     it('should round discount to 2 decimal places', () => {
       const promo: Promotion = {
         ...samplePromotion,
-        type: 'percentage_off',
-        value: 33,
+        discount_type: 'percentage_off',
+        discount_value: 33,
         max_discount_amount: undefined,
       };
 
@@ -255,8 +255,8 @@ describe('PromotionService', () => {
     it('should round correctly for non-even amounts', () => {
       const promo: Promotion = {
         ...samplePromotion,
-        type: 'percentage_off',
-        value: 10,
+        discount_type: 'percentage_off',
+        discount_value: 10,
         max_discount_amount: undefined,
       };
 

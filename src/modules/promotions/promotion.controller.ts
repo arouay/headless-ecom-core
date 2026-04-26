@@ -30,13 +30,13 @@ export class PromotionController {
 
   listPromotions = async (req: Request, res: Response): Promise<void> => {
     const pagination = parsePagination(req.query);
-    const filters: { is_active?: boolean; type?: string; q?: string } = {};
+    const filters: { is_active?: boolean; discount_type?: string; q?: string } = {};
 
     if (req.query.is_active !== undefined) {
       filters.is_active = req.query.is_active === 'true';
     }
-    if (req.query.type) {
-      filters.type = req.query.type as string;
+    if (req.query.discount_type) {
+      filters.discount_type = req.query.discount_type as string;
     }
     if (req.query.q) {
       filters.q = req.query.q as string;

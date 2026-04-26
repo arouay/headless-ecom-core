@@ -8,9 +8,9 @@ export interface Promotion extends Timestamps {
   id: UUID;
   name: string;
   description?: string;
-  type: PromotionType;
+  discount_type: PromotionType;
   target: PromotionTarget;
-  value: number;
+  discount_value: number;
   is_active: boolean;
   starts_at: Date;
   ends_at?: Date;
