@@ -19,6 +19,7 @@ import { reviewStorefrontRoutes } from '../modules/reviews/review.routes';
 import { campaignStorefrontRoutes } from '../modules/campaigns/campaign.routes';
 import { promotionStorefrontRoutes } from '../modules/promotions/promotion.routes';
 import { marketStorefrontRoutes } from '../modules/markets/market.routes';
+import { announcementStorefrontRoutes } from '../modules/announcements/announcement.routes';
 
 export const storefrontRouter = Router();
 
@@ -41,3 +42,4 @@ storefrontRouter.use('/reviews', reviewStorefrontRoutes);
 storefrontRouter.use('/campaigns', campaignStorefrontRoutes);
 storefrontRouter.use('/promotions', promotionStorefrontRoutes);
 storefrontRouter.use('/markets', marketStorefrontRoutes);
+storefrontRouter.use('/announcements', announcementStorefrontRoutes);

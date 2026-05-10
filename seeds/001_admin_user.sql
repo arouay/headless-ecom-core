@@ -3,7 +3,7 @@
 INSERT INTO admin_users (email, password_hash, first_name, last_name, role, is_active)
 VALUES (
   'admin@headless-ecom.ma',
-  '$argon2id$v=19$m=65536,t=3,p=4$placeholder_hash_replace_on_first_boot',
+  '$argon2id$v=19$m=65536,t=3,p=4$xktqGEEsQfSfinmFZGCWTQ$cFNSuCfzN7dtpHRfvR3KdxK3XX4U8Oyk6Xm4WCHdcrU',
   'Super',
   'Admin',
   'super_admin',

@@ -4,7 +4,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import {
   LayoutDashboard, Package, FolderTree, Tag, ShoppingCart, Users,
   Warehouse, DollarSign, Truck, Percent, Megaphone, Star,
-  CreditCard, Webhook, Bell, UserCog, Globe, X,
+  CreditCard, Webhook, Bell, UserCog, Globe, X, BellRing,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -24,6 +24,7 @@ const navItems = [
   { label: 'Payments', path: '/payments', icon: CreditCard },
   { label: 'Webhooks', path: '/webhooks', icon: Webhook },
   { label: 'Markets', path: '/markets', icon: Globe },
+  { label: 'Announcements', path: '/announcements', icon: BellRing },
   { label: 'Notifications', path: '/notifications', icon: Bell },
   { label: 'Admin Users', path: '/admin-users', icon: UserCog },
 ];
