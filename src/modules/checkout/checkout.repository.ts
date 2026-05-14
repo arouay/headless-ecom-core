@@ -200,7 +200,7 @@ export class CheckoutRepository {
       `INSERT INTO orders (
          customer_id, order_number, status, currency,
          shipping_address, billing_address,
-         subtotal, discount_total, shipping_total, tax_total, grand_total,
+         subtotal, discount_amount, shipping_total, tax_amount, grand_total,
          coupon_code, customer_email, customer_phone, notes, placed_at
        ) VALUES (
          $1, $2, 'pending', $3,

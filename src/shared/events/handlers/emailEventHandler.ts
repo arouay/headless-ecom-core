@@ -255,12 +255,13 @@ export class EmailEventHandler {
     return rows[0] || null;
   }
 
-  private formatCurrency(amount: number | string, currency: string): string {
-    const num = typeof amount === 'string' ? parseFloat(amount) : amount;
+  private formatCurrency(amount: number | string | null | undefined, currency: string | null | undefined): string {
+    const num = amount == null ? 0 : typeof amount === 'string' ? parseFloat(amount) : amount;
+    const cur = (currency || 'EUR').toUpperCase();
     return new Intl.NumberFormat('en', {
       style: 'currency',
-      currency: currency.toUpperCase(),
-    }).format(num);
+      currency: cur,
+    }).format(Number.isFinite(num) ? num : 0);
   }
 
   private buildOrderItemsHtml(items: any[], currency: string): string {
